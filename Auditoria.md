@@ -60,3 +60,7 @@ Las pruebas locales comparan el CSV con el catálogo incluido en el HTML, compru
 
 ## Versión 0.7
 Las pruebas con Node incluyen 120 favoritos, restauración de reservas, simulación parcial, bloqueo del cierre, reemplazo manual, igualdad entre puntos y puestos proyectados y definitivos, reserva de copa, gráficos y sugerencias con antecedentes controlados. Una partida creada por la 0.6 en la fecha 38 de la segunda temporada se recuperó sin cambios de estado, estadísticas, divisiones, ganadores de copa ni cruces abiertos. Los archivos de clubes y escudos siguen sin cambios. El navegador prueba Inicio, recarga de reservas, vista provisional y oficial, calendario con 101 favoritos y selección de un encuentro futuro, además de las pruebas de las versiones anteriores.
+
+## Versión 0.8
+
+Se probó la central con 651 favoritos. Se comprobaron 240 puestos de ascenso y 240 de descenso, la primera y la última división, el libre de primera, el descanso de la jornada 20 y la copa. Los ensayos cubren los marcadores provisionales, la secuencia G-E-G-G-P, el corte de pronósticos de las jornadas 5 y 10, la restauración del color de ficha y el final de temporada. La prueba de navegador incluye 101 favoritos, búsqueda, ancho de 390 píxeles y apertura de un encuentro en el calendario. La partida de prueba de la versión 0.7 mantiene estado, estadísticas, divisiones, clasificados y cruces en la fecha 38 de la temporada 2.

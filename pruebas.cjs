@@ -137,3 +137,42 @@ assert(derbyCandidates().some(o=>o.x===0&&o.y===1)&&level(0,1,6)===0,'detección
 setDerby(0,1,1);assert(level(0,1,5)===0&&level(0,1,6)===1,'activación')
 console.log('120 favoritos, reservas, tablas, copa, posiciones y rivalidades OK')
 `,context)
+vm.runInNewContext(`
+restore({version:7,seed:99,fav:ids.slice(),days:[],scores:{}})
+function check8(ok,msg){if(!ok)throw Error(msg)}
+check8(!forecast()&&!favCenter().includes('data-zone="up"'),'pretemporada')
+const opening=pairs(0),[local8,away8]=opening[0],bye8=group(1).find(i=>!opening.flat().includes(i))
+check8(nextGames([bye8]).get(bye8).t===1,'libre')
+state.scores[0]=[4,0,1,null]
+check8(ribbons(local8).includes('rG')&&ribbons(away8).includes('rP')&&nextGames([away8]).get(away8).t>0,'provisional')
+favLive=false
+check8(ribbons(local8)==='—','oficial')
+let club8=group(2)[0]
+function play8(){
+ let t=events.length,day=pairs(t).map(([x,y])=>{
+ let z=[1,0,1,1,-1][t]||0
+ if(y===club8)z=-z
+ if(dates[t].c>=0)return [1,0,0,null]
+ return [1+z,1,0,null]
+ })
+ state.scores={};apply(t,day);state.days.push(day)
+}
+for(let i=0;i<5;i++)play8()
+check8(ribbons(club8).replace(/<[^>]+>/g,'')==='G-E-G-G-P','orden')
+let panel8=favCenter()
+check8((panel8.match(/data-zone="up"/g)||[]).length===240&&(panel8.match(/data-zone="down"/g)||[]).length===240,'zonas')
+check8(!zone(1,1,51)&&!zone(1,31,51)&&zone(1,32,51)==='down'&&!zone(13,50,50),'límites')
+let pick8=pairs(5)[0][0],report8=forecast()
+check8(nextGames([pick8]).get(pick8).t===5&&report8.includes('Jornada 5'),'copa')
+while(events.length<10)play8()
+check8(report8===forecast(),'corte congelado')
+play8();check8(forecast().includes('Jornada 10'),'nuevo corte')
+while(events.length<21)play8()
+check8(dates[21].j===20&&nextGames([club8]).get(club8).t===22,'descanso programado')
+clubColor(club8,'#aabbcc')
+restore(JSON.parse(JSON.stringify(state)))
+check8(clubPage(club8).includes('#aabbcc')&&seasonGoal(club8).includes('OBJETIVO'),'ficha')
+while(events.length<112)play8()
+check8(!forecast()&&!nextGames(ids).size,'fin')
+console.log('Central, 651 clubes, zonas, descansos, copa, racha, objetivos, color y noticias OK')
+`,context)

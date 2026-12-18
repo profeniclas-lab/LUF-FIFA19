@@ -121,6 +121,18 @@ with sync_playwright() as pw:
  if(document.querySelector('main section')!==s||s.scrollTop!==y||!tab[150].classList.contains('on'))throw Error('Salto de lista')
  }""")
  p.wait_for_function('pendingSaves===0',timeout=30000)
+ p.get_by_role('button',name='Mis favoritos',exact=True).click()
+ assert p.locator('.favRow[data-id]').count()==101
+ p.fill('#favSearch','zzzzzzzzzz')
+ assert p.locator('#favEmpty').is_visible()
+ p.fill('#favSearch','')
+ p.set_viewport_size({'width':390,'height':844})
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth && centerRows.scrollWidth<=centerRows.clientWidth+1")
+ p.locator('.favRow .rival .book').first.click()
+ assert p.evaluate('view===19 && calClub>=0')
+ assert p.locator('table .edit').count()==1
+ p.set_viewport_size({'width':1280,'height':800})
+ p.evaluate("go(18)")
  p.evaluate("go(19)")
  assert p.locator('#teamPick option').count()==102
  p.select_option('#dayPick','1')

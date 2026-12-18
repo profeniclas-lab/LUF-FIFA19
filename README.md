@@ -1,5 +1,13 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.7 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.8 | Temporadas sucesivas | 18 de diciembre de 2026
+
+## Mis favoritos · 0.8
+
+Desde Inicio o el menú lateral, abrí Mis favoritos. Filtrá por nombre de club o rival, división y zona. Tocá el puesto para ver la tabla completa y Ver para abrir el encuentro en Mi calendario. Hasta el primer resultado de la división los puestos quedan en blanco. El verde marca los 20 ascensos de cada división salvo primera, y el rojo los últimos 20 salvo en la 13ª.
+
+La racha muestra hasta cinco marcadores de liga y copa de esta temporada, con el más reciente a la derecha. Las tandas de penales cuentan como empate. La vista provisional incluye resultados ya ingresados en la fecha abierta. La oficial espera el cierre. El próximo partido omite marcadores cargados y descansos. Los sorteos futuros se anuncian sin inventar un rival.
+
+Inicio destaca un partido con los criterios de Qué jugar. La ficha permite elegir color y consultar un objetivo orientativo basado en el global al inicio de temporada dentro de la división. El objetivo no da premios ni modifica el juego. En Noticias, cada cinco jornadas de liga cerradas, se actualiza el pronóstico de las divisiones que seguís según los puntos por partido. Al terminar la temporada deja de mostrarse.
 
 ## Cómo organizar la fecha en la versión 0.7
 
