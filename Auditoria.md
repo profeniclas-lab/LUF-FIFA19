@@ -46,3 +46,8 @@ Ejecutar node equilibrio.cjs para reproducir Equilibrio.csv. Una trayectoria de 
 El global medio pasó de 69,27 al final de T1 a 75,83 en T100. El máximo en el último corte fue 87,40. La media aumentó 6,56 puntos. Los premios y castigos asimétricos pueden contribuir al incremento. Ningún club terminó en 99 en los cinco cortes. Una trayectoria no determina la distribución de otras partidas ni descarta saturación futura. Se mantuvieron las reglas aprobadas. Recomendación para otra ronda de calibración: contrastar semillas independientes y comparar la dispersión por división.
 
 La última columna mide longitud JSON en caracteres antes de renovar, no bytes en disco. A T100 superó 16 millones de caracteres. Por eso los respaldos de Drive usan una sesión de carga para archivos grandes y el guardado local puede pasar a IndexedDB.
+
+## Versión 0.5 · Escudos y favoritos
+Chrome prueba la selección de 100 clubes adicionales sin recrear la tabla, la posición del desplazamiento en Clubes y Escudos, la vista de favoritos, una imagen PNG de prueba de 512 × 512 superior a 120 KB, la comparación byte a byte, la persistencia al recargar y la eliminación individual. El archivo de prueba se genera en memoria. No se emplearon imágenes personales del usuario.
+
+En IndexedDB la partida y cada escudo se escriben en la misma transacción. Se reutilizan los registros de imagen sin cambios. Las copias JSON continúan siendo autónomas y se aceptan archivos anteriores. Se comparó el estado migrado desde la versión 0.4 en la fecha 38 de la segunda temporada, con los mismos resultados, estadísticas, cruces y divisiones.

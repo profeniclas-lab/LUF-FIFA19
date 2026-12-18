@@ -1,5 +1,14 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.4 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.5 | Temporadas sucesivas | 18 de diciembre de 2026
+
+## Escudos y favoritos en 0.5
+
+Entrá en **Escudos** justo debajo de Clubes. Podés buscar por nombre sin tildes, ordenar por división, mostrar tus favoritos o filtrar por **Sin subir**. En **Ver galería** los escudos son más grandes. Tocá uno para ampliarlo y la estrella para marcar el club. Desde el menú Clubes también podés seguir marcando estrellas sin que la tabla se desplace al inicio.
+
+1. Al lado del club elegí **Subir** y seleccioná su archivo en tu equipo. Puede conservar el nombre numérico de Football Manager. La asociación depende de la fila elegida. El ID de FIFA y el de Football Manager pueden ser distintos.
+2. Se admite PNG, JPG o WebP hasta 2 MiB por imagen. Se conserva el archivo original, incluida la transparencia si la tiene, y se ajusta su presentación sin deformarlo. Un archivo de 512 × 512 no requiere preparación si cumple el límite de peso.
+3. Para reemplazarlo usá **Cambiar**. La cruz permite volver al escudo de referencia tras confirmar. Al filtrar pendientes, una fila sale de la lista al completar la carga.
+4. Las imágenes quedan en la partida de este navegador, sin subir al repositorio. Se incluyen al exportar JSON o guardar en Drive. Cada imagen aumenta el peso del respaldo. Esperá la confirmación de guardado y exportá una copia de vez en cuando. Usá 0.5 para abrir esas copias.
 
 ## Para jugar
 Abrí index.html con un navegador. El juego funciona sin instalación ni conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
@@ -57,10 +66,10 @@ El archivo HTML contiene todo lo necesario para un sitio estático. Para publica
 
 ## Guía de la versión 0.4
 
-1. Exportá tu JSON antes de cambiar de navegador. En el mismo navegador y origen, la LUF vuelve a abrir la partida. Los archivos anteriores 0.1 a 0.3 son compatibles. No los sobrescribas si querés poder regresar a esas versiones.
+1. Exportá tu JSON antes de cambiar de navegador. En el mismo navegador y origen, la LUF vuelve a abrir la partida. Los archivos anteriores 0.1 a 0.4 son compatibles. No los sobrescribas si querés poder regresar a esas versiones.
 2. Ranking mundial permite alternar entre global permanente y puntos históricos de liga sin ponderación por categoría. Los criterios secundarios para puntos son diferencia y goles a favor. En los empates restantes se conserva el orden inicial. La copa se cuenta por separado. «Ligas» suma todos los títulos de división, incluidos los de primera. «1ª» muestra solamente los de la máxima categoría.
 3. Estadísticas resume la temporada actual. Récords combina títulos y puntos históricos con los resultados disponibles. Enfrentamientos guarda los cruces de las temporadas que cierres desde esta versión, incluidos los penales de copa. Las temporadas ya archivadas por 0.3 conservan sus totales, pero carecen de marcadores individuales.
-4. Para cambiar un escudo, entrá en la ficha del club y desplegá Escudo. Usá una imagen PNG, JPG o WebP de hasta 120 KB. Se conserva en la partida y sus copias. El panel Backup general muestra el estado de los enlaces consultados durante la sesión. Las imágenes originales se solicitan solo al aparecer en pantalla.
+4. Para cambiar un escudo, entrá en la ficha del club y desplegá Escudo. Usá una imagen PNG, JPG o WebP de hasta 2 MiB. Se conserva en la partida y sus copias. El panel Backup general muestra el estado de los enlaces consultados durante la sesión. Las imágenes originales se solicitan solo al aparecer en pantalla.
 5. Cuando el JSON supera dos millones de caracteres, el guardado pasa automáticamente a IndexedDB. Esperá a que el indicador confirme el guardado antes de cerrar la pestaña. Conservá una copia externa y evitá modificar la misma partida en varias pestañas.
 
 ### Drive opcional

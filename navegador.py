@@ -3,7 +3,7 @@ from pathlib import Path
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
  p=b.new_page();p.set_default_timeout(6000);errors=[]
- p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  p.on('dialog',lambda d:d.accept())
  p.route('https://fifastatic.fifaindex.com/**',lambda route:route.abort())
  p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
@@ -104,6 +104,12 @@ with sync_playwright() as pw:
  p.wait_for_function('pendingSaves===0',timeout=30000)
  p.get_by_role('button',name='Escudos',exact=True).click()
  assert p.locator('.badgeRow').count()==651
+ p.get_by_role('button',name='Ver galería').click()
+ assert p.locator('#albumRows.gallery').count()==1
+ p.fill('#albumSearch','barcelona')
+ assert p.locator('#badgeRow0').count()==1
+ p.fill('#albumSearch','')
+ p.get_by_role('button',name='Ver lista').click()
  p.click('#favOnly')
  assert p.locator('.badgeRow').count()==101
  p.click('#favOnly')

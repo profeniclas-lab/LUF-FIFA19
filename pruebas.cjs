@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm')
 const code=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]
 const elements={},store={}
-const context={console,document:{getElementById:id=>elements[id]??={showModal(){},close(){}}},localStorage:{setItem:(k,v)=>store[k]=v,getItem:k=>store[k]},confirm:()=>true}
+const context={console,URL,document:{getElementById:id=>elements[id]??={showModal(){},close(){}}},localStorage:{setItem:(k,v)=>store[k]=v,getItem:k=>store[k]},confirm:()=>true}
 vm.runInNewContext(code+`
 toggle(0);edit(0);$('n0').value='4';$('n1').value='0';$('form').onsubmit({preventDefault(){}})
 allSim();closeDay();restore(JSON.parse(localStorage.getItem(key)))

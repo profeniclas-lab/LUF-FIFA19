@@ -246,7 +246,7 @@ const urls=new Map()
 function customURL(i,data){
  if(typeof URL==='undefined'||!URL.createObjectURL)return data
  let prev=urls.get(i)
- if(prev?.data===data)return prev.url
+ if(prev&&prev.data===data)return prev.url
  if(prev)URL.revokeObjectURL(prev.url)
  urls.delete(i)
  if(!data)return ''
