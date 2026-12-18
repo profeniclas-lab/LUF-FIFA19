@@ -1,2 +1,45 @@
-# LUF-FIFA19
-Liga Universal de Fútbol — Edición FIFA 19
+# Liga Universal de Fútbol · Edición FIFA 19
+Versión 0.1 | Temporada 1 | 18 de diciembre de 2026
+
+## Para jugar
+Abrí index.html con un navegador. El juego funciona sin instalación ni conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
+
+1. Seleccioná un marcador y cargá los goles. En copa, ingresá el resultado tras la prórroga y elegí quién avanzó si hubo penales.
+2. Simulá los pendientes. Se conservan los marcadores cargados y podés sustituir cualquier simulación antes del cierre.
+3. Cerrá la fecha para actualizar todas las divisiones, los globales, el ánimo y las noticias. La confirmación también simula pendientes ocultos por los filtros.
+4. Revisá Historial y Clasificación. Las fechas cerradas quedan bloqueadas. Exportá antes de cerrar si querés volver atrás.
+
+El guardado local depende del navegador y de la ruta del archivo. Exportá una copia JSON antes de mover el archivo, borrar datos o cambiar de dispositivo. Importar reemplaza la partida activa. No hay sincronización en la nube.
+
+## Documento maestro
+Universo de clubes sin jugadores ni economía. La clasificación inicial sigue el global descendente y el orden original en empates. Hay 51 clubes en primera y 50 en cada una de las otras doce divisiones. Cada pareja juega dos veces, alternando localía. Primera tiene un libre por jornada y las otras descansan en las fechas 20, 40, 63 y 83. Se cierra una fecha por vez.
+
+La diferencia de gol determina los puntos. Desde +4 se ganan 5, de +1 a +3 se ganan 4, empatar da 2, perder por uno a tres da 1 y perder por cuatro o más da 0. Para desempatar se comparan puntos, victorias, victorias por goleada, diferencia, goles a favor, menos recibidos, puntos directos entre los igualados y sorteo reproducible con la semilla de la partida.
+
+Copa Universal a partido único tras las jornadas 5, 15, 25, 35, 45, 55, 65, 75, 85 y 95. Los puestos iniciales 374 a 651 disputan la preliminar. Los 139 ganadores se unen a los 373 directos. Sorteo de cruces y localía, con final neutral. La tanda conserva el empate para el global y concede +5 de ánimo al ganador como valor de prueba. Los semifinalistas eliminados reciben +0,50 y +5, el subcampeón +1 y +10, el campeón +2 y +20, respectivamente en global y ánimo.
+
+### Motor experimental
+Los resultados manuales y simulados tienen idénticos efectos. El global permanente va de 40 a 99. Cada diferencia se mide antes del partido, sin localía ni ánimo.
+
+| Diferencia a partir de | Victoria inferior | Derrota superior | Empate inferior | Empate superior |
+|---|---:|---:|---:|---:|
+| 0 | 0 | 0 | 0 | 0 |
+| 4 | +0,50 | −0,25 | +0,10 | −0,05 |
+| 8 | +1 | −0,50 | +0,25 | −0,10 |
+| 12 | +2 | −1 | +0,50 | −0,25 |
+
+El ánimo comienza en 50 y varía entre 0 y 100. Después de jugar recupera el 20 % de la distancia a 50 antes de aplicar el resultado. Los descansos no lo modifican. El rendimiento suma 1 de local y modifica el global según estos umbrales de ánimo.
+
+| Desde | 0 | 10 | 20 | 30 | 40 | 45 | 55 | 60 | 70 | 80 | 90 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ajuste | −5 | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 |
+
+Victoria ordinaria +5 y derrota −5. Según los tres tramos de sorpresa desde 4, el inferior que gana recibe +10, +18 o +30 y el superior pierde 8, 15 o 25. En empate se aplican +3/+6/+10 y −2/−4/−7 respectivamente. Por margen de 4, 5 o al menos 6 se suman 5, 7 o 10 adicionales al ganador y se restan al perdedor. Los valores de empate y ánimo son provisionales.
+
+Simulación con goles Poisson de media 1,32 multiplicada por la exponencial de 0,044 veces la ventaja efectiva, con exponente limitado a ±1,3. Los empates automáticos de copa se resuelven por sorteo de tanda sin modelar la prórroga por separado. Falta calibración histórica.
+
+### Siguiente entrega
+Las zonas de clasificación ya se muestran. Quedan pendientes el cambio de temporada y el historial acumulativo. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. Rivalidades de tres intensidades con efectos de ±2, ±4 y ±6 y sugerencias históricas pendientes. También quedan pendientes escudos, noticias con seguimiento independiente, carrera personal, pruebas multitemporada y respaldo en Drive.
+
+## Publicación
+El archivo HTML contiene todo lo necesario para un sitio estático. Para publicarlo alcanza con colocar index.html en la raíz del sitio. El CSV de control y las pruebas son material de auditoría. No se incluyeron activos gráficos del juego.
