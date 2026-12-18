@@ -5,6 +5,7 @@ with sync_playwright() as pw:
  p=b.new_page();p.set_default_timeout(6000);errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('dialog',lambda d:d.accept())
+ p.route('https://fifastatic.fifaindex.com/**',lambda route:route.abort())
  p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
  p.locator('.star').first.click()
  p.locator('.edit').first.click()
@@ -13,7 +14,23 @@ with sync_playwright() as pw:
  p.reload()
  assert p.evaluate('state.days[0][0].join()')=='4,0,1,'
  p.evaluate('go(2)');p.fill('#find','Barcelona');assert p.locator('td.left').count()>=1
- print(p.evaluate('''()=>{
+ p.locator('td.left .club').first.click()
+ assert p.locator('.duo svg').count()==2
+ p.locator('.hero button').last.click()
+ p.evaluate("go(9)")
+ assert p.locator('.hero').count()==5
+ p.set_viewport_size({'width':390,'height':844})
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+ p.locator('.hero .go').first.click()
+ p.select_option('#side',index=1)
+ p.fill('#n0','3');p.fill('#n1','1');p.click('#form .go')
+ p.reload()
+ p.click('header .go')
+ p.evaluate('go(10)')
+ assert '1 con equipo elegido' in p.locator('main').inner_text()
+ assert p.evaluate("personal()[0][1]===3")
+ p.evaluate("state.days.pop();state.scores={};restore(state);go(0)")
+ print(p.evaluate(''' ()=>{
  function ok(c){if(!c)throw Error("Fallo")}
  let [x,y]=league(1)[0];ok(stats[x].p===5&&stats[y].p===0)
  let legs=new Set(),counts=ids.map(()=>0),cup=0,total=0

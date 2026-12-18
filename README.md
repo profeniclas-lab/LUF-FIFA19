@@ -1,5 +1,5 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.2 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.3 | Temporadas sucesivas | 18 de diciembre de 2026
 
 ## Para jugar
 Abrí index.html con un navegador. El juego funciona sin instalación ni conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
@@ -39,7 +39,18 @@ Victoria ordinaria +5 y derrota −5. Según los tres tramos de sorpresa desde 4
 Simulación con goles Poisson de media 1,32 multiplicada por la exponencial de 0,044 veces la ventaja efectiva, con exponente limitado a ±1,3. Los empates automáticos de copa se resuelven por sorteo de tanda sin modelar la prórroga por separado. Falta calibración histórica.
 
 ### Renovación y rivalidades
-Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas quedan pendientes. También quedan pendientes escudos, noticias con seguimiento independiente, carrera personal, pruebas multitemporada y respaldo en Drive.
+Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas quedan pendientes. Quedan pendientes las sugerencias automáticas de rivalidades, las pruebas de equilibrio a largo plazo y el respaldo en Drive.
 
 ## Publicación
 El archivo HTML contiene todo lo necesario para un sitio estático. Para publicarlo alcanza con colocar index.html en la raíz del sitio. El CSV de control y las pruebas son material de auditoría. No se incluyeron activos gráficos del juego.
+
+## Novedades de la versión 0.3
+
+[Entrar en la Liga Universal de Fútbol](https://profeniclas-lab.github.io/LUF-FIFA19/)
+
+- Hacé clic en un club de Partidos, Clasificación o Clubes. Su ficha muestra el puesto, la evolución del global y del ánimo por partido, los resultados de esta temporada y las clasificaciones finales guardadas. El gráfico incluye la situación inicial. Los descansos no añaden puntos.
+- La estrella marca favoritos para jugar. Noticias sigue esa lista hasta que uses el botón de seguimiento en una ficha. Podés volver a vincularlas con «Usar mis favoritos».
+- Qué jugar recomienda hasta cinco partidos de la fecha actual entre todas las divisiones. Considera favoritos, clásicos, copa, diferencias de global y, en el tramo final, puestos disputados. Los marcadores manuales quedan excluidos.
+- En el formulario del resultado elegí el equipo que manejaste. Mi carrera cuenta partidos cerrados, resultados por club, goles y tandas. Los marcadores anteriores sin equipo quedan sin asignar. No se deducen equipos a partir de favoritos. Al cambiar de temporada se conserva el registro personal disponible.
+- Los escudos usan los enlaces externos del CSV. Si un archivo no carga, se ven iniciales de color. Las solicitudes de imágenes van al proveedor original sin enviar la dirección de la partida como referencia. No se incrustaron imágenes en el paquete.
+- Se conservan la clave local y los formatos de importación de 0.1 y 0.2. Guardá una copia antes de actualizar y usá 0.3 para abrir nuevas partidas. La versión de escritorio descargada y la web tienen almacenamientos independientes. Para trasladar partidas usá Exportar e Importar.

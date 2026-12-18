@@ -61,3 +61,20 @@ for(let z=2;z<=4;z++){
  startSeason()
 }
 `,context)
+vm.runInNewContext(`
+let match=pairs(0)[0],team=match[1]
+state.scores[0]=[2,4,1,null,team];state.version=3
+follow(team);closeDay()
+assert(watching(team)&&!watching(match[0])===!fav(match[0]),'noticias')
+assert(personal().some(row=>row[0]===team&&row[1]===4&&row[2]===2),'carrera')
+assert(series[team].length===2,'gráfico')
+let nowJSON=JSON.stringify(state)
+restore(JSON.parse(nowJSON));assert(series[team].length===2,'gráfico restaurado')
+for(let v=0;v<=10;v++)go(v)
+openClub(team)
+assert(app.innerHTML.includes('Trayectoria'),'ficha')
+let oldFormat={version:2,seed:12,fav:[0],days:[],scores:{0:[2,1,1,null]}}
+restore(oldFormat);allSim();closeDay()
+assert(personal()[0][0]===-1&&watching(0),'compatibilidad 0.2')
+console.log('Carrera, noticias, ficha y compatibilidad OK')
+`,context)
