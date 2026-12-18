@@ -1,5 +1,17 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.6 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.7 | Temporadas sucesivas | 18 de diciembre de 2026
+
+## Cómo organizar la fecha en la versión 0.7
+
+Inicio muestra el progreso de la temporada, la copa, los líderes y los cruces de tus favoritos. Entrá en **Mi calendario** y elegí una fecha. Podés filtrar por club, ver cruces entre favoritos o ver todos los partidos. Los encuentros entre dos favoritos aparecen una sola vez. Para ver tus reservas, elegí una de las fechas resaltadas. Las fechas son mundiales e incluyen las rondas de copa.
+
+- Reservá desde Mi calendario, Partidos o Qué jugar. Podés anticipar reservas de liga. En copa esperá a la fecha del sorteo. Reservar un resultado simulado requiere confirmar su eliminación. No se permite reservar un resultado manual ya registrado.
+- Simular pendientes respeta tus reservas. Resolver reservas abre la lista pendiente. Al guardar un resultado manual se libera la reserva de ese partido. Para dejar que se simule, elegí Quitar reserva. Las reservas futuras no bloquean la fecha actual.
+- Consultá Clasificación y alterná entre provisional y oficial. La primera incluye los marcadores de liga cargados y omite pendientes. La segunda solo cuenta fechas cerradas. El ánimo y los globales permanecen iguales hasta el cierre. Los partidos de copa no suman puntos en la liga.
+- En la ficha de un club se ve el puesto en cada jornada de liga cerrada de esa división. Los descansos generales y la copa quedan fuera. El historial de temporadas anteriores muestra los puestos finales.
+- Las noticias destacan rachas, victorias visitantes y goleadas. Rivalidades sugiere parejas con al menos dos antecedentes como primero y segundo de una división o semifinalistas o finalistas enfrentados en copa. Confirmar la sugerencia activa una rivalidad menor desde la fecha abierta. Podés ajustar su intensidad.
+
+La versión admite partidas anteriores. Tras guardar con reservas usá la versión 0.7 o posterior. Conservá un respaldo JSON antes de cambiar de navegador.
 
 ## Escudos y favoritos en 0.6
 
@@ -12,7 +24,7 @@ Entrá en **Escudos** justo debajo de Clubes. Podés buscar por nombre sin tilde
 1. Al lado del club elegí **Subir** y seleccioná su archivo en tu equipo. Puede conservar el nombre numérico de Football Manager. La asociación depende de la fila elegida. El ID de FIFA y el de Football Manager pueden ser distintos.
 2. Se admite PNG, JPG o WebP hasta 2 MiB por imagen. Se conserva el archivo original, incluida la transparencia si la tiene, y se ajusta su presentación sin deformarlo. Un archivo de 512 × 512 no requiere preparación si cumple el límite de peso.
 3. Para reemplazarlo usá **Cambiar**. La cruz permite volver al escudo de referencia tras confirmar. Al filtrar por catálogo, una fila sale de la lista al completar la carga.
-4. Las imágenes personalizadas quedan en la partida de este navegador, sin subir al repositorio. Se incluyen al exportar JSON o guardar en Drive. Cada imagen aumenta el peso del respaldo. Esperá la confirmación de guardado y exportá una copia de vez en cuando. Usá 0.6 para abrir esas copias.
+4. Las imágenes personalizadas quedan en la partida de este navegador, sin subir al repositorio. Se incluyen al exportar JSON o guardar en Drive. Cada imagen aumenta el peso del respaldo. Esperá la confirmación de guardado y exportá una copia de vez en cuando. Usá 0.7 para abrir esas copias.
 
 ## Para jugar
 Abrí index.html con un navegador. El juego funciona sin instalación. Los escudos externos necesitan conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
@@ -52,7 +64,7 @@ Victoria ordinaria +5 y derrota −5. Según los tres tramos de sorpresa desde 4
 Simulación con goles Poisson de media 1,32 multiplicada por la exponencial de 0,044 veces la ventaja efectiva, con exponente limitado a ±1,3. Los empates automáticos de copa se resuelven por sorteo de tanda sin modelar la prórroga por separado. Falta calibración histórica.
 
 ### Renovación y rivalidades
-Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas quedan pendientes.
+Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas aparecen en Rivalidades.
 
 ## Publicación
 El archivo HTML contiene todo lo necesario para un sitio estático. Para publicarlo alcanza con colocar index.html en la raíz del sitio. El CSV de control y las pruebas son material de auditoría. No se incluyeron activos gráficos del juego.
