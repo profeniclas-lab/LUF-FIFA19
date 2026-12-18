@@ -1,17 +1,21 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.5 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.6 | Temporadas sucesivas | 18 de diciembre de 2026
 
-## Escudos y favoritos en 0.5
+## Escudos y favoritos en 0.6
 
-Entrá en **Escudos** justo debajo de Clubes. Podés buscar por nombre sin tildes, ordenar por división, mostrar tus favoritos o filtrar por **Sin subir**. En **Ver galería** los escudos son más grandes. Tocá uno para ampliarlo y la estrella para marcar el club. Desde el menú Clubes también podés seguir marcando estrellas sin que la tabla se desplace al inicio.
+El catálogo incorpora las URL de los 651 clubes con el ID del archivo de Football Manager. Se consulta por ID FIFA, independientemente del orden del CSV. Buscá por nombre o ID FM en Escudos. Se muestra primero tu imagen personalizada, luego la del catálogo y, si no está disponible, la referencia anterior o las iniciales. Los archivos externos se solicitan a Postimages y, si fallan, a FIFA Index. No se incluyen en las partidas. Al restaurar el escudo original se recupera el del catálogo.
+
+Escudos.csv contiene el mapa corregido. Para comprobar todos los enlaces en un entorno con Python, Pillow y Requests, ejecutá python comprobar_escudos.py. Se pueden indicar IDs de FM separados por espacios para revisar solo esos archivos.
+
+Entrá en **Escudos** justo debajo de Clubes. Podés buscar por nombre sin tildes, ordenar por división, mostrar tus favoritos o filtrar por **Del catálogo**. En **Ver galería** los escudos son más grandes. Tocá uno para ampliarlo y la estrella para marcar el club. Desde el menú Clubes también podés seguir marcando estrellas sin que la tabla se desplace al inicio.
 
 1. Al lado del club elegí **Subir** y seleccioná su archivo en tu equipo. Puede conservar el nombre numérico de Football Manager. La asociación depende de la fila elegida. El ID de FIFA y el de Football Manager pueden ser distintos.
 2. Se admite PNG, JPG o WebP hasta 2 MiB por imagen. Se conserva el archivo original, incluida la transparencia si la tiene, y se ajusta su presentación sin deformarlo. Un archivo de 512 × 512 no requiere preparación si cumple el límite de peso.
-3. Para reemplazarlo usá **Cambiar**. La cruz permite volver al escudo de referencia tras confirmar. Al filtrar pendientes, una fila sale de la lista al completar la carga.
-4. Las imágenes quedan en la partida de este navegador, sin subir al repositorio. Se incluyen al exportar JSON o guardar en Drive. Cada imagen aumenta el peso del respaldo. Esperá la confirmación de guardado y exportá una copia de vez en cuando. Usá 0.5 para abrir esas copias.
+3. Para reemplazarlo usá **Cambiar**. La cruz permite volver al escudo de referencia tras confirmar. Al filtrar por catálogo, una fila sale de la lista al completar la carga.
+4. Las imágenes personalizadas quedan en la partida de este navegador, sin subir al repositorio. Se incluyen al exportar JSON o guardar en Drive. Cada imagen aumenta el peso del respaldo. Esperá la confirmación de guardado y exportá una copia de vez en cuando. Usá 0.6 para abrir esas copias.
 
 ## Para jugar
-Abrí index.html con un navegador. El juego funciona sin instalación ni conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
+Abrí index.html con un navegador. El juego funciona sin instalación. Los escudos externos necesitan conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
 
 1. Seleccioná un marcador y cargá los goles. En copa, ingresá el resultado tras la prórroga y elegí quién avanzó si hubo penales.
 2. Simulá los pendientes. Se conservan los marcadores cargados y podés sustituir cualquier simulación antes del cierre.

@@ -6,6 +6,9 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  p.on('dialog',lambda d:d.accept())
  p.route('https://fifastatic.fifaindex.com/**',lambda route:route.abort())
+ import base64
+ small=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
+ p.route('https://i.postimg.cc/**',lambda route:route.fulfill(status=200,content_type='image/png',body=small))
  p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
  p.locator('.star').first.click()
  p.locator('.edit').first.click()
@@ -106,6 +109,9 @@ with sync_playwright() as pw:
  assert p.locator('.badgeRow').count()==651
  p.get_by_role('button',name='Ver galería').click()
  assert p.locator('#albumRows.gallery').count()==1
+ p.fill('#albumSearch','1687')
+ assert p.locator('.badgeRow').count()==1
+ assert p.locator('.badgeRow img').get_attribute('src')=='https://i.postimg.cc/KY9SvMTw/1687.png'
  p.fill('#albumSearch','barcelona')
  assert p.locator('#badgeRow0').count()==1
  p.fill('#albumSearch','')
@@ -146,6 +152,9 @@ with sync_playwright() as pw:
  p.reload();p.wait_for_selector('header .go')
  assert p.evaluate('Object.keys(state.badges).length===1 && !!state.badges[0]')
  print('OK · scroll de Clubes y Escudos, favoritos, PNG 512x512, persistencia y reemplazo')
+ p.evaluate("go(17)")
+ p.fill('#albumSearch','1708')
+ assert p.locator('#badgeRow0 img').get_attribute('src').startswith('blob:')
  assert not errors,errors
  print('OK')
  b.close()

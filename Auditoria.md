@@ -51,3 +51,9 @@ La última columna mide longitud JSON en caracteres antes de renovar, no bytes e
 Chrome prueba la selección de 100 clubes adicionales sin recrear la tabla, la posición del desplazamiento en Clubes y Escudos, la vista de favoritos, una imagen PNG de prueba de 512 × 512 superior a 120 KB, la comparación byte a byte, la persistencia al recargar y la eliminación individual. El archivo de prueba se genera en memoria. No se emplearon imágenes personales del usuario.
 
 En IndexedDB la partida y cada escudo se escriben en la misma transacción. Se reutilizan los registros de imagen sin cambios. Las copias JSON continúan siendo autónomas y se aceptan archivos anteriores. Se comparó el estado migrado desde la versión 0.4 en la fecha 38 de la segunda temporada, con los mismos resultados, estadísticas, cruces y divisiones.
+
+## Versión 0.6 · Hoja 8 y suplemento de Atlético Madrid
+
+Se verificaron 651 filas y 651 IDs FIFA únicos. Había 650 enlaces distintos en la hoja. La URL de Montréal estaba duplicada y faltaba 1687.png. Se resolvieron las cuatro filas finales por nombre de archivo. Se respetó 2000152066 para Montréal, presente en la lista de variantes. El enlace adicional 1687.png corresponde a Atlético Madrid. Los otros tres números de archivo son 1907 para LA Galaxy, 2000152066 para CF Montréal y 429 para Deportes Tolima.
+
+Las pruebas locales comparan el CSV con el catálogo incluido en el HTML, comprueban coincidencia de ID FIFA, nombre e ID FM, unicidad de las URL y activación de la ruta de respaldo. Se migró una partida de la 0.5 con una temporada completa y 37 fechas cerradas en la siguiente sin cambios en los resultados ni en la clasificación. La prueba de navegador usa imágenes simuladas para aislar la interfaz. La comprobación externa de archivos utiliza comprobar_escudos.py y no determina si el dibujo es el históricamente correcto.

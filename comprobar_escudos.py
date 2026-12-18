@@ -1,5 +1,5 @@
 """Prueba puntual del catálogo. No guarda ni publica las imágenes."""
-import collections, csv, hashlib, io, re, time
+import collections, csv, hashlib, io, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 import requests
@@ -10,6 +10,7 @@ for key in ('ID_FIFA','ID_FM'):
  assert len(set(r[key] for r in rows))==651
 links=[(r['ID_FM'],r['URL']) for r in rows if r['URL']]
 assert all(re.fullmatch(r'https://i\.postimg\.cc/[a-zA-Z0-9]+/'+id+r'\.png',url) for id,url in links)
+if len(sys.argv)>1:links=[pair for pair in links if pair[0] in sys.argv[1:]]
 def check(item):
  id,url=item
  try:

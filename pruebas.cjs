@@ -91,3 +91,20 @@ restore(oldFormat);allSim();closeDay()
 assert(personal()[0][0]===-1&&watching(0),'compatibilidad 0.2')
 console.log('Carrera, noticias, ficha y compatibilidad OK')
 `,context)
+context.catalog=fs.readFileSync(__dirname+'/Escudos.csv','utf8').trim().split(/\r?\n/).slice(1).map(line=>line.split(';'))
+vm.runInNewContext(`
+assert(catalog.length===651 && Object.keys(fmCrests).length===651,'catálogo')
+assert(new Set(catalog.map(r=>r[3])).size===651,'URL única')
+assert(new Set(catalog.map(r=>r[2])).size===651,'ID único')
+for(let [id,name,fm,link] of catalog){
+ const i=ids.find(i=>String(teams[i][3])===id)
+ assert(nameOf(i)===name&&fmOf(i)[0]===fm&&fmOf(i)[1]===link&&link.endsWith('/'+fm+'.png'),'ID '+id)
+}
+for(const [fifa,fm] of [[240,1687],[697,1907],[111139,2000152066],[111722,429]]){
+ const img={src:fmCrests[fifa][1]},i=ids.find(i=>teams[i][3]===fifa)
+ assert(img.src.endsWith('/'+fm+'.png'),'reparación')
+ crestError(i,img);assert(img.src===originalCrest(i),'respaldo')
+}
+assert(!JSON.stringify(state).includes('i.postimg.cc'),'archivos livianos')
+console.log('651 enlaces únicos y cuatro cruces reparados')
+`,context)

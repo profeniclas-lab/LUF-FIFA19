@@ -35,10 +35,10 @@ jobs:
           done
           echo "::warning::No se pudo verificar esta versión en Pages"
   escudos:
-    if: github.ref_name == 'desarrollo'
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == 'desarrollo'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - run: python -m pip install pillow requests
-      - run: python comprobar_escudos.py
+      - run: python comprobar_escudos.py ${{ github.event_name == 'workflow_dispatch' && ' ' || '1687' }}
