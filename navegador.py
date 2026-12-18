@@ -71,7 +71,8 @@ with sync_playwright() as pw:
      window.fetch=async(url,opt)=>{
        if(!opt.headers.Authorization.includes('simulado'))throw Error('Auth')
        if(opt.method==='POST')body=opt.body
-       return {ok:true,json:async()=>({files:[{name:'LUF-test.json',id:'test'}]})}
+       if(opt.method==='PUT')body+=await opt.body.text()
+       return {ok:true,headers:{get:()=> 'https://www.googleapis.com/upload/drive/v3/files?upload_id=prueba'},json:async()=>({files:[{name:'LUF-test.json',id:'test'}]})}
      }
      await driveAction('simulado',true)
      if(!body.includes('lufBackup')||!body.includes('"games"'))throw Error('JSON')

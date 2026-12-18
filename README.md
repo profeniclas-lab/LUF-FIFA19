@@ -1,5 +1,5 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.3 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.4 | Temporadas sucesivas | 18 de diciembre de 2026
 
 ## Para jugar
 Abrí index.html con un navegador. El juego funciona sin instalación ni conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
@@ -39,7 +39,7 @@ Victoria ordinaria +5 y derrota −5. Según los tres tramos de sorpresa desde 4
 Simulación con goles Poisson de media 1,32 multiplicada por la exponencial de 0,044 veces la ventaja efectiva, con exponente limitado a ±1,3. Los empates automáticos de copa se resuelven por sorteo de tanda sin modelar la prórroga por separado. Falta calibración histórica.
 
 ### Renovación y rivalidades
-Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas quedan pendientes. Quedan pendientes las sugerencias automáticas de rivalidades, las pruebas de equilibrio a largo plazo y el respaldo en Drive.
+Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas quedan pendientes.
 
 ## Publicación
 El archivo HTML contiene todo lo necesario para un sitio estático. Para publicarlo alcanza con colocar index.html en la raíz del sitio. El CSV de control y las pruebas son material de auditoría. No se incluyeron activos gráficos del juego.
@@ -53,4 +53,18 @@ El archivo HTML contiene todo lo necesario para un sitio estático. Para publica
 - Qué jugar recomienda hasta cinco partidos de la fecha actual entre todas las divisiones. Considera favoritos, clásicos, copa, diferencias de global y, en el tramo final, puestos disputados. Los marcadores manuales quedan excluidos.
 - En el formulario del resultado elegí el equipo que manejaste. Mi carrera cuenta partidos cerrados, resultados por club, goles y tandas. Los marcadores anteriores sin equipo quedan sin asignar. No se deducen equipos a partir de favoritos. Al cambiar de temporada se conserva el registro personal disponible.
 - Los escudos usan los enlaces externos del CSV. Si un archivo no carga, se ven iniciales de color. Las solicitudes de imágenes van al proveedor original sin enviar la dirección de la partida como referencia. No se incrustaron imágenes en el paquete.
-- Se conservan la clave local y los formatos de importación de 0.1 y 0.2. Guardá una copia antes de actualizar y usá 0.3 para abrir nuevas partidas. La versión de escritorio descargada y la web tienen almacenamientos independientes. Para trasladar partidas usá Exportar e Importar.
+- Se conservan la clave local y los formatos de importación de 0.1 y 0.2. Guardá una copia antes de actualizar y usá la versión actual para abrir nuevas partidas. La versión de escritorio descargada y la web tienen almacenamientos independientes. Para trasladar partidas usá Exportar e Importar.
+
+## Guía de la versión 0.4
+
+1. Exportá tu JSON antes de cambiar de navegador. En el mismo navegador y origen, la LUF vuelve a abrir la partida. Los archivos anteriores 0.1 a 0.3 son compatibles. No los sobrescribas si querés poder regresar a esas versiones.
+2. Ranking mundial permite alternar entre global permanente y puntos históricos de liga sin ponderación por categoría. Los criterios secundarios para puntos son diferencia y goles a favor. En los empates restantes se conserva el orden inicial. La copa se cuenta por separado. «Ligas» suma todos los títulos de división, incluidos los de primera. «1ª» muestra solamente los de la máxima categoría.
+3. Estadísticas resume la temporada actual. Récords combina títulos y puntos históricos con los resultados disponibles. Enfrentamientos guarda los cruces de las temporadas que cierres desde esta versión, incluidos los penales de copa. Las temporadas ya archivadas por 0.3 conservan sus totales, pero carecen de marcadores individuales.
+4. Para cambiar un escudo, entrá en la ficha del club y desplegá Escudo. Usá una imagen PNG, JPG o WebP de hasta 120 KB. Se conserva en la partida y sus copias. El panel Backup general muestra el estado de los enlaces consultados durante la sesión. Las imágenes originales se solicitan solo al aparecer en pantalla.
+5. Cuando el JSON supera dos millones de caracteres, el guardado pasa automáticamente a IndexedDB. Esperá a que el indicador confirme el guardado antes de cerrar la pestaña. Conservá una copia externa y evitá modificar la misma partida en varias pestañas.
+
+### Drive opcional
+
+No se configuró ninguna cuenta ni cliente de Google en el repositorio. Para habilitar la integración en tu navegador usá un cliente web de Google Cloud con Drive API habilitada y origen JavaScript autorizado https://profeniclas-lab.github.io, sin la ruta de la aplicación. Si el proyecto OAuth está en pruebas, la cuenta debe estar entre los usuarios de prueba. En Backup general pegá solo el ID público terminado en .apps.googleusercontent.com. Nunca ingreses un secreto ni una contraseña. Usá Preparar conexión y después Guardar nueva copia o Buscar copias. El permiso drive.file limita las operaciones a los archivos accesibles para esa aplicación. Cada guardado es manual y crea un archivo JSON nuevo. Se ofrecen los 20 más recientes creados por esta integración. La descarga con restauración pide confirmación y descarga antes una copia de la partida activa. No se guardan tokens en el JSON de la partida.
+
+[Configuración OAuth](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) · [Permisos de Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Carga de archivos](https://developers.google.com/workspace/drive/api/guides/manage-uploads)

@@ -488,10 +488,13 @@ async function driveAction(token,upload){
  }
  if(upload){
  let name='LUF-T'+season()+'-F'+state.days.length+'-'+new Date().toISOString()+'.json'
- let boundary='luf_'+crypto.randomUUID()
  let meta={name,mimeType:'application/json',appProperties:{lufBackup:'1'}}
- let body=['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify(meta),'--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify(state),'--'+boundary+'--',''].join('\r\n')
- await request('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body})
+ let body=new Blob([JSON.stringify(state)],{type:'application/json'})
+ let initUpload=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Upload-Content-Type':'application/json','X-Upload-Content-Length':String(body.size)},body:JSON.stringify(meta)})
+ if(!initUpload.ok)throw Error()
+ let target=new URL(initUpload.headers.get('Location'))
+ if(target.origin!=='https://www.googleapis.com'||!target.pathname.startsWith('/upload/drive/'))throw Error()
+ await request(target.href,{method:'PUT',headers:{'Content-Type':'application/json'},body})
  messageDrive('Se guardó '+name);return
  }
  let q=new URLSearchParams({q:"trashed=false and appProperties has { key='lufBackup' and value='1' }",fields:'files(id,name)',orderBy:'createdTime desc',pageSize:'20'})
@@ -517,9 +520,9 @@ function render(){
  $('nav').innerHTML=pages.map((p,i)=>!p?'':'<button class="'+(view===i?'active gold':'')+'" onclick="go('+i+')">'+p+'</button>').join('')
  let h='<header><div><small>TEMPORADA '+season()+' &nbsp; / &nbsp; '+title(t).toUpperCase()+'</small><h1>'+(pages[view]||'Ficha del club')+'</h1></div>'+(view===0&&!done?'<div class="bar"><button onclick="allSim()">Simular pendientes</button><button class="go" onclick="closeDay()">Cerrar fecha →</button></div>':'')+'</header>'
  let ps=!done?pairs(t):[],sc=Object.values(state.scores)
- h+='<div class="cards">'+[['Fechas cerradas',t+' / 112'],['Partidos de la fecha',sc.length+' / '+ps.length],['★ Favoritos',state.fav.length]].map(([v,w])=>'<div class="card"><small>'+v+'</small><strong>'+w+'</strong></div>').join('')+'</div>'
+ if(view<12)h+='<div class="cards">'+[['Fechas cerradas',t+' / 112'],['Partidos de la fecha',sc.length+' / '+ps.length],['★ Favoritos',state.fav.length]].map(([v,w])=>'<div class="card"><small>'+v+'</small><strong>'+w+'</strong></div>').join('')+'</div>'
  let filter='<div class="bar"><select aria-label="División" onchange="D=+this.value;render()">'+Array.from({length:14},(_,i)=>'<option value="'+i+'" '+(D===i?'selected':'')+'>'+(i?i+'ª División':'Todas las divisiones')+'</option>').join('')+'</select><button class="'+(only?'on':'')+'" onclick="only=!only;render()">★ Solo favoritos</button></div>'
- if(view===0&&done)h+='<h2>Temporada '+season()+' completada</h2><p>Campeón de copa · '+nameOf(champ)+'. Guardá la copia descargada para consultar cada marcador más adelante.</p><button class="go" onclick="startSeason()">Iniciar Temporada '+(season()+1)+' →</button>'
+ if(view===0&&done)h+='<h2>Temporada '+season()+' completada</h2><p>Campeón de copa · '+nameOf(champ)+'. Se conservarán los cruces. Guardá también el archivo descargado.</p><button class="go" onclick="startSeason()">Iniciar Temporada '+(season()+1)+' →</button>'
  else if(past&&!t)h+='<p>Todavía no cerraste ninguna fecha.</p>'
  else if(view===0||past){
  if(past)h+='<p><select onchange="historyDay=+this.value;render()">'+state.days.map((_,i)=>'<option value="'+i+'" '+(idx===i?'selected':'')+'>'+title(i)+'</option>').join('')+'</select></p>'

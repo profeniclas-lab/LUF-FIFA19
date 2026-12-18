@@ -36,3 +36,13 @@ Las pruebas del motor cubren las cuatro temporadas y la entrada en la quinta, un
 En GitHub Actions, el trabajo pagina compara el contenido de la URL pública con index.html. En desarrollo es normal que el sitio tenga la versión anterior. Revisar el mensaje de comparación en main para confirmar la publicación.
 
 Se probó también la migración con una partida generada por el motor 0.2, con primera temporada archivada y 37 fechas cerradas en la segunda. Coincidieron la partida, las estadísticas, las divisiones, los clasificados de copa y los cruces de la fecha abierta.
+
+## Verificación 0.4
+La migración desde el motor 0.3, con una temporada archivada, 37 fechas cerradas y marcadores provisionales de la fecha 38, reprodujo la partida, estadísticas, divisiones, ganadores de copa y cruces abiertos. Las pruebas de Node verifican cuatro temporadas y 325 partidos adicionales, totales históricos, títulos y rechazo de un archivo truncado. En Chrome se prueba la persistencia en IndexedDB, carga de una imagen local y las vistas estadísticas. Drive se prueba con respuestas simuladas, sin cuenta real. Se comprobaron 651 identificadores y 651 URL únicas con ruta PNG concordante. La disponibilidad en línea de cada imagen depende del proveedor.
+
+### Equilibrio
+Ejecutar node equilibrio.cjs para reproducir Equilibrio.csv. Una trayectoria de 100 temporadas, semilla 190651, con las reglas vigentes, sin intervenciones manuales ni clásicos personalizados. Se compararon las mismas temporadas con el motor previo al archivo de marcadores. Los resultados deportivos de los cinco cortes coincidieron. Se comprobaron 32.600 encuentros y 240 ascensos y 240 descensos en cada renovación, participantes sin doble asignación por fecha, puntos y límites de global y ánimo.
+
+El global medio pasó de 69,27 al final de T1 a 75,83 en T100. El máximo en el último corte fue 87,40. La media aumentó 6,56 puntos. Los premios y castigos asimétricos pueden contribuir al incremento. Ningún club terminó en 99 en los cinco cortes. Una trayectoria no determina la distribución de otras partidas ni descarta saturación futura. Se mantuvieron las reglas aprobadas. Recomendación para otra ronda de calibración: contrastar semillas independientes y comparar la dispersión por división.
+
+La última columna mide longitud JSON en caracteres antes de renovar, no bytes en disco. A T100 superó 16 millones de caracteres. Por eso los respaldos de Drive usan una sesión de carga para archivos grandes y el guardado local puede pasar a IndexedDB.
