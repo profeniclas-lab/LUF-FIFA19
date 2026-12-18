@@ -91,6 +91,55 @@ with sync_playwright() as pw:
  p.locator('details input').set_input_files({'name':'crest.png','mimeType':'image/png','buffer':base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')})
  p.wait_for_function("state.badges?.[0]?.startsWith('data:image/png')")
  p.wait_for_function('pendingSaves===0')
+ # Volver a la lista en pleno desplazamiento y marcar cien clubes consecutivos.
+ p.set_viewport_size({'width':1280,'height':800})
+ p.evaluate("go(2)")
+ p.evaluate("""()=>{
+ const s=document.querySelector('main section');s.scrollTop=5000
+ const y=s.scrollTop,tab=s.querySelectorAll('.star')
+ if(y<=0)throw Error('Falta desplazamiento')
+ for(let i=100;i<200;i++)tab[i].click()
+ if(document.querySelector('main section')!==s||s.scrollTop!==y||!tab[150].classList.contains('on'))throw Error('Salto de lista')
+ }""")
+ p.wait_for_function('pendingSaves===0',timeout=30000)
+ p.get_by_role('button',name='Escudos',exact=True).click()
+ assert p.locator('.badgeRow').count()==651
+ p.click('#favOnly')
+ assert p.locator('.badgeRow').count()==101
+ p.click('#favOnly')
+ p.evaluate("""()=>{
+ let el=document.getElementById('albumRows'),row=el.children[180];el.scrollTop=row.offsetTop-el.firstElementChild.offsetTop
+ window.oldTop=el.scrollTop;window.target=+row.id.slice(8)
+ row.querySelector('.star').click()
+ if(el.scrollTop!==oldTop||!oldTop)throw Error('Scroll de escudos')
+ }""")
+ import struct,zlib,random
+ def chunk(kind,data):
+  return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
+ gen=random.Random(19)
+ raw=b''.join(b'\0'+gen.randbytes(512*4) for _ in range(512))
+ png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',512,512,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+ assert 120000<len(png)<2097152
+ target=p.evaluate('window.target')
+ p.locator('#badgeRow%d input'%target).set_input_files({'name':'987654.png','mimeType':'image/png','buffer':png})
+ p.wait_for_function("state.badges?.[window.target] && pendingSaves===0")
+ assert p.evaluate("document.getElementById('albumRows').scrollTop===window.oldTop")
+ assert p.evaluate("state.badges[window.target].split(',')[1]")==base64.b64encode(png).decode()
+ p.reload();p.wait_for_selector('header .go')
+ assert p.evaluate("state.fav.length")>=100
+ p.evaluate("go(17)")
+ p.select_option('#albumFilter','custom')
+ assert p.locator('.badgeRow').count()==2
+ p.locator('#badgeRow%d .zoom'%target).click()
+ p.wait_for_function("document.querySelector('.preview img')?.naturalWidth===512")
+ assert p.evaluate("document.querySelector('.preview img').naturalHeight===512")
+ p.click('.preview button')
+ p.evaluate('restore(JSON.parse(JSON.stringify(state)));go(17)')
+ p.locator('#badgeRow%d .removeBadge'%target).click()
+ p.wait_for_function('pendingSaves===0')
+ p.reload();p.wait_for_selector('header .go')
+ assert p.evaluate('Object.keys(state.badges).length===1 && !!state.badges[0]')
+ print('OK · scroll de Clubes y Escudos, favoritos, PNG 512x512, persistencia y reemplazo')
  assert not errors,errors
  print('OK')
  b.close()
