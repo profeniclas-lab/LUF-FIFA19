@@ -34,3 +34,11 @@ jobs:
             sleep 10
           done
           echo "::warning::No se pudo verificar esta versión en Pages"
+  escudos:
+    if: github.ref_name == 'desarrollo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: python -m pip install pillow requests
+      - run: python comprobar_escudos.py
