@@ -73,6 +73,19 @@ restore(JSON.parse(nowJSON));assert(series[team].length===2,'gráfico restaurado
 for(let v=0;v<=10;v++)go(v)
 openClub(team)
 assert(app.innerHTML.includes('Trayectoria'),'ficha')
+let archivedCount=0;eachGame(()=>archivedCount++)
+assert(archivedCount===4*32600+325,'partidos históricos')
+assert(totalStats().reduce((n,r)=>n+r.g,0)===2*(4*31950+325),'pj históricos')
+assert(totalStats().reduce((n,r)=>n+r.titles,0)===52,'títulos de liga')
+assert(totalStats().reduce((n,r)=>n+r.cups,0)===4,'títulos de copa')
+assert(totalStats().reduce((n,r)=>n+r.d1,0)===4,'campeones primera')
+for(let v=12;v<=16;v++)go(v)
+mode=1;go(12)
+assert(app.innerHTML.includes('Histórica'),'histórica')
+let broken=JSON.parse(nowJSON);broken.history[0].games[0]=''
+let rejected=false;try{restore(broken)}catch{rejected=true}
+assert(rejected,'rechazo archivo dañado')
+console.log('Archivo, ranking, récords, comparador y títulos OK')
 let oldFormat={version:2,seed:12,fav:[0],days:[],scores:{0:[2,1,1,null]}}
 restore(oldFormat);allSim();closeDay()
 assert(personal()[0][0]===-1&&watching(0),'compatibilidad 0.2')

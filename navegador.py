@@ -55,6 +55,41 @@ with sync_playwright() as pw:
  for(let d=1;d<=13;d++)ok(rank(d).length===group(d).length)
  return [legs.size,cup,total,json.length]
  }'''))
+ p.evaluate("backup=()=>{}; startSeason();go(15)")
+ assert p.locator('main tbody tr').count()>=3
+ p.evaluate("go(13)")
+ assert p.locator('main table').first.locator('tr').count()==14
+ p.evaluate("go(12);mode=1;render()")
+ assert p.locator('main .club').count()==50
+ p.evaluate("go(14)")
+ assert '32.600' in p.locator('main').inner_text() or '32600' in p.locator('main').inner_text()
+ p.evaluate("go(16)")
+ assert p.locator('#client').count()==1
+ p.evaluate("""async()=>{
+   let orig=window.fetch,body=''
+   try{
+     window.fetch=async(url,opt)=>{
+       if(!opt.headers.Authorization.includes('simulado'))throw Error('Auth')
+       if(opt.method==='POST')body=opt.body
+       return {ok:true,json:async()=>({files:[{name:'LUF-test.json',id:'test'}]})}
+     }
+     await driveAction('simulado',true)
+     if(!body.includes('lufBackup')||!body.includes('"games"'))throw Error('JSON')
+     await driveAction('simulado',false)
+     large=true;await save()
+     if(localStorage.getItem(key)!=='LUF-DB')throw Error('IndexedDB')
+   }finally{window.fetch=orig}
+ }""")
+ assert p.locator('#driveList button').count()==1
+ p.reload()
+ p.wait_for_selector('header .go')
+ assert p.evaluate("season()===2&&state.history[0].games.length===112")
+ p.evaluate("openClub(0)")
+ p.locator('details summary').click()
+ import base64
+ p.locator('details input').set_input_files({'name':'crest.png','mimeType':'image/png','buffer':base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')})
+ p.wait_for_function("state.badges?.[0]?.startsWith('data:image/png')")
+ p.wait_for_function('pendingSaves===0')
  assert not errors,errors
  print('OK')
  b.close()
