@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: node pruebas.cjs
       - run: python -m pip install playwright==1.51.0
       - run: python navegador.py
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Verificar sitio público
         env:
           TARGET: https://profeniclas-lab.github.io/LUF-FIFA19/

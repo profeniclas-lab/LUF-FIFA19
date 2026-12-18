@@ -28,7 +28,7 @@ with sync_playwright() as pw:
  p.click('header .go')
  p.evaluate('go(10)')
  assert '1 con equipo elegido' in p.locator('main').inner_text()
- assert p.evaluate("personal()[0][1]===3")
+ assert p.evaluate("personal().length===2&&personal()[0][0]===-1&&personal()[1][0]>=0&&personal()[1][1]===3&&personal()[1][2]===1")
  p.evaluate("state.days.pop();state.scores={};restore(state);go(0)")
  print(p.evaluate(''' ()=>{
  function ok(c){if(!c)throw Error("Fallo")}

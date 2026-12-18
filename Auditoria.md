@@ -34,3 +34,5 @@ Prueba lógica de cuatro temporadas consecutivas, con recarga de copias, verific
 Las pruebas del motor cubren las cuatro temporadas y la entrada en la quinta, un partido manual controlando al visitante, la reconstrucción de la serie del gráfico, noticias, fichas y la lectura del formato 0.2. La prueba de navegador usa Chrome con Playwright, comprueba la navegación y una pantalla de 390 píxeles en Qué jugar, carga un resultado manual, recarga la partida y consulta Mi carrera. Bloquea las imágenes externas para verificar el funcionamiento sin red. No certifica la disponibilidad de los 651 escudos.
 
 En GitHub Actions, el trabajo pagina compara el contenido de la URL pública con index.html. En desarrollo es normal que el sitio tenga la versión anterior. Revisar el mensaje de comparación en main para confirmar la publicación.
+
+Se probó también la migración con una partida generada por el motor 0.2, con primera temporada archivada y 37 fechas cerradas en la segunda. Coincidieron la partida, las estadísticas, las divisiones, los clasificados de copa y los cruces de la fecha abierta.
