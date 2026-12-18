@@ -31,3 +31,33 @@ console.log((()=>{
  for(let d=1;d<=13;d++)ok(rank(d).length===group(d).length)
  return [legs.size,cup,total,json.length]
 })())`,context)
+vm.runInNewContext(`
+function assert(b,msg){if(!b)throw Error(msg)}
+backup=()=>{}
+let old=stats,prior=division.slice(),first=rank(1)[0],second=rank(2)[0]
+startSeason()
+assert(season()===2&&stats[first].o===clamp(Math.round((old[first].o+1)*100)/100,40,99),'título')
+assert(stats[second].o===clamp(Math.round((old[second].o+2)*100)/100,40,99),'ascenso campeón')
+assert(ids.every(i=>stats[i].m===(old[i].m+50)/2),'ánimo')
+for(let z=2;z<=4;z++){
+ assert(ids.filter(i=>div(i)<prior[i]).length===240&&ids.filter(i=>div(i)>prior[i]).length===240,'movilidad')
+ prior=division.slice()
+ let [x,y]=pairs(0)[0]
+ let day=pairs(0).map(()=>[1,0,1,null])
+ apply(0,day);let reference=stats[x].m;init()
+ setDerby(x,y,3);apply(0,day);state.days.push(day)
+ assert(stats[x].m===reference+6,'clásico')
+ setDerby(x,y,0)
+ for(let t=1;t<112;t++){
+ let games=pairs(t),c=dates[t].c
+ if(c===0)assert(games.flat().every(i=>cupOrder().indexOf(i)>=373),'preliminar')
+ let results=games.map(([a,b])=>sim(a,b,c));apply(t,results);state.days.push(results)
+ }
+ let snapshot=JSON.stringify([champ,division,stats])
+ restore(JSON.parse(JSON.stringify(state)))
+ assert(JSON.stringify([champ,division,stats])===snapshot,'reconstrucción')
+ for(let v=0;v<9;v++)go(v)
+ console.log('Temporada',z,'OK',state.history.length,'archivadas')
+ startSeason()
+}
+`,context)

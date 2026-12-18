@@ -26,3 +26,6 @@ SHA-256 de la entrada · d3e5170e856167723f53c83edf5160eb50771c9975bc5b34865ebee
 Ejecutar node pruebas.cjs desde esta carpeta. La prueba utiliza el motor incluido en el HTML con controles simulados en Node. Comprueba un 4–0 manual preservado tras simular y recargar, puntaje 5–0, cruces de ida y vuelta sin repetición, ausencia de doble participación en cada fecha, preliminar, penales, límites de ánimo y global, cantidades por equipo, puntos, clasificación, campeón y reconstrucción de la partida completa desde JSON. Resultado esperado de los tres primeros contadores · 31950, 650, 32600. El cuarto indica el tamaño variable del JSON en caracteres.
 
 Alcance de la validación · prueba lógica de una temporada. No se pudo probar visualmente en Chromium por ausencia del ejecutable. No se comprobó publicación en GitHub Pages ni persistencia en navegadores reales.
+
+## Ampliación 0.2
+Prueba lógica de cuatro temporadas consecutivas, con recarga de copias, verificación de ascensos y descensos, título en primera, ascenso del campeón de segunda, ánimo, rivalidades y palmarés. La prueba inicia la quinta temporada. No es una calibración estadística del motor. La compatibilidad con el formato anterior se mantiene para la primera temporada. Las partidas con archivos históricos o cambios de rivalidad requieren 0.2.

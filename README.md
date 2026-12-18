@@ -1,5 +1,5 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.1 | Temporada 1 | 18 de diciembre de 2026
+Versión 0.2 | Temporadas sucesivas | 18 de diciembre de 2026
 
 ## Para jugar
 Abrí index.html con un navegador. El juego funciona sin instalación ni conexión. En Clubes, buscá por nombre y marcá estrellas para seguir equipos. Volvé a Partidos y elegí la división o todas las divisiones. El filtro de favoritos incluye a ambos rivales.
@@ -38,8 +38,8 @@ Victoria ordinaria +5 y derrota −5. Según los tres tramos de sorpresa desde 4
 
 Simulación con goles Poisson de media 1,32 multiplicada por la exponencial de 0,044 veces la ventaja efectiva, con exponente limitado a ±1,3. Los empates automáticos de copa se resuelven por sorteo de tanda sin modelar la prórroga por separado. Falta calibración histórica.
 
-### Siguiente entrega
-Las zonas de clasificación ya se muestran. Quedan pendientes el cambio de temporada y el historial acumulativo. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. Rivalidades de tres intensidades con efectos de ±2, ±4 y ±6 y sugerencias históricas pendientes. También quedan pendientes escudos, noticias con seguimiento independiente, carrera personal, pruebas multitemporada y respaldo en Drive.
+### Renovación y rivalidades
+Al finalizar la fecha 112, Partidos permite iniciar la siguiente temporada. El navegador intenta descargar la partida anterior antes del cambio. Verificá esa descarga o utilizá Exportar copia antes de renovar. Palmarés conserva posiciones, puntos, goles, global, ánimo, movimientos y campeón de copa. Para recuperar cada marcador de una temporada anterior, importá su copia después de respaldar la actual. Suben y bajan 20 por división aplicable. Ascenso +1, descenso −1, título de liga +1 adicional. Ánimo nuevo igual al promedio entre 50 y el valor final. La siguiente preliminar se ordenará por jerarquía y posición anterior. En Rivalidades podés elegir dos clubes y aplicar ±2, ±4 o ±6 de ánimo en partidos con ganador desde la fecha abierta. Las sugerencias históricas quedan pendientes. También quedan pendientes escudos, noticias con seguimiento independiente, carrera personal, pruebas multitemporada y respaldo en Drive.
 
 ## Publicación
 El archivo HTML contiene todo lo necesario para un sitio estático. Para publicarlo alcanza con colocar index.html en la raíz del sitio. El CSV de control y las pruebas son material de auditoría. No se incluyeron activos gráficos del juego.
