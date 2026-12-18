@@ -64,3 +64,7 @@ Las pruebas con Node incluyen 120 favoritos, restauración de reservas, simulaci
 ## Versión 0.8
 
 Se probó la central con 651 favoritos. Se comprobaron 240 puestos de ascenso y 240 de descenso, la primera y la última división, el libre de primera, el descanso de la jornada 20 y la copa. Los ensayos cubren los marcadores provisionales, la secuencia G-E-G-G-P, el corte de pronósticos de las jornadas 5 y 10, la restauración del color de ficha y el final de temporada. La prueba de navegador incluye 101 favoritos, búsqueda, ancho de 390 píxeles y apertura de un encuentro en el calendario. La partida de prueba de la versión 0.7 mantiene estado, estadísticas, divisiones, clasificados y cruces en la fecha 38 de la temporada 2.
+
+## Versión 0.9
+
+El cliente web coincide con general-drive.js de ESTUDO-INTEGRADO. No se cambió el repositorio de estudios. Se comprobó la migración desde 0.8 en la fecha 38 de la segunda temporada y el recordatorio de jornadas 5 y 10 con una ronda de copa intermedia. Las pruebas de navegador simulan OAuth y Drive, comprueban la creación y reutilización de carpeta, guardado, filtrado, restauración, rechazo de datos inválidos y desconexión. La autorización de Google y la escritura real en la cuenta requieren interacción del titular.

@@ -1,5 +1,5 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.8 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 0.9 | Temporadas sucesivas | 18 de diciembre de 2026
 
 ## Mis favoritos · 0.8
 
@@ -96,8 +96,13 @@ El archivo HTML contiene todo lo necesario para un sitio estático. Para publica
 4. Para cambiar un escudo, entrá en la ficha del club y desplegá Escudo. Usá una imagen PNG, JPG o WebP de hasta 2 MiB. Se conserva en la partida y sus copias. El panel Backup general muestra el estado de los enlaces consultados durante la sesión. Las imágenes originales se solicitan solo al aparecer en pantalla.
 5. Cuando el JSON supera dos millones de caracteres, el guardado pasa automáticamente a IndexedDB. Esperá a que el indicador confirme el guardado antes de cerrar la pestaña. Conservá una copia externa y evitá modificar la misma partida en varias pestañas.
 
-### Drive opcional
+### Google Drive · 0.9
 
-No se configuró ninguna cuenta ni cliente de Google en el repositorio. Para habilitar la integración en tu navegador usá un cliente web de Google Cloud con Drive API habilitada y origen JavaScript autorizado https://profeniclas-lab.github.io, sin la ruta de la aplicación. Si el proyecto OAuth está en pruebas, la cuenta debe estar entre los usuarios de prueba. En Backup general pegá solo el ID público terminado en .apps.googleusercontent.com. Nunca ingreses un secreto ni una contraseña. Usá Preparar conexión y después Guardar nueva copia o Buscar copias. El permiso drive.file limita las operaciones a los archivos accesibles para esa aplicación. Cada guardado es manual y crea un archivo JSON nuevo. Se ofrecen los 20 más recientes creados por esta integración. La descarga con restauración pide confirmación y descarga antes una copia de la partida activa. No se guardan tokens en el JSON de la partida.
+En GitHub Pages, abrí Backup general → Conectar cuenta Google. Elegí la cuenta y autorizá el acceso. La aplicación usa el ID público de ESTUDO-INTEGRADO. Es posible que Google muestre ese nombre al solicitar permiso. El token queda en memoria hasta que desconectes la sesión, recargues o venza la autorización.
+
+- **Guardar nueva copia** crea un archivo JSON independiente en LUF-FIFA19 - Backups. El nombre contiene temporada, jornada de liga, fecha mundial y hora UTC. Se crea la carpeta identificada por la LUF con el primer guardado. No se sube nada automáticamente.
+- **Buscar copias** muestra versiones de la LUF. Las copias de la 0.8 con el mismo proyecto OAuth siguen siendo reconocibles. Si antes usaste un proyecto diferente, descargá el JSON desde Drive e importalo localmente. Antes de restaurar se pide confirmación y se descarga una copia de seguridad de la partida en curso.
+- El recordatorio aparece cada cinco jornadas de liga cerradas. Las rondas de copa no adelantan el aviso. Podés omitirlo o guardar en Drive o en JSON.
+- El permiso drive.file se comparte a nivel de aplicación OAuth. La LUF separa los archivos mediante carpeta, marcas y nombres. Desconectar cierra esta sesión en la pestaña. El respaldo local funciona sin conexión a Google.
 
 [Configuración OAuth](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) · [Permisos de Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Carga de archivos](https://developers.google.com/workspace/drive/api/guides/manage-uploads)

@@ -82,25 +82,52 @@ with sync_playwright() as pw:
  assert p.locator('main .club').count()==50
  p.evaluate("go(14)")
  assert '32.600' in p.locator('main').inner_text() or '32600' in p.locator('main').inner_text()
- p.evaluate("go(16)")
- assert p.locator('#client').count()==1
+ p.evaluate("""()=>{
+ window.google={accounts:{oauth2:{initTokenClient:cfg=>{
+ if(cfg.client_id!==driveClient||!cfg.scope.endsWith('/drive.file')||cfg.include_granted_scopes)throw Error('OAuth')
+ return {requestAccessToken:()=>cfg.callback({access_token:'simulado',expires_in:3600})}
+ }}}}
+ go(16)
+ }""")
+ p.click('#connectGoogle')
  p.evaluate("""async()=>{
-   let orig=window.fetch,body=''
+   let orig=window.fetch,folder,meta,body,created=0,prior=JSON.stringify(state)
    try{
      window.fetch=async(url,opt)=>{
        if(!opt.headers.Authorization.includes('simulado'))throw Error('Auth')
-       if(opt.method==='POST')body=opt.body
-       if(opt.method==='PUT')body+=await opt.body.text()
-       return {ok:true,headers:{get:()=> 'https://www.googleapis.com/upload/drive/v3/files?upload_id=prueba'},json:async()=>({files:[{name:'LUF-test.json',id:'test'}]})}
+       const response=x=>({ok:true,json:async()=>x})
+       if(opt.method==='POST'&&url.startsWith(driveAPI)){
+        folder={...JSON.parse(opt.body),id:'folder'};created++
+        return response(folder)
+       }
+       if(opt.method==='POST'){
+        meta={...JSON.parse(opt.body),id:'test'}
+        return {ok:true,headers:{get:()=> 'https://www.googleapis.com/upload/drive/v3/files?upload_id=prueba'}}
+       }
+       if(opt.method==='PUT'){body=await opt.body.text();return response(meta)}
+       if(url.includes('alt=media'))return response(JSON.parse(body))
+       if(url.includes('/test?'))return response(meta)
+       if(new URL(url).searchParams.get('q').includes('lufFolder'))return response({files:folder?[folder]:[]})
+       return response({files:[meta,{...meta,id:'study',appProperties:{estudo:'1'}},{...meta,id:'other',parents:['outside']}]})
      }
-     await driveAction('simulado',true)
-     if(!body.includes('lufBackup')||!body.includes('"games"'))throw Error('JSON')
-     await driveAction('simulado',false)
+     await runDrive(uploadDrive);await runDrive(uploadDrive)
+     if(created!==1||folder.name!==driveFolder||meta.parents[0]!=='folder'||body!==prior)throw Error('Upload')
+     await runDrive(listDrive)
+     if(driveFiles.length!==1||driveFiles[0].id!=='test')throw Error('Filtro')
+     state.fav=[]
+     await runDrive(()=>recoverDrive(driveFiles[0]))
+     if(JSON.stringify(state)!==prior||view!==18)throw Error('Recuperación')
+     go(16);await runDrive(listDrive)
+     body='{}'
+     await runDrive(()=>recoverDrive(driveFiles[0]))
+     if(JSON.stringify(state)!==prior||view!==16)throw Error('Rechazo')
      large=true;await save()
-     if(localStorage.getItem(key)!=='LUF-DB')throw Error('IndexedDB')
+     if(localStorage.getItem(key)!=='LUF-DB'||JSON.stringify(localStorage).includes('simulado'))throw Error('IndexedDB')
    }finally{window.fetch=orig}
  }""")
  assert p.locator('#driveList button').count()==1
+ p.get_by_role('button',name='Desconectar',exact=True).click()
+ assert p.evaluate('!driveToken && !driveFiles.length')
  p.reload()
  p.wait_for_selector('.pitch .go')
  assert p.evaluate("season()===2&&state.history[0].games.length===112")
