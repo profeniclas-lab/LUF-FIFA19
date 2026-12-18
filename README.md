@@ -1,5 +1,15 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 0.9 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 1.0 | Temporadas sucesivas | 18 de diciembre de 2026
+
+## Campeonato de Favoritos · 1.0
+
+Abrí Campeonato de Favoritos desde el menú o Mis favoritos. Revisá el total y desplegá los cuatro grupos. Se toman las estrellas de la partida local al inscribir al menos 100 equipos. El reparto recorre A–D y luego D–A por global actual, sorteando empates con la semilla de temporada. Cada grupo tiene al menos 25 clubes. Si cambiás estrellas después del inicio, la inscripción vigente no cambia.
+
+Cada grupo juega una rueda. Se usan los puntos y ocho desempates de la LUF. Los primeros cuatro de cada grupo pasan a octavos. El playoff es a partido único neutral con penales. Podés simular pendientes y editar marcadores antes del cierre. El filtro cambia los partidos visibles, pero el cierre abarca los cuatro grupos. Las fechas del torneo avanzan independientemente de la liga y la copa. Se puede consultar cada fecha cerrada y su variación de global.
+
+Si gana el equipo más débil, gana lo que pierde el otro según la diferencia previa de global. Desde 20 se aplica 0,50, desde 30 se aplica 0,75 y desde 40 se aplica 1. En empate corresponde la mitad en ambos sentidos, incluso si hay penales. Se conservan hasta tres decimales y los límites de 40 a 99. No hay otros ajustes de global ni de ánimo del torneo. Los puntos no se mezclan con la liga.
+
+Se admite una edición por temporada. El campeón queda en Palmarés al renovar. Si renovás antes de terminar se pide confirmación para abandonar la edición. El JSON previo a la renovación conserva las fechas jugadas.
 
 ## Mis favoritos · 0.8
 

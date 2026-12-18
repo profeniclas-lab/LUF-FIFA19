@@ -189,3 +189,39 @@ const old9={id:'old',mimeType:'application/json',name:'LUF-T1-F10-2026-12-18T23:
 if(!belongsLUF(old9,[])||belongsLUF({...old9,name:'ESTUDO-INTEGRADO-geral-1.json'},[]))throw Error('Compatibilidad')
 console.log('Recordatorios y copias anteriores OK')
 `,context)
+vm.runInNewContext(`
+for(const [gap,v] of [[19.999,0],[20,.5],[29.999,.5],[30,.75],[39.999,.75],[40,1],[50,1]]){
+ check8(tfChange(gap,1)[0]===v&&tfChange(-gap,-1)[0]===-v&&tfChange(gap,-1)[0]===0&&tfChange(gap,0)[0]===v/2&&tfChange(-gap,0)[0]===-v/2,'ajustes')
+}
+for(const total of [99,100,101,103,108,121]){
+ restore({version:7,seed:19,days:[],fav:ids.slice(0,total-1).concat(650),scores:{}})
+ go(21);tfStart()
+ if(total<100){check8(!state.tour,'mínimo');continue}
+ const groups=state.tour.groups,fixture=cupFav.games.flat()
+ check8(groups.flat().length===total&&new Set(groups.flat()).size===total&&Math.min(...groups.map(a=>a.length))>=25,'grupos')
+ check8(new Set(fixture.map(([x,y])=>derbyKey(x,y))).size===groups.reduce((v,a)=>v+a.length*(a.length-1)/2,0),'fixture')
+ const [x,y]=fixture[0]
+ stats[x].o=50;stats[y].o=80
+ state.tour.scores[0]=[0,0,1,null]
+ tfSim();tfClose()
+ check8(stats[x].o===50.375&&stats[y].o===79.625&&stats[x].p===0,'mitad exacta')
+ restore(JSON.parse(JSON.stringify(state)))
+ let before=JSON.stringify(state.tour.groups)
+ toggle(50);check8(JSON.stringify(state.tour.groups)===before,'inscripción fija')
+ while(state.tour.days.length<cupFav.length){
+  if(state.tour.days.length===3){go(0);closeDay();go(21)}
+  tfClose()
+ }
+ const top=tfNames.flatMap((_,i)=>tfOrder(i).slice(0,4)).sort()
+ check8(top.length===16&&top.join()===cupFav.games.at(-1).flat().sort().join(),'octavos')
+ for(let size of [8,4,2,1]){
+  let games=cupFav.games.at(-1);check8(games.length===size,'llave')
+  state.tour.scores[0]=[1,1,1,games[0][1]];tfClose()
+ }
+ const winner=cupFav.winner,copy=JSON.stringify(stats)
+ check8(winner===cupFav.games.at(-1)[0][1]&&state.days.length===1,'final')
+ restore(JSON.parse(JSON.stringify(state)))
+ check8(winner===cupFav.winner&&JSON.stringify(stats)===copy,'recuperación')
+}
+console.log('Campeonato de Favoritos · grupos, ajustes, penales y restauración OK')
+`,context)

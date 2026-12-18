@@ -68,3 +68,7 @@ Se probó la central con 651 favoritos. Se comprobaron 240 puestos de ascenso y 
 ## Versión 0.9
 
 El cliente web coincide con general-drive.js de ESTUDO-INTEGRADO. No se cambió el repositorio de estudios. Se comprobó la migración desde 0.8 en la fecha 38 de la segunda temporada y el recordatorio de jornadas 5 y 10 con una ronda de copa intermedia. Las pruebas de navegador simulan OAuth y Drive, comprueban la creación y reutilización de carpeta, guardado, filtrado, restauración, rechazo de datos inválidos y desconexión. La autorización de Google y la escritura real en la cuenta requieren interacción del titular.
+
+## Versión 1.0
+
+Se verificó el mínimo con 99 clubes y se completaron ediciones con 100, 101, 103, 108 y 121. Se comprobaron partidos únicos, clasificación de 16 equipos, cuatro eliminatorias con penales, participantes fijos, ajustes de ambos signos en los umbrales y empate de 0,375. Se intercaló la liga y se compararon las estadísticas tras restaurar. Se comprobó también la compatibilidad con una partida de la versión 0.9 en la segunda temporada. Las pruebas usan favoritos sintéticos y no requieren datos de la cuenta.
