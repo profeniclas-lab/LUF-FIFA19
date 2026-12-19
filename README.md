@@ -1,5 +1,14 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 1.1 | Temporadas sucesivas | 18 de diciembre de 2026
+Versión 1.2 | Temporadas sucesivas | 19 de diciembre de 2026
+
+## Versión 1.2
+
+- En la ficha, usá ← y → entre favoritos o ↑ y ↓ entre los 651 clubes. El orden es por global actual descendente y luego alfabético. Se indica también el país y, cuando corresponde, una pista para encontrar el club en FIFA.
+- Clasificación mantiene visibles puesto, estrella y club al desplazarse en horizontal.
+- Noticias permite elegir fecha y división. Las sorpresas incluyen victorias de clubes con al menos cuatro puntos menos de global previo, incluso por penales. Las goleadas requieren cuatro goles de diferencia. El resumen muestra hasta tres partidos por categoría y hasta tres equipos ganadores, priorizando la desventaja de global, después el margen y los goles. Solo se anuncian máximos y mínimos estrictos de goles totales frente a fechas anteriores de la misma división o competición. Los descansos no cuentan.
+- Rivalidades incorpora 102 clásicos con nivel importante (±4 de ánimo) a partir de la primera fecha abierta. Los ajustes y las bajas manuales tienen prioridad. Quedan pendientes Palermo FC–Catania, Górnik Zabrze–Ruch Chorzów y Dinamo Zagreb–Hajduk Split por faltar el segundo club.
+- Cada tercera victoria consecutiva suma 0,05 al global. Cada tercera derrota consecutiva resta 0,05. Se acumulan los cuatro torneos por orden de cierre. El empate corta la racha, aun si hay penales. Las fechas anteriores cuentan para la secuencia sin aplicar premios retroactivos.
+- Los campeones de las 13 divisiones juegan una rueda al finalizar las 112 fechas mundiales. Son 13 jornadas con seis partidos y un libre cada una. Se heredan la puntuación y los desempates de liga. Admite carga manual y simulación. Al cerrar las 13 jornadas se habilita la renovación y se archiva el campeón en Palmarés. Los puntos de la liga regular quedan intactos.
 
 ## Campeonato de Favoritos · 1.1
 

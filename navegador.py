@@ -31,6 +31,19 @@ with sync_playwright() as pw:
  p.click('header button');p.click('header .go')
  p.reload()
  assert p.evaluate('state.days[0][0].join()')=='4,0,1,'
+ p.evaluate('go(1)')
+ p.set_viewport_size({'width':390,'height':844})
+ assert p.evaluate("""()=>{
+ const el=document.querySelector('.pin section'),cells=[...el.querySelectorAll('tr:nth-child(2) td')].slice(0,4)
+ const xs=()=>cells.map(td=>td.getBoundingClientRect().left)
+ const before=xs();el.scrollLeft=260
+ return el.scrollLeft>90&&xs().every((v,i)=>i===3?v<before[i]-80:Math.abs(v-before[i])<2)
+ }""")
+ p.evaluate('go(4)')
+ assert p.locator('#newsDiv').count()==1
+ p.select_option('#newsDiv','3')
+ assert 'División 3 · Jornada 1' in p.locator('main').inner_text()
+ p.set_viewport_size({'width':1280,'height':800})
  p.evaluate('go(2)');p.fill('#find','Barcelona');assert p.locator('td.left').count()>=1
  p.locator('td.left .club').first.click()
  assert p.locator('.duo svg').count()==2
@@ -74,7 +87,12 @@ with sync_playwright() as pw:
  for(let d=1;d<=13;d++)ok(rank(d).length===group(d).length)
  return [legs.size,cup,total,json.length]
  }'''))
- p.evaluate("backup=()=>{}; startSeason();go(15)")
+ p.evaluate("go(22)")
+ p.locator('.champScore').first.click()
+ p.fill('#n0','4');p.fill('#n1','0');p.click('#form .go')
+ p.click('#champSim');p.click('#champClose')
+ assert p.evaluate("crown.events[0][0].r.join()==='4,0,1'")
+ p.evaluate("backup=()=>{};for(let i=1;i<13;i++)simulateCrown(true);startSeason();go(15)")
  assert p.locator('main tbody tr').count()>=3
  p.evaluate("go(13)")
  assert p.locator('main table').first.locator('tr').count()==14
@@ -150,6 +168,18 @@ with sync_playwright() as pw:
  p.wait_for_function('pendingSaves===0',timeout=30000)
  p.get_by_role('button',name='Mis favoritos',exact=True).click()
  assert p.locator('.favRow[data-id]').count()==101
+ p.locator('.favRow .club').first.click()
+ assert 'País ·' in p.locator('.hero').inner_text()
+ first=p.evaluate('selected')
+ p.keyboard.press('ArrowRight')
+ assert p.evaluate('fav(selected)') and p.evaluate('selected')!=first
+ p.keyboard.press('ArrowLeft')
+ assert p.evaluate('selected')==first
+ p.keyboard.press('ArrowDown')
+ assert p.evaluate('selected')!=first
+ p.keyboard.press('ArrowUp')
+ assert p.evaluate('selected')==first
+ p.evaluate('go(20)')
  p.fill('#favSearch','zzzzzzzzzz')
  assert p.locator('#favEmpty').is_visible()
  p.fill('#favSearch','')

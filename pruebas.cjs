@@ -34,15 +34,22 @@ console.log((()=>{
 vm.runInNewContext(`
 function assert(b,msg){if(!b)throw Error(msg)}
 backup=()=>{}
-let old=stats,prior=division.slice(),first=rank(1)[0],second=rank(2)[0]
-startSeason()
+let prior=division.slice(),first=rank(1)[0],second=rank(2)[0]
+go(22)
+assert(champions().clubs.length===13&&champions().plan.length===13,'campeones')
+for(let j=0;j<13;j++)simulateCrown(true)
+assert(crown.clubs.every(i=>crown.table[i].g===12)&&new Set(crown.plan.flat().map(([x,y])=>derbyKey(x,y))).size===78,'rueda')
+var championSnapshot=JSON.stringify([stats,champOrder(),runs12])
+restore(JSON.parse(JSON.stringify(state)))
+assert(JSON.stringify([stats,champOrder(),runs12])===championSnapshot,'restaurar campeones')
+const old=stats;startSeason()
 assert(season()===2&&stats[first].o===clamp(Math.round((old[first].o+1)*100)/100,40,99),'título')
 assert(stats[second].o===clamp(Math.round((old[second].o+2)*100)/100,40,99),'ascenso campeón')
 assert(ids.every(i=>stats[i].m===(old[i].m+50)/2),'ánimo')
 for(let z=2;z<=4;z++){
  assert(ids.filter(i=>div(i)<prior[i]).length===240&&ids.filter(i=>div(i)>prior[i]).length===240,'movilidad')
  prior=division.slice()
- let [x,y]=pairs(0)[0]
+ let [x,y]=pairs(0).find(([a,b])=>!level(a,b,0))
  let day=pairs(0).map(()=>[1,0,1,null])
  apply(0,day);let reference=stats[x].m;init()
  setDerby(x,y,3);apply(0,day);state.days.push(day)
@@ -58,7 +65,14 @@ for(let z=2;z<=4;z++){
  assert(JSON.stringify([champ,division,stats])===snapshot,'reconstrucción')
  for(let v=0;v<9;v++)go(v)
  console.log('Temporada',z,'OK',state.history.length,'archivadas')
- startSeason()
+ go(22)
+assert(champions().clubs.length===13&&champions().plan.length===13,'campeones')
+for(let j=0;j<13;j++)simulateCrown(true)
+assert(crown.clubs.every(i=>crown.table[i].g===12)&&new Set(crown.plan.flat().map(([x,y])=>derbyKey(x,y))).size===78,'rueda')
+var championSnapshot=JSON.stringify([stats,champOrder(),runs12])
+restore(JSON.parse(JSON.stringify(state)))
+assert(JSON.stringify([stats,champOrder(),runs12])===championSnapshot,'restaurar campeones')
+startSeason()
 }
 `,context)
 vm.runInNewContext(`
@@ -132,6 +146,7 @@ assert(!state.scores[0]&&state.days.length===5,'copa reservada')
 reserve(5,0);closeDay()
 assert(state.days.length===6&&positionChart(0).includes('Jornada 5'),'gráfico')
 let historyFixture={order:ids.slice()}
+setDerby(0,1,0);state.rivals["0-1"]=[[0,0]]
 state.history=[historyFixture,historyFixture]
 assert(derbyCandidates().some(o=>o.x===0&&o.y===1)&&level(0,1,6)===0,'detección')
 setDerby(0,1,1);assert(level(0,1,5)===0&&level(0,1,6)===1,'activación')
@@ -226,4 +241,22 @@ for(const total of [99,100,101,103,108,121]){
  check8(winner===cupFav.winner&&JSON.stringify(stats)===copy,'recuperación')
 }
 console.log('Campeonato de Favoritos · grupos, ajustes, penales y restauración OK')
+`,context)
+vm.runInNewContext(`
+restore({version:7,seed:40,fav:[0,4,18],days:[],scores:{}})
+check8(Object.keys(classicNames).length===102&&level(0,1,0)===2,'102 clásicos')
+check8(ids.every(i=>country(i)&&country(i)!=='Mundo')&&country(ids.find(i=>nameOf(i)==='FC Basel 1893'))==='Suiza','países')
+openClub(0);stepClub(1,true);check8(selected===4,'flecha favorito')
+stepClub(-1,true);check8(selected===0,'favorito previo')
+stepClub(1,false);check8(selected===1,'flecha todos')
+for(const z of [1,5,1,1,1,7])streak(0,z,true)
+check8(stats[0].o===86.1&&runs12[0]===6,'seis triunfos')
+for(const z of [-1,-1,0,-4,-1,-8])streak(0,z,true)
+check8(stats[0].o===86.05&&runs12[0]===-3,'derrotas y empate')
+const row12={x:3,y:5,r:[0,5,0,null],delta:-8}
+check8(upset(row12)===8&&metrics([row12]).big===1,'sorpresa')
+check8(daySummary([row12],'Final',[4]).includes('Récord de goles')&&!daySummary([row12],'Final',[3,6]).includes('Récord de goles'),'extremos')
+allReports=[{label:'Final',rows:[row12],type:'cup'}]
+check8(reports().includes(nameOf(5))&&!watching(5)&&reports().includes('Máxima goleada'),'boletín')
+console.log('Clubes, navegación, rivalidades, rachas y resúmenes OK')
 `,context)

@@ -76,3 +76,7 @@ Se verificó el mínimo con 99 clubes y se completaron ediciones con 100, 101, 1
 ## Versión 1.1
 
 Se comprobaron los dos sentidos del ajuste, la victoria del favorito, los empates y los límites de 7, 10, 20, 30 y 40 con precisión de milésimas. Las fechas ya cerradas sin marca conservan la escala anterior. Las nuevas se guardan con la escala 2. Se restauró un torneo iniciado en 1.0 e intercalado con la liga, se completó con las reglas de 1.1 y se verificó la igualdad de los resultados, estadísticas, ajustes y campeón tras la recarga.
+
+## Versión 1.2
+
+Se resolvieron 102 pares únicos de los 105 propuestos por coincidencia exacta con el catálogo. No se alteró el orden de los 651 identificadores. Las etiquetas de país se ajustan al mostrar la ficha. Se comprobaron seis victorias seguidas, derrotas por distintos márgenes, corte por empate, boletines sin filtro de favoritos y récords estrictos. Las pruebas de temporada verifican 78 partidos diferentes, 12 por campeón, restauración de la tabla y renovación. Se probó la migración desde 1.1 y la restauración tras intercalar las cuatro competiciones. Equilibrio.csv conserva la simulación histórica anterior a la Liga de Campeones.
