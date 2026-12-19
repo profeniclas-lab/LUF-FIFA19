@@ -190,7 +190,9 @@ if(!belongsLUF(old9,[])||belongsLUF({...old9,name:'ESTUDO-INTEGRADO-geral-1.json
 console.log('Recordatorios y copias anteriores OK')
 `,context)
 vm.runInNewContext(`
-for(const [gap,v] of [[19.999,0],[20,.5],[29.999,.5],[30,.75],[39.999,.75],[40,1],[50,1]]){
+for(const [gap,v] of [[0,0],[6.999,0],[7,.1],[9.99,.1],[9.999,.1],[10,.25],[19.99,.25],[19.999,.25],[20,.5],[29.999,.5],[30,.75],[39.999,.75],[40,1],[50,1]]){
+ check8(tfChange(gap,1,1)[0]===(gap<20?0:v),'escala anterior')
+ check8(tfChange(gap,1)[1]===-v&&tfChange(gap,0)[1]===-v/2&&tfChange(-gap,0)[1]===v/2,'rival')
  check8(tfChange(gap,1)[0]===v&&tfChange(-gap,-1)[0]===-v&&tfChange(gap,-1)[0]===0&&tfChange(gap,0)[0]===v/2&&tfChange(-gap,0)[0]===-v/2,'ajustes')
 }
 for(const total of [99,100,101,103,108,121]){

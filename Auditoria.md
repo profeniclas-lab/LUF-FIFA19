@@ -72,3 +72,7 @@ El cliente web coincide con general-drive.js de ESTUDO-INTEGRADO. No se cambió 
 ## Versión 1.0
 
 Se verificó el mínimo con 99 clubes y se completaron ediciones con 100, 101, 103, 108 y 121. Se comprobaron partidos únicos, clasificación de 16 equipos, cuatro eliminatorias con penales, participantes fijos, ajustes de ambos signos en los umbrales y empate de 0,375. Se intercaló la liga y se compararon las estadísticas tras restaurar. Se comprobó también la compatibilidad con una partida de la versión 0.9 en la segunda temporada. Las pruebas usan favoritos sintéticos y no requieren datos de la cuenta.
+
+## Versión 1.1
+
+Se comprobaron los dos sentidos del ajuste, la victoria del favorito, los empates y los límites de 7, 10, 20, 30 y 40 con precisión de milésimas. Las fechas ya cerradas sin marca conservan la escala anterior. Las nuevas se guardan con la escala 2. Se restauró un torneo iniciado en 1.0 e intercalado con la liga, se completó con las reglas de 1.1 y se verificó la igualdad de los resultados, estadísticas, ajustes y campeón tras la recarga.
