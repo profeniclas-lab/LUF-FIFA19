@@ -1,5 +1,14 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 1.2 | Temporadas sucesivas | 19 de diciembre de 2026
+Versión 1.3 | Temporadas sucesivas | 20 de diciembre de 2026
+
+## Versión 1.3
+
+- La ficha muestra rivales con escudo, la situación de copa y los próximos partidos. El historial y los gráficos siguen el orden de cierre de los cuatro torneos. Los cinco resultados se leen de izquierda a derecha, con el último a la derecha. Solo cuentan partidos cerrados. Los penales se indican aparte.
+- Favoritos aporta el 50 % de la variación de ánimo normal, incluida la recuperación hacia 50. Desde esta versión no suma ni corta la racha de tres. Las fechas anteriores conservan sus ajustes. La racha vigente se reconstruye excluyendo Favoritos.
+- Evolución compara el global actual con el inicio de la temporada o de la carrera. Contra mis favoritos incluye duelos entre favoritos. Suma los puntos obtenidos frente a los favoritos actuales en fases con tabla. Las eliminatorias cuentan para los resultados y no dan puntos.
+- En Pendientes se reúnen reservas y aplazados. Reservá antes de cerrar la fecha. En liga, grupos y Campeones podés avanzar y después jugar o simular el partido. Se conserva la jornada original y se aplican puntos, ánimo y global al registrarlo. La columna Apl. cuenta partidos pendientes. Hay que resolver los grupos antes de octavos, las reservas de eliminatorias antes del cierre y los aplazados antes de renovar.
+- Los 13 campeones juegan en la temporada siguiente tras las jornadas 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96 y 102. Una edición anterior ya iniciada continúa con sus participantes. La primera temporada nueva clasifica clubes para la segunda.
+- Noticias incluye los cuatro torneos y los sorteos de la Copa Universal. Los cruces destacados ponderan global, equilibrio, clásicos y favoritos.
 
 ## Versión 1.2
 

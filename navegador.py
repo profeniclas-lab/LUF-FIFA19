@@ -18,8 +18,8 @@ with sync_playwright() as pw:
  assert p.evaluate('currentBookings()===1')
  p.click('header button')
  assert p.evaluate('!state.scores[0]')
- p.click('header .go')
- assert p.locator('#dayPick').count()==1
+ p.evaluate('go(23)')
+ assert 'Reservado' in p.locator('main').inner_text()
  p.evaluate("go(0)")
  p.locator('.edit').first.click()
  p.fill('#n0','4');p.fill('#n1','0');p.click('#form .go')
@@ -87,12 +87,7 @@ with sync_playwright() as pw:
  for(let d=1;d<=13;d++)ok(rank(d).length===group(d).length)
  return [legs.size,cup,total,json.length]
  }'''))
- p.evaluate("go(22)")
- p.locator('.champScore').first.click()
- p.fill('#n0','4');p.fill('#n1','0');p.click('#form .go')
- p.click('#champSim');p.click('#champClose')
- assert p.evaluate("crown.events[0][0].r.join()==='4,0,1'")
- p.evaluate("backup=()=>{};for(let i=1;i<13;i++)simulateCrown(true);startSeason();go(15)")
+ p.evaluate("backup=()=>{};startSeason();go(15)")
  assert p.locator('main tbody tr').count()>=3
  p.evaluate("go(13)")
  assert p.locator('main table').first.locator('tr').count()==14
@@ -261,6 +256,15 @@ with sync_playwright() as pw:
  p.select_option('#tfRound','0')
  assert p.locator('.tfScore').count()==0
  print('Favoritos · inscripción, resultado manual, simulación y recarga OK')
+ p.evaluate('go(21);tfRound=-1;render()')
+ p.locator('table .book').first.click()
+ p.click('#closeTF')
+ p.evaluate('go(23)')
+ p.get_by_role('button',name='Jugar',exact=True).first.click()
+ p.fill('#n0','3');p.fill('#n1','0');p.click('#form .go')
+ assert p.evaluate('pending13.length===0')
+ p.evaluate('go(24);go(25);go(4)')
+ assert 'Favoritos' in p.locator('main').inner_text()
  assert not errors,errors
  print('OK')
  b.close()

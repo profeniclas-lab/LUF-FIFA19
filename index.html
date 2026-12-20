@@ -46,7 +46,7 @@ nav button{overflow-wrap:anywhere}@media(min-width:801px){nav button{white-space
 .clubKeys{margin-block:14px}.clubKeys button{font-size:18px;padding:6px 11px}
 @media(max-width:600px){.pin tr>:nth-child(3){max-width:126px;padding-inline:3px}.pin .club{gap:4px;font-size:11px}}
 </style>
-<aside><strong>LUF</strong><small>Liga Universal de Fútbol<br>Edición FIFA 19 · v1.2</small><label>COMPETICIÓN</label><nav id="nav"></nav><label>PARTIDA</label><button onclick="backup()">↓ Exportar copia</button><button onclick="file.click()">↑ Importar copia</button><input hidden type=file id=file accept=".json"><small id="status"></small></aside>
+<aside><strong>LUF</strong><small>Liga Universal de Fútbol<br>Edición FIFA 19 · v1.3</small><label>COMPETICIÓN</label><nav id="nav"></nav><label>PARTIDA</label><button onclick="backup()">↓ Exportar copia</button><button onclick="file.click()">↑ Importar copia</button><input hidden type=file id=file accept=".json"><small id="status"></small></aside>
 <main id="app"></main><dialog id="box"></dialog>
 <script>
 const teams=[["FC Barcelona", 86, 1, 241, "España"], ["Real Madrid", 86, 1, 243, "España"], ["Manchester City", 85, 1, 10, "Inglaterra"], ["FC Bayern München", 85, 1, 21, "Alemania"], ["Juventus", 85, 1, 45, "Italia"], ["Paris Saint-Germain", 84, 1, 73, "Francia"], ["Atlético Madrid", 84, 1, 240, "España"], ["Chelsea", 83, 1, 5, "Inglaterra"], ["Liverpool", 83, 1, 9, "Inglaterra"], ["Tottenham Hotspur", 83, 1, 18, "Inglaterra"], ["Arsenal", 82, 1, 1, "Inglaterra"], ["Manchester United", 82, 1, 11, "Inglaterra"], ["Inter", 82, 1, 44, "Italia"], ["Napoli", 82, 1, 48, "Italia"], ["Borussia Dortmund", 81, 1, 22, "Alemania"], ["Bayer 04 Leverkusen", 80, 1, 32, "Alemania"], ["Lazio", 80, 1, 46, "Italia"], ["AC Milan", 80, 1, 47, "Italia"], ["Roma", 80, 1, 52, "Italia"], ["Real Betis Balompié", 80, 1, 449, "España"], ["Valencia CF", 80, 1, 461, "España"], ["Sevilla FC", 80, 1, 481, "España"], ["FC Porto", 80, 1, 236, "Portugal"], ["Ajax", 80, 1, 245, "Holanda"], ["Everton", 79, 1, 7, "Inglaterra"], ["Borussia Mönchengladbach", 79, 1, 23, "Alemania"], ["RB Leipzig", 79, 1, 112172, "Alemania"], ["Olympique Lyonnais", 79, 1, 66, "Francia"], ["AS Monaco", 79, 1, 69, "Francia"], ["Athletic Club", 79, 1, 448, "España"], ["Villarreal CF", 79, 1, 483, "España"], ["SL Benfica", 79, 1, 234, "Portugal"], ["West Ham United", 78, 1, 19, "Inglaterra"], ["Eintracht Frankfurt", 78, 1, 1824, "Alemania"], ["FC Schalke 04", 78, 1, 34, "Alemania"], ["TSG 1899 Hoffenheim", 78, 1, 10029, "Alemania"], ["Leicester City", 78, 1, 95, "Inglaterra"], ["VfL Wolfsburg", 78, 1, 175, "Alemania"], ["Real Sociedad", 78, 1, 457, "España"], ["Olympique de Marseille", 78, 1, 219, "Francia"], ["Sporting CP", 78, 1, 237, "Portugal"], ["Watford", 77, 1, 1795, "Inglaterra"], ["Burnley", 77, 1, 1796, "Inglaterra"], ["Crystal Palace", 77, 1, 1799, "Inglaterra"], ["SV Werder Bremen", 77, 1, 38, "Alemania"], ["Atalanta", 77, 1, 39, "Italia"], ["Torino", 77, 1, 54, "Italia"], ["Getafe CF", 77, 1, 1860, "España"], ["Beşiktaş JK", 77, 1, 327, "Turquia"], ["Wolverhampton Wanderers", 77, 1, 110, "Inglaterra"], ["AFC Bournemouth", 77, 1, 1943, "Inglaterra"], ["FC Lokomotiv", 77, 2, 100765, "Inglaterra"], ["Hertha BSC", 77, 2, 166, "Alemania"], ["RC Celta", 77, 2, 450, "España"], ["RCD Espanyol", 77, 2, 452, "España"], ["SD Eibar", 77, 2, 467, "España"], ["Girona FC", 77, 2, 110062, "España"], ["PSV", 77, 2, 247, "Holanda"], ["Newcastle United", 76, 2, 13, "Inglaterra"], ["Brighton & Hove Albion", 76, 2, 1808, "Inglaterra"], ["Southampton", 76, 2, 17, "Inglaterra"], ["AS Saint-Étienne", 76, 2, 1819, "Francia"], ["1. FC Köln", 76, 2, 31, "Alemania"], ["VfB Stuttgart", 76, 2, 36, "Alemania"], ["Fiorentina", 76, 2, 110374, "Italia"], ["Sampdoria", 76, 2, 1837, "Italia"], ["Levante UD", 76, 2, 1853, "España"], ["Lille OSC", 76, 2, 65, "Francia"], ["Galatasaray SK", 76, 2, 325, "Turquia"], ["Fenerbahçe SK", 76, 2, 326, "Turquia"], ["River Plate", 76, 2, 1876, "Argentina"], ["Boca Juniors", 76, 2, 1877, "Argentina"], ["Sporting Clube de Braga", 76, 2, 1896, "Portugal"], ["Medipol Başakşehir FK", 76, 2, 101014, "Turquia"], ["Deportivo Alavés", 76, 2, 463, "España"], ["Racing Club", 76, 2, 101085, "Argentina"], ["Monterrey", 75, 2, 1032, "México"], ["Olympiacos FC", 75, 2, 280, "Grecia"], ["CD Leganés", 75, 2, 100888, "España"], ["Cagliari", 75, 2, 1842, "Italia"], ["Udinese", 75, 2, 55, "Italia"], ["Montpellier HSC", 75, 2, 70, "Francia"], ["FC Nantes", 75, 2, 71, "Francia"], ["OGC Nice", 75, 2, 72, "Francia"], ["Stade Rennais FC", 75, 2, 74, "Francia"], ["Grêmio", 75, 2, 1629, "Brasil"], ["Sassuolo", 75, 2, 111974, "Italia"], ["PAOK", 75, 2, 393, "Grecia"], ["Fulham FC", 75, 2, 144, "Inglaterra"], ["Tigres UANL", 75, 2, 1970, "México"], ["Dynamo Kyiv", 75, 2, 101047, "Inglaterra"], ["Bologna", 75, 2, 189, "Italia"], ["Shakhtar Donetsk", 75, 2, 101059, "Inglaterra"], ["Club Brugge KV", 75, 2, 231, "Belgica"], ["Atlético Mineiro", 74, 2, 1035, "Brasil"], ["Independiente", 74, 2, 110093, "Argentina"], ["Internacional", 74, 2, 1048, "Brasil"], ["SC Freiburg", 74, 2, 25, "Alemania"], ["FC Augsburg", 74, 2, 100409, "Alemania"], ["FC Girondins de Bordeaux", 74, 2, 59, "Francia"], ["PFC CSKA", 74, 2, 315, "Inglaterra"], ["RC Strasbourg Alsace", 74, 3, 76, "Francia"], ["Celtic", 74, 3, 78, "Escocia"], ["Club América", 74, 3, 1879, "México"], ["Al Hilal", 74, 3, 605, "Belgica"], ["Vitória SC", 74, 3, 1887, "Portugal"], ["Stade de Reims", 74, 3, 379, "Francia"], ["Huddersfield Town", 74, 3, 1939, "Inglaterra"], ["SPAL", 74, 3, 112791, "Italia"], ["Spartak Moscow", 74, 3, 100767, "Inglaterra"], ["KRC Genk", 74, 3, 673, "Belgica"], ["1. FSV Mainz 05", 74, 3, 169, "Alemania"], ["FC Red Bull Salzburg", 74, 3, 191, "Alemania"], ["Real Valladolid CF", 74, 3, 462, "España"], ["Genoa", 74, 3, 110556, "Italia"], ["Rayo Vallecano", 74, 3, 480, "España"], ["Hannover 96", 74, 3, 485, "Alemania"], ["Feyenoord", 74, 3, 246, "Holanda"], ["Angers SCO", 74, 3, 1530, "Francia"], ["Leeds United", 73, 3, 8, "Inglaterra"], ["SK Slavia Praha", 73, 3, 266, "Mundo"], ["Toulouse FC", 73, 3, 1809, "Francia"], ["AEK Athens", 73, 3, 278, "Grecia"], ["Amiens SC", 73, 3, 1816, "Francia"], ["Fortuna Düsseldorf", 73, 3, 110636, "Alemania"], ["Parma", 73, 3, 50, "Italia"], ["Fluminense", 73, 3, 567, "Brasil"], ["Cruzeiro", 73, 3, 568, "Brasil"], ["Málaga CF", 73, 3, 573, "España"], ["En Avant Guingamp", 73, 3, 62, "Francia"], ["Rangers FC", 73, 3, 86, "Escocia"], ["Cruz Azul", 73, 3, 1878, "México"], ["West Bromwich Albion", 73, 3, 109, "Inglaterra"], ["FC Basel 1893", 73, 3, 896, "Grecia"], ["Cardiff City", 73, 3, 1961, "Inglaterra"], ["AC ChievoVerona", 73, 3, 192, "Italia"], ["Nîmes Olympique", 73, 3, 224, "Francia"], ["Standard de Liège", 73, 3, 232, "Belgica"], ["RC Deportivo de La Coruña", 73, 3, 242, "España"], ["Norwich City", 72, 3, 1792, "Inglaterra"], ["Aston Villa", 72, 3, 2, "Inglaterra"], ["Sheffield United", 72, 3, 1794, "Inglaterra"], ["Botafogo", 72, 3, 517, "Brasil"], ["Al Nassr", 72, 3, 112139, "Belgica"], ["Middlesbrough", 72, 3, 12, "Inglaterra"], ["Nottingham Forest", 72, 3, 14, "Inglaterra"], ["Stoke City", 72, 3, 1806, "Inglaterra"], ["Hamburger SV", 72, 3, 28, "Alemania"], ["Frosinone", 72, 3, 111657, "Italia"], ["Santos Laguna", 72, 3, 110144, "México"], ["Pachuca", 72, 3, 110147, "México"], ["Colón", 72, 4, 110406, "Argentina"], ["Toluca", 72, 4, 1882, "México"], ["Defensa y Justicia", 72, 4, 111710, "Argentina"], ["Moreirense FC", 72, 4, 1900, "Portugal"], ["FC Utrecht", 72, 4, 1903, "Holanda"], ["AZ Alkmaar", 72, 4, 1906, "Holanda"], ["Viktoria Plzeň", 72, 4, 110468, "Mundo"], ["KAA Gent", 72, 4, 674, "Belgica"], ["Göztepe SK", 72, 4, 101026, "Turquia"], ["1. FC Nürnberg", 72, 4, 171, "Alemania"], ["Trabzonspor", 72, 4, 436, "Turquia"], ["Real Sporting de Gijón", 72, 4, 459, "España"], ["Stade Malherbe Caen", 72, 4, 210, "Francia"], ["Empoli", 72, 4, 1746, "Italia"], ["Dinamo Zagreb", 72, 4, 211, "Mundo"], ["UD Las Palmas", 72, 4, 472, "España"], ["RSC Anderlecht", 72, 4, 229, "Belgica"], ["Royal Antwerp FC", 72, 4, 230, "Belgica"], ["Dijon FCO", 72, 4, 110569, "Francia"], ["San Lorenzo de Almagro", 72, 4, 1013, "Argentina"], ["Atlanta United", 72, 4, 112885, "Estados Unidos"], ["Alanyaspor", 72, 4, 113142, "Turquia"], ["SD Huesca", 72, 4, 110839, "España"], ["Al Ahli SFC", 71, 4, 112387, "Belgica"], ["Sparta Praha", 71, 4, 267, "Mundo"], ["Sheffield Wednesday", 71, 4, 1807, "Inglaterra"], ["Santos", 71, 4, 1053, "Brasil"], ["Toronto FC", 71, 4, 111651, "Estados Unidos"], ["1. FC Union Berlin", 71, 4, 1831, "Alemania"], ["Seattle Sounders FC", 71, 4, 111144, "Estados Unidos"], ["FC København", 71, 4, 819, "Dinamarca"], ["Palermo FC", 71, 4, 1843, "Italia"], ["Lanús", 71, 4, 110395, "Argentina"], ["Bahia", 71, 4, 1598, "Brasil"], ["Albacete Balompié", 71, 4, 1854, "España"], ["FC Metz", 71, 4, 68, "Francia"], ["Guadalajara", 71, 4, 1880, "México"], ["Derby County", 71, 4, 91, "Inglaterra"], ["Panathinaikos FC", 71, 4, 1884, "Grecia"], ["Chapecoense", 71, 4, 112476, "Brasil"], ["Al Ittihad", 71, 4, 607, "Belgica"], ["Huracán", 71, 4, 111711, "Argentina"], ["B-SAD", 71, 4, 1889, "Portugal"], ["Los Angeles FC", 71, 4, 112996, "Estados Unidos"], ["Boavista FC", 71, 4, 1898, "Portugal"], ["Vitesse", 71, 4, 1909, "Holanda"], ["Universidad Católica", 71, 4, 110975, "Chile"], ["América Mineiro", 71, 4, 112001, "Brasil"], ["BSC Young Boys", 71, 4, 900, "Grecia"], ["Colo-Colo", 71, 4, 110980, "Chile"], ["Benevento", 71, 5, 112026, "Italia"], ["Kayserispor", 71, 5, 101020, "Turquia"], ["Swansea City", 71, 5, 1960, "Inglaterra"], ["Konyaspor", 71, 5, 101033, "Turquia"], ["Çaykur Rizespor", 71, 5, 101037, "Turquia"], ["Columbus Crew", 71, 5, 687, "Estados Unidos"], ["DC United", 71, 5, 688, "Estados Unidos"], ["Cádiz CF", 71, 5, 1968, "España"], ["New York Red Bulls", 71, 5, 689, "Estados Unidos"], ["Vitória", 71, 5, 1719, "Brasil"], ["Sporting Kansas City", 71, 5, 696, "Estados Unidos"], ["LA Galaxy", 71, 5, 697, "Estados Unidos"], ["León", 71, 5, 110781, "México"], ["Hellas Verona FC", 71, 5, 206, "Italia"], ["CA Osasuna", 71, 5, 479, "España"], ["Guangzhou FC", 71, 5, 111839, "Grecia"], ["Vélez Sarsfield", 71, 5, 101088, "Argentina"], ["Bursaspor", 71, 5, 742, "Turquia"], ["Rio Ave FC", 71, 5, 744, "Portugal"], ["Real Oviedo", 71, 5, 110827, "España"], ["Kasımpaşa SK", 71, 5, 111339, "Turquia"], ["Atlético Nacional", 71, 5, 101100, "Colombia"], ["Junior FC", 71, 5, 101101, "Colombia"], ["Granada CF", 71, 5, 110832, "España"], ["Reading FC", 70, 5, 1793, "Inglaterra"], ["CD Tenerife", 70, 5, 260, "España"], ["GD Chaves", 70, 5, 518, "Portugal"], ["Philadelphia Union", 70, 5, 112134, "Estados Unidos"], ["Preston North End", 70, 5, 1801, "Inglaterra"], ["Club Athletico Paranaense", 70, 5, 1039, "Brasil"], ["Vissel Kobe", 70, 5, 101146, "Japón"], ["Minnesota United FC", 70, 5, 111138, "Estados Unidos"], ["CF Montréal", 70, 5, 111139, "Estados Unidos"], ["Portland Timbers", 70, 5, 111140, "Estados Unidos"], ["Rosenborg BK", 70, 5, 298, "Noruega"], ["Tijuana", 70, 5, 111678, "México"], ["Malmö FF", 70, 5, 320, "Suecia"], ["Querétaro", 70, 5, 110150, "México"], ["Puebla FC", 70, 5, 110152, "México"], ["Birmingham City", 70, 5, 88, "Inglaterra"], ["Pumas UNAM", 70, 5, 1881, "México"], ["Atlético Tucumán", 70, 5, 111708, "Argentina"], ["Tigre", 70, 5, 111715, "Argentina"], ["Marítimo", 70, 5, 1893, "Portugal"], ["Yeni Malatyaspor", 70, 5, 113259, "Turquia"], ["Kawasaki Frontale", 70, 5, 111730, "Japón"], ["Bristol City", 70, 5, 1919, "Inglaterra"], ["Brentford", 70, 5, 1925, "Inglaterra"], ["FC Ingolstadt 04", 70, 5, 111239, "Alemania"], ["MKE Ankaragücü", 70, 5, 101007, "Turquia"], ["SV Zulte Waregem", 70, 6, 15005, "Belgica"], ["Royal Charleroi Sporting Club", 70, 6, 670, "Belgica"], ["Santa Clara", 70, 6, 1438, "Portugal"], ["VfL Bochum 1848", 70, 6, 160, "Alemania"], ["SV Darmstadt 98", 70, 6, 110502, "Alemania"], ["Sint-Truidense VV", 70, 6, 680, "Belgica"], ["Sivasspor", 70, 6, 101041, "Turquia"], ["Chicago Fire", 70, 6, 693, "Estados Unidos"], ["New York City FC", 70, 6, 112828, "Estados Unidos"], ["Brescia", 70, 6, 190, "Italia"], ["Perugia", 70, 6, 199, "Italia"], ["Paraná", 70, 6, 111048, "Brasil"], ["Sport Club do Recife", 70, 6, 111057, "Brasil"], ["AD Alcorcón", 70, 6, 100831, "España"], ["FC Midtjylland", 70, 6, 1516, "Dinamarca"], ["Akhisar Belediyespor", 70, 6, 111340, "Turquia"], ["CD Lugo", 70, 6, 110831, "España"], ["Real Zaragoza", 70, 6, 244, "España"], ["Rosario Central", 70, 6, 110580, "Argentina"], ["FC St. Pauli", 70, 6, 110329, "Alemania"], ["Atlético Morelia", 69, 6, 1028, "México"], ["Queens Park Rangers", 69, 6, 15, "Inglaterra"], ["Talleres", 69, 6, 112670, "Argentina"], ["US Salernitana 1919", 69, 6, 110373, "Italia"], ["Cosenza", 69, 6, 112168, "Italia"], ["SC Paderborn 07", 69, 6, 10030, "Alemania"], ["Portimonense SC", 69, 6, 10031, "Portugal"], ["San Jose Earthquakes", 69, 6, 111928, "Estados Unidos"], ["Al Shabab", 69, 6, 111674, "Belgica"], ["Newell's Old Boys", 69, 6, 110396, "Argentina"], ["Holstein Kiel", 69, 6, 576, "Alemania"], ["CA Banfield", 69, 6, 110404, "Argentina"], ["Cremonese", 69, 6, 111434, "Italia"], ["Legia Warszawa", 69, 6, 1871, "Polonia"], ["Kaizer Chiefs", 69, 6, 110929, "Mundo"], ["Godoy Cruz", 69, 6, 111706, "Argentina"], ["Millwall FC", 69, 6, 97, "Inglaterra"], ["SV Sandhausen", 69, 6, 110178, "Alemania"], ["CD Nacional", 69, 6, 1891, "Portugal"], ["Club Atlético Unión", 69, 6, 111716, "Argentina"], ["Deportes Tolima", 69, 6, 111722, "Colombia"], ["Stade Brestois 29", 69, 6, 378, "Francia"], ["FC Groningen", 69, 6, 1915, "Holanda"], ["Wigan Athletic", 69, 6, 1917, "Inglaterra"], ["1. FC Heidenheim 1846", 69, 6, 111235, "Alemania"], ["CD Tondela", 69, 6, 112516, "Portugal"], ["ADO Den Haag", 69, 6, 650, "Holanda"], ["Crotone", 69, 6, 110734, "Italia"], ["Beijing Guoan", 69, 6, 111768, "Grecia"], ["Vitória FC", 69, 6, 665, "Portugal"], ["CD Aves", 69, 7, 666, "Portugal"], ["Shanghai Port", 69, 7, 112540, "Grecia"], ["DSC Arminia Bielefeld", 69, 7, 159, "Alemania"], ["Hull City", 69, 7, 1952, "Inglaterra"], ["Molde FK", 69, 7, 417, "Noruega"], ["KV Oostende", 69, 7, 682, "Belgica"], ["Argentinos Juniors", 69, 7, 111019, "Argentina"], ["AIK", 69, 7, 433, "Suecia"], ["New England Revolution", 69, 7, 691, "Estados Unidos"], ["Universidad de Chile", 69, 7, 15029, "Chile"], ["FC Dallas", 69, 7, 695, "Estados Unidos"], ["Ulsan HD FC", 69, 7, 1473, "Corea del Sur"], ["RCD Mallorca", 69, 7, 453, "España"], ["Jeonbuk Hyundai Motors", 69, 7, 1477, "Corea del Sur"], ["Pescara", 69, 7, 200, "Italia"], ["Urawa Red Diamonds", 69, 7, 111575, "Japón"], ["Real Salt Lake", 69, 7, 111065, "Estados Unidos"], ["Estudiantes de La Plata", 69, 7, 101083, "Argentina"], ["Gimnasia y Esgrima La Plata", 69, 7, 101084, "Argentina"], ["CD Numancia", 69, 7, 477, "España"], ["Gamba Osaka", 69, 7, 112093, "Japón"], ["Orlando City SC", 69, 7, 112606, "Estados Unidos"], ["Antalyaspor", 69, 7, 741, "Turquia"], ["Deportivo Cali", 69, 7, 101102, "Colombia"], ["Independiente Medellín", 69, 7, 101103, "Colombia"], ["Independiente Santa Fe", 69, 7, 101104, "Colombia"], ["KV Kortrijk", 69, 7, 100081, "Belgica"], ["Millonarios FC", 69, 7, 101105, "Colombia"], ["Vancouver Whitecaps FC", 69, 7, 101112, "Estados Unidos"], ["Atlas FC", 69, 7, 101114, "México"], ["SK Rapid", 69, 7, 254, "Alemania"], ["Necaxa", 68, 7, 101121, "México"], ["Blackburn Rovers", 68, 7, 3, "Inglaterra"], ["Bolton Wanderers", 68, 7, 4, "Inglaterra"], ["Brøndby IF", 68, 7, 269, "Dinamarca"], ["Heracles Almelo", 68, 7, 100634, "Holanda"], ["Kashima Antlers", 68, 7, 101147, "Japón"], ["Cerezo Osaka", 68, 7, 101148, "Japón"], ["FC Tokyo", 68, 7, 101150, "Japón"], ["SSV Jahn Regensburg", 68, 7, 543, "Alemania"], ["MSV Duisburg", 68, 7, 1825, "Alemania"], ["CD Feirense", 68, 7, 10019, "Portugal"], ["ESTAC Troyes", 68, 7, 294, "Francia"], ["Ascoli", 68, 7, 1847, "Italia"], ["AJ Auxerre", 68, 7, 57, "Francia"], ["Foggia", 68, 7, 110911, "Italia"], ["RC Lens", 68, 7, 64, "Francia"], ["Padova", 68, 7, 110912, "Italia"], ["UD Almería", 68, 7, 1861, "España"], ["Aberdeen", 68, 7, 77, "Escocia"], ["Kilmarnock", 68, 8, 82, "Escocia"], ["Orlando Pirates", 68, 8, 110930, "Mundo"], ["Lecce", 68, 8, 347, "Italia"], ["CA Aldosivi", 68, 8, 111707, "Argentina"], ["Ipswich Town", 68, 8, 94, "Inglaterra"], ["Lech Poznań", 68, 8, 873, "Polonia"], ["Sunderland", 68, 8, 106, "Inglaterra"], ["Shandong Taishan", 68, 8, 111724, "Grecia"], ["SC Heerenveen", 68, 8, 1913, "Holanda"], ["Cittadella", 68, 8, 111993, "Italia"], ["Fortuna Sittard", 68, 8, 634, "Holanda"], ["PEC Zwolle", 68, 8, 1914, "Holanda"], ["Spezia", 68, 8, 110741, "Italia"], ["Unión La Calera", 68, 8, 112535, "Chile"], ["Gimnàstic de Tarragona", 68, 8, 15019, "España"], ["Belgrano de Córdoba", 68, 8, 111022, "Argentina"], ["FC Sion", 68, 8, 110770, "Grecia"], ["Colorado Rapids", 68, 8, 694, "Estados Unidos"], ["Houston Dynamo", 68, 8, 698, "Estados Unidos"], ["Águilas Doradas", 68, 8, 112578, "Colombia"], ["Hammarby Fotboll", 68, 8, 708, "Suecia"], ["Paris FC", 68, 8, 111817, "Francia"], ["Ceará Sporting Club", 68, 8, 111059, "Brasil"], ["Elche CF", 68, 8, 468, "España"], ["Extremadura UD", 68, 8, 469, "España"], ["Cercle Brugge KSV", 68, 8, 1750, "Belgica"], ["KSC Lokeren Oost-Vlaanderen", 68, 8, 2007, "Belgica"], ["FC Lorient", 68, 8, 217, "Francia"], ["Nagoya Grampus", 68, 8, 112092, "Japón"], ["AS Eupen", 68, 8, 2013, "Belgica"], ["América de Cali", 68, 8, 101099, "Colombia"], ["Erzurumspor FK", 68, 8, 749, "Turquia"], ["Rayo Majadahonda", 68, 8, 110066, "España"], ["Lechia Gdańsk", 68, 8, 111091, "Polonia"], ["Patronato", 68, 8, 110581, "Argentina"], ["Dynamo Dresden", 68, 8, 503, "Alemania"], ["FC Erzgebirge Aue", 68, 8, 506, "Alemania"], ["LASK Linz", 68, 8, 252, "Alemania"], ["1. FC Magdeburg", 68, 8, 110588, "Alemania"], ["FK Austria Wien", 67, 8, 256, "Alemania"], ["Rotherham United", 67, 8, 1797, "Inglaterra"], ["Sanfrecce Hiroshima", 67, 8, 113157, "Japón"], ["Al Taawoun FC", 67, 8, 112393, "Belgica"], ["Odense Boldklub", 67, 8, 272, "Dinamarca"], ["Clermont Foot 63", 67, 8, 1815, "Francia"], ["Al Wahda", 67, 8, 112408, "Belgica"], ["Carpi", 67, 8, 112409, "Italia"], ["AS Nancy Lorraine", 67, 8, 1823, "Francia"], ["Yokohama F. Marinos", 67, 8, 101151, "Japón"], ["Sydney FC", 67, 8, 111400, "Australia"], ["VVV-Venlo", 67, 9, 100651, "Holanda"], ["Guangzhou City", 67, 9, 112429, "Grecia"], ["Livorno", 67, 9, 1844, "Italia"], ["Consadole Sapporo", 67, 9, 112444, "Japón"], ["CD Veracruz", 67, 9, 110145, "México"], ["Waasland-Beveren", 67, 9, 110913, "Belgica"], ["Córdoba CF", 67, 9, 1867, "España"], ["Hearts", 67, 9, 80, "Escocia"], ["Hibernian", 67, 9, 81, "Escocia"], ["Hebei FC", 67, 9, 112978, "Grecia"], ["Charlton Athletic", 67, 9, 89, "Inglaterra"], ["Atlético Bucaramanga", 67, 9, 112992, "Colombia"], ["Club Atlético San Martín", 67, 9, 111713, "Argentina"], ["AC Ajaccio", 67, 9, 614, "Francia"], ["Shanghai Shenhua", 67, 9, 110955, "Grecia"], ["Deportivo Pasto", 67, 9, 111723, "Colombia"], ["NAC Breda", 67, 9, 1904, "Holanda"], ["Willem II", 67, 9, 1907, "Holanda"], ["Valenciennes FC", 67, 9, 110456, "Francia"], ["FC Zürich", 67, 9, 894, "Grecia"], ["Luton Town", 67, 9, 1923, "Inglaterra"], ["La Equidad", 67, 9, 112523, "Colombia"], ["Barnsley", 67, 9, 1932, "Inglaterra"], ["Patriotas Boyacá", 67, 9, 112527, "Colombia"], ["CD Antofagasta", 67, 9, 112533, "Chile"], ["CD Universidad de Concepción", 67, 9, 112534, "Chile"], ["SK Brann", 67, 9, 919, "Noruega"], ["Vålerenga Fotball", 67, 9, 920, "Noruega"], ["Jagiellonia Białystok", 67, 9, 110745, "Polonia"], ["SpVgg Greuther Fürth", 67, 9, 165, "Alemania"], ["Excelsior", 67, 9, 1971, "Holanda"], ["Lobos BUAP", 67, 9, 111035, "México"], ["IFK Norrköping", 67, 9, 702, "Suecia"], ["Djurgårdens IF", 67, 9, 710, "Suecia"], ["Royal Excel Mouscron", 67, 9, 111560, "Belgica"], ["Le Havre AC", 67, 9, 1738, "Francia"], ["Venezia", 67, 9, 205, "Italia"], ["SK Sturm Graz", 67, 9, 209, "Alemania"], ["FC Seoul", 67, 9, 982, "Corea del Sur"], ["Suwon Samsung Bluewings", 67, 9, 983, "Corea del Sur"], ["CD Huachipato", 67, 9, 111327, "Chile"], ["Al Ettifaq", 67, 9, 112096, "Belgica"], ["FC Sochaux-Montbéliard", 67, 9, 226, "Francia"], ["Once Caldas", 67, 9, 101106, "Colombia"], ["Dalian Professional", 67, 9, 112378, "Grecia"], ["Al Faisaly", 66, 9, 112389, "Belgica"], ["Al Qadsiah FC", 66, 9, 112391, "Belgica"], ["Al Raed", 66, 9, 112392, "Belgica"], ["Sagan Tosu", 66, 9, 113160, "Japón"], ["Grenoble Foot 38", 66, 9, 1805, "Francia"], ["FC Emmen", 66, 10, 100628, "Holanda"], ["Chamois Niortais FC", 66, 10, 1813, "Francia"], ["Júbilo Iwata", 66, 10, 101144, "Japón"], ["Shimizu S-Pulse", 66, 10, 101149, "Japón"], ["Jiangsu FC", 66, 10, 112162, "Grecia"], ["Perth Glory", 66, 10, 111399, "Australia"], ["Karlsruher SC", 66, 10, 1832, "Alemania"], ["FC Lugano", 66, 10, 10032, "Grecia"], ["Aalborg Boldspilklub", 66, 10, 820, "Dinamarca"], ["IFK Göteborg", 66, 10, 319, "Suecia"], ["Grasshopper Club Zürich", 66, 10, 322, "Grecia"], ["Sarpsborg 08 FF", 66, 10, 112199, "Noruega"], ["Motherwell FC", 66, 10, 83, "Escocia"], ["San Martín de Tucumán", 66, 10, 111714, "Argentina"], ["De Graafschap", 66, 10, 635, "Holanda"], ["FC Luzern", 66, 10, 897, "Grecia"], ["Unión Española", 66, 10, 110977, "Chile"], ["Deportes Iquique", 66, 10, 112531, "Chile"], ["Pogoń Szczecin", 66, 10, 110746, "Polonia"], ["Scunthorpe United", 66, 10, 1949, "Inglaterra"], ["Oxford United", 66, 10, 1951, "Inglaterra"], ["Al Fayha", 66, 10, 113057, "Belgica"], ["KFC Uerdingen 05", 66, 10, 167, "Alemania"], ["IF Elfsborg", 66, 10, 700, "Suecia"], ["Pohang Steelers", 66, 10, 1474, "Corea del Sur"], ["Jeonnam Dragons", 66, 10, 1475, "Corea del Sur"], ["Alianza FC", 66, 10, 112579, "Colombia"], ["Jeju United FC", 66, 10, 1478, "Corea del Sur"], ["BK Häcken", 66, 10, 711, "Suecia"], ["CD Palestino", 66, 10, 111328, "Chile"], ["VfL Osnabrück", 66, 10, 487, "Alemania"], ["Audax Italiano", 66, 10, 101097, "Chile"], ["SV Wehen Wiesbaden", 66, 10, 492, "Alemania"], ["GFC Ajaccio", 66, 10, 110316, "Francia"], ["Piast Gliwice", 66, 10, 111086, "Polonia"], ["Gangwon FC", 66, 10, 112115, "Corea del Sur"], ["CD O'Higgins", 66, 10, 112116, "Chile"], ["FC Nordsjælland", 66, 10, 1788, "Dinamarca"], ["Portsmouth", 66, 10, 1790, "Inglaterra"], ["SV Meppen", 65, 10, 110597, "Alemania"], ["Milton Keynes Dons", 65, 10, 1798, "Inglaterra"], ["Al Fateh", 65, 10, 112390, "Belgica"], ["Gimcheon Sangmu FC", 65, 10, 2055, "Corea del Sur"], ["Daegu FC", 65, 10, 2056, "Corea del Sur"], ["Bradford City", 65, 10, 1804, "Inglaterra"], ["Aarhus Gymnastikforening", 65, 10, 271, "Dinamarca"], ["Curicó Unido", 65, 10, 112655, "Chile"], ["FC Hansa Rostock", 65, 10, 27, "Alemania"], ["AS Béziers", 65, 10, 113948, "Francia"], ["1. FC Kaiserslautern", 65, 10, 29, "Alemania"], ["Wisła Płock", 65, 11, 1569, "Polonia"], ["Adelaide United", 65, 11, 111393, "Australia"], ["Melbourne Victory", 65, 11, 111397, "Australia"], ["VfR Aalen", 65, 11, 550, "Alemania"], ["Western Sydney Wanderers", 65, 11, 112427, "Australia"], ["IK Sirius", 65, 11, 113458, "Suecia"], ["GIF Sundsvall", 65, 11, 1596, "Suecia"], ["Ohod Club", 65, 11, 113219, "Belgica"], ["Al Hazem FC", 65, 11, 113222, "Belgica"], ["Wisła Kraków", 65, 11, 1873, "Polonia"], ["Tianjin Tianhai FC", 65, 11, 112983, "Grecia"], ["Melbourne City FC", 65, 11, 112224, "Australia"], ["FC Würzburger Kickers", 65, 11, 110197, "Alemania"], ["Miedź Legnica", 65, 11, 112505, "Polonia"], ["Shrewsbury Town", 65, 11, 127, "Inglaterra"], ["FC St.Gallen 1879", 65, 11, 898, "Grecia"], ["Fleetwood Town", 65, 11, 112260, "Inglaterra"], ["Plymouth Argyle", 65, 11, 1929, "Inglaterra"], ["Doncaster Rovers", 65, 11, 142, "Inglaterra"], ["Peterborough United", 65, 11, 1938, "Inglaterra"], ["Mansfield Town", 65, 11, 1940, "Inglaterra"], ["US Orléans Loiret Football", 65, 11, 112276, "Francia"], ["Lincoln City", 65, 11, 149, "Inglaterra"], ["Wellington Phoenix", 65, 11, 111766, "Australia"], ["Cracovia", 65, 11, 110747, "Polonia"], ["Zagłębie Lubin", 65, 11, 110749, "Polonia"], ["Tianjin Jinmen Tiger", 65, 11, 111774, "Grecia"], ["SC Rheindorf Altach", 65, 11, 15009, "Alemania"], ["Southend United", 65, 11, 1954, "Inglaterra"], ["Górnik Zabrze", 65, 11, 420, "Polonia"], ["Eintracht Braunschweig", 65, 11, 110500, "Alemania"], ["SpVgg Unterhaching", 65, 11, 172, "Alemania"], ["Incheon United FC", 65, 11, 110765, "Corea del Sur"], ["Odds Ballklubb", 65, 11, 1456, "Noruega"], ["St Johnstone FC", 65, 11, 100804, "Escocia"], ["Vegalta Sendai", 65, 11, 112836, "Japón"], ["CD Everton de Viña del Mar", 65, 11, 112584, "Chile"], ["Admira Wacker", 65, 11, 111821, "Alemania"], ["Wolfsberger AC", 65, 11, 111822, "Alemania"], ["La Berrichonne de Châteauroux", 65, 11, 212, "Francia"], ["Gyeongnam FC", 65, 11, 111588, "Corea del Sur"], ["Arka Gdynia", 65, 11, 111082, "Polonia"], ["Śląsk Wrocław", 65, 11, 111092, "Polonia"], ["SV Mattersburg", 65, 11, 1785, "Alemania"], ["FC Wacker Innsbruck", 65, 11, 2045, "Alemania"], ["FSV Zwickau", 64, 11, 110592, "Alemania"], ["Jaguares de Córdoba", 64, 11, 112903, "Colombia"], ["Coventry City", 64, 11, 1800, "Inglaterra"], ["Shonan Bellmare", 64, 11, 113161, "Japón"], ["Gillingham", 64, 11, 1802, "Inglaterra"], ["Walsall", 64, 12, 1803, "Inglaterra"], ["SC Preußen Münster", 64, 12, 531, "Alemania"], ["Östersunds FK", 64, 12, 113173, "Suecia"], ["Kashiwa Reysol", 64, 12, 101145, "Japón"], ["TSV 1860 München", 64, 12, 33, "Alemania"], ["Brisbane Roar", 64, 12, 111395, "Australia"], ["Chongqing Dangdai Lifan", 64, 12, 112165, "Grecia"], ["Newcastle Jets", 64, 12, 111398, "Australia"], ["Lillestrøm SK", 64, 12, 299, "Noruega"], ["Vendsyssel FF", 64, 12, 111660, "Dinamarca"], ["Kristiansund BK", 64, 12, 113459, "Noruega"], ["Vejle Boldklub", 64, 12, 822, "Dinamarca"], ["Dundalk", 64, 12, 837, "Irlanda"], ["Deportes Temuco", 64, 12, 112709, "Chile"], ["SC Fortuna Köln", 64, 12, 110169, "Alemania"], ["Al Batin", 64, 12, 112990, "Belgica"], ["Sportfreunde Lotte", 64, 12, 110700, "Alemania"], ["Livingston FC", 64, 12, 621, "Escocia"], ["Blackpool FC", 64, 12, 1926, "Inglaterra"], ["Wycombe Wanderers", 64, 12, 1933, "Inglaterra"], ["Envigado", 64, 12, 112526, "Colombia"], ["Colchester United", 64, 12, 1935, "Inglaterra"], ["Atlético Huila", 64, 12, 112528, "Colombia"], ["Hallescher FC", 64, 12, 110482, "Alemania"], ["Stabæk Fotball", 64, 12, 917, "Noruega"], ["FK Bodø/Glimt", 64, 12, 918, "Noruega"], ["Bury", 64, 12, 1945, "Inglaterra"], ["Strømsgodset IF", 64, 12, 922, "Noruega"], ["Kalmar FF", 64, 12, 1439, "Suecia"], ["Tromsø IL", 64, 12, 418, "Noruega"], ["Rochdale", 64, 12, 1955, "Inglaterra"], ["Henan FC", 64, 12, 111779, "Grecia"], ["Esbjerg fB", 64, 12, 1445, "Dinamarca"], ["Sønderjyske Fodbold", 64, 12, 1447, "Dinamarca"], ["Burton Albion", 64, 12, 15015, "Inglaterra"], ["Red Star FC", 64, 12, 111273, "Francia"], ["Bristol Rovers", 64, 12, 1962, "Inglaterra"], ["Neuchâtel Xamax", 64, 12, 435, "Grecia"], ["FC Thun", 64, 12, 1715, "Grecia"], ["FK Haugesund", 64, 12, 1463, "Noruega"], ["Örebro SK", 64, 12, 705, "Suecia"], ["SKN St. Pölten", 64, 12, 112075, "Alemania"], ["Korona Kielce", 64, 12, 111083, "Polonia"], ["Randers FC", 64, 12, 1786, "Dinamarca"], ["SG Sonnenhof Großaspach", 63, 12, 111379, "Alemania"], ["Central Coast Mariners", 63, 12, 111396, "Australia"], ["Hobro", 63, 12, 112425, "Dinamarca"], ["Forest Green Rovers", 63, 12, 561, "Inglaterra"], ["Shamrock Rovers", 63, 12, 306, "Irlanda"], ["Guizhou FC", 63, 12, 112977, "Grecia"], ["Oldham Athletic", 63, 13, 1920, "Inglaterra"], ["AFC Wimbledon", 63, 13, 112259, "Inglaterra"], ["Exeter City", 63, 13, 143, "Inglaterra"], ["Notts County", 63, 13, 1937, "Inglaterra"], ["Beijing Renhe", 63, 13, 112537, "Grecia"], ["FC Energie Cottbus", 63, 13, 162, "Alemania"], ["AC Horsens", 63, 13, 1446, "Dinamarca"], ["Dundee FC", 63, 13, 180, "Escocia"], ["Carlisle United", 63, 13, 1480, "Inglaterra"], ["Tranmere Rovers", 63, 13, 15048, "Inglaterra"], ["Sandefjord Fotball", 63, 13, 1757, "Noruega"], ["TSV Hartberg", 63, 13, 2017, "Alemania"], ["HJK Helsinki", 63, 13, 100325, "Mundo"], ["Accrington Stanley", 63, 13, 110313, "Inglaterra"], ["Zagłębie Sosnowiec", 63, 13, 111089, "Polonia"], ["FC Carl Zeiss Jena", 63, 13, 110591, "Alemania"], ["Crawley Town", 62, 13, 110890, "Inglaterra"], ["V-Varen Nagasaki", 62, 13, 112448, "Japón"], ["Ranheim Fotball", 62, 13, 112200, "Noruega"], ["Grimsby Town", 62, 13, 92, "Inglaterra"], ["Newport County", 62, 13, 112254, "Inglaterra"], ["Port Vale", 62, 13, 1928, "Inglaterra"], ["Northampton Town", 62, 13, 1930, "Inglaterra"], ["Swindon Town", 62, 13, 1934, "Inglaterra"], ["Cheltenham Town", 62, 13, 1936, "Inglaterra"], ["Boyacá Chicó FC", 62, 13, 112019, "Colombia"], ["Hamilton Academical FC", 62, 13, 184, "Escocia"], ["St. Mirren", 62, 13, 100805, "Escocia"], ["IK Start", 62, 13, 1524, "Noruega"], ["CF Reus Deportiu", 61, 13, 110854, "España"], ["Yeovil Town", 61, 13, 346, "Inglaterra"], ["Stevenage", 61, 13, 361, "Inglaterra"], ["Changchun Yatai", 61, 13, 111769, "Grecia"], ["Cork City", 61, 13, 422, "Irlanda"], ["St Patrick's Athletic FC", 61, 13, 423, "Irlanda"], ["Macclesfield Town", 61, 13, 1959, "Inglaterra"], ["Trelleborgs FF", 61, 13, 703, "Suecia"], ["San Luis de Quillota", 60, 13, 112668, "Chile"], ["Bohemian FC", 60, 13, 305, "Irlanda"], ["Leones FC", 60, 13, 112970, "Colombia"], ["IF Brommapojkarna", 60, 13, 111705, "Suecia"], ["Morecambe", 60, 13, 357, "Inglaterra"], ["Crewe Alexandra", 60, 13, 121, "Inglaterra"], ["Cambridge United", 60, 13, 1944, "Inglaterra"], ["Dalkurd FF", 60, 13, 113876, "Suecia"], ["Sligo Rovers", 59, 13, 563, "Irlanda"], ["Derry City", 59, 13, 445, "Irlanda"], ["Waterford FC", 57, 13, 753, "Irlanda"], ["Limerick FC", 55, 13, 111285, "Irlanda"], ["Bray Wanderers", 54, 13, 838, "Irlanda"]],ids=teams.map((_,i)=>i),nameOf=i=>teams[i][0],division=teams.map(t=>t[2]),div=i=>division[i],group=d=>ids.filter(i=>div(i)==d)
@@ -75,7 +75,7 @@ function shuffle(a,seed){
 }
 let state={version:1,seed:Date.now()>>>0,fav:[],days:[],scores:{}},stats,winners,champ
 const key='luf19-season1-v1',clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),mod=m=>m>=55?Math.min(5,Math.floor(m/10)-4):m<45?Math.max(-5,Math.floor(m/10)-5):0
-function init(){seasonRules();stats=teams.map(t=>({o:t[1],m:50,p:0,g:0,w:0,b:0,e:0,l:0,h:0,f:0,a:0}));winners=[];champ=null;prepare();events=[];series=stats.map(s=>[[s.o,s.m]])}
+function init(){begin13();seasonRules();stats=teams.map(t=>({o:t[1],m:50,p:0,g:0,w:0,b:0,e:0,l:0,h:0,f:0,a:0}));winners=[];champ=null;prepare();events=[];series=stats.map(s=>[[s.o,s.m]])}
 function pairs(t){
  const {j,c}=dates[t];if(c<0)return league(j)
  const a=shuffle(!c?cupOrder().slice(373):c===1?cupOrder().slice(0,373).concat(winners):winners,state.seed+c)
@@ -84,11 +84,15 @@ function pairs(t){
 const ovr=v=>v.toFixed(3).replace(/0$/,'')
 function award(i,o,m){let s=stats[i];s.o=clamp(Math.round((s.o+o)*1000)/1000,40,99);s.m=clamp(s.m+m,0,100)}
 function apply(t,day){
- let c=dates[t].c, matches=pairs(t),next=[];events[t]=[]
+ markRound("L",t)
+ let c=dates[t].c, matches=pairs(t),next=[];if(!lateKey)events[t]=[]
+ const played=[]
  matches.forEach(([x,y],k)=>{
+ if(lateKey&&!day[k])return
+ if(day[k]===null){postpone('L',t,k,x,y);return}
  const [a,b,manual,pen]=day[k],win=a===b?pen:a>b?x:y,lose=win===x?y:x
  if(c>=0)next.push(win)
- const delta=stats[y].o-stats[x].o;events[t].push({x,y,t,r:day[k],delta})
+ const delta=stats[y].o-stats[x].o;played.push({x,y,t,k,r:day[k],delta});events[t].push(played.at(-1))
  for(const [i,f,r,d] of [[x,a,b,delta],[y,b,a,-delta]]){
  let s=stats[i],z=f-r,q=Math.abs(z),tier=Math.min(3,Math.floor(Math.abs(d)/4)),u=d>0,shock=z*d>0
  if(c<0)addLeague(s,f,r)
@@ -101,8 +105,9 @@ function apply(t,day){
  if(c===9){champ=win;award(win,2,20);award(lose,1,10)}
  for(let i of [x,y])series[i].push([stats[i].o,stats[i].m])
  })
- allReports.push({rows:events[t],label:title(t),league:c<0,type:c<0?'league':'cup'})
+ saveReport({rows:played,label:title(t),league:c<0,type:c<0?'league':'cup'})
  if(c>=0)winners=next
+ if(!lateKey&&dates[t+1]?.c>=0)recordDraw(t+1)
 }
 function poisson(l){let p=1,n=0;while((p*=Math.random())>Math.exp(-l))n++;return n}
 function sim(x,y,c){
@@ -112,7 +117,7 @@ function sim(x,y,c){
 }
 const $=id=>document.getElementById(id),app=$('app'),box=$('box'),file=$('file')
 let view=18,D=1,only=false,query='',historyDay=0
-const pages=['Partidos','Clasificación','Clubes','Copa Universal','Noticias','Historial','Reglas','Rivalidades','Palmarés','Qué jugar','Mi carrera',null,'Ranking mundial','Estadísticas','Récords','Enfrentamientos','Backup general','Escudos','Inicio','Mi calendario','Mis favoritos','Campeonato de Favoritos','Liga de Campeones']
+const pages=['Partidos','Clasificación','Clubes','Copa Universal','Noticias','Historial','Reglas','Rivalidades','Palmarés','Qué jugar','Mi carrera',null,'Ranking mundial','Estadísticas','Récords','Enfrentamientos','Backup general','Escudos','Inicio','Mi calendario','Mis favoritos','Campeonato de Favoritos','Liga de Campeones','Pendientes','Evolución','Contra mis favoritos']
 function restore(obj){
  validateExtra(obj);if(!obj.scores||Array.isArray(obj.scores)||typeof obj.scores!=="object"||![1,2,3,4,5,7,10].includes(obj.version)||!Number.isInteger(obj.seed)||!Array.isArray(obj.days)||obj.days.length>112||!Array.isArray(obj.fav)||!obj.fav.every(i=>ids.includes(i)))throw Error()
  state=obj;init()
@@ -120,10 +125,14 @@ function restore(obj){
  const ps=pairs(t)
  if(full&&(!Array.isArray(s)||s.length!==ps.length))throw Error()
  for(let k of Object.keys(s)){
- let r=s[k];if(!Number.isInteger(+k)||!ps[k]||String(+k)!==k||!Array.isArray(r)||(r.length!==4&&(r.length!==5||r[2]!==1||!ps[k].includes(r[4])))||!r.slice(0,2).every(n=>Number.isInteger(n)&&n>=0&&n<=999)||![0,1].includes(r[2])||(dates[t].c>=0&&r[0]===r[1]?!ps[k].includes(r[3]):r[3]!==null))throw Error()
+ let r=s[k];if(full&&r===null&&dates[t].c<0)continue;if(!Number.isInteger(+k)||!ps[k]||String(+k)!==k||!Array.isArray(r)||(r.length!==4&&(r.length!==5||r[2]!==1||!ps[k].includes(r[4])))||!r.slice(0,2).every(n=>Number.isInteger(n)&&n>=0&&n<=999)||![0,1].includes(r[2])||(dates[t].c>=0&&r[0]===r[1]?!ps[k].includes(r[3]):r[3]!==null))throw Error()
  }}
  resetFavCup()
  let j=0,rounds=obj.tour?.days||[],cj=0
+ if(obj.steps)replay13(obj,check)
+ else{
+ legacy13=true
+ if(obj.crown)state.legacyCup=true
  if(obj.crown!==undefined&&(!obj.crown||obj.days.length!==112||!Array.isArray(obj.crown.days)||obj.crown.days.length>13))throw Error('Campeones')
  const cs=obj.crown?.days||[]
  function replayChampions(){
@@ -134,7 +143,18 @@ function restore(obj){
   if(t<obj.days.length){check(t,obj.days[t],true);apply(t,obj.days[t])}
  }
  if(obj.crown){replayChampions();checkCrown(cj,obj.crown.scores,false);if(cj!==cs.length)throw Error('Calendario')}
- if(j!==rounds.length||cupFav&&(!tfValid(j,obj.tour.scores,false)||obj.version!==10))throw Error('Torneo inválido')
+ obj.oldCount=journal.length;resetRuns();legacy13=false
+ }
+ persist13()
+ if(cupFav&&(!tfValid(j,obj.tour.scores,false)||obj.version!==10))throw Error('Torneo inválido')
+ for(const kind of ['F','C']){
+  const keys=obj['held'+kind]??[]
+  if(!Array.isArray(keys)||keys.length!==new Set(keys).size)throw Error('Reservas')
+  for(const k of keys){
+   const games=kind==='F'?cupFav?.games[obj.tour?.days.length]:champions()?.plan[obj.crown?.days.length||0]
+   if(!Number.isInteger(k)||!games?.[k]||(kind==='F'?obj.tour:obj.crown)?.scores[k])throw Error('Reserva inválida')
+  }
+ }
  if(obj.days.length<112)check(obj.days.length,obj.scores,false);else if(Object.keys(obj.scores).length)throw Error();validateBookings()
 }
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='LUF-T'+season()+'-fecha-'+state.days.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -160,16 +180,18 @@ function toggle(i){
  if(view===11){let b=document.querySelector('.hero button:not(.star)');if(b)b.textContent=watching(i)?'Dejar de seguir noticias':'Seguir noticias'}
 }
 function go(v){if(v===4&&view!==4)reportDay=-1;if(v===19&&view!==19&&arguments.length<2){calDay=Math.min(111,state.days.length);calClub=-1;calType="fav"}view=v;only=false;query='';historyDay=Math.max(0,state.days.length-1);render()}
-const title=t=>!dates[t]?(state.crown?.days.length===13?'Temporada finalizada':'Liga regular finalizada'):dates[t].c<0?'Jornada '+dates[t].j:'Copa · '+labels[dates[t].c]
+const title=t=>!dates[t]?((!state.history?.length&&!state.legacyCup||state.crown?.days.length===13)&&!pending13.length?'Temporada finalizada':'Liga regular finalizada'):dates[t].c<0?'Jornada '+dates[t].j:'Copa · '+labels[dates[t].c]
 function allSim(){
  let t=state.days.length;pairs(t).forEach(([x,y],k)=>{if(!booked(t,k))state.scores[k]??=sim(x,y,dates[t].c)});save();render()
 }
 function closeDay(){
  let t=state.days.length,ps=pairs(t)
- if(currentBookings()){calendarAt(t,'held');return}
- if(!confirm('¿Cerrar '+title(t)+'? Se simularán todos los pendientes. Los resultados de esta fecha quedarán cerrados.'))return
- let day=ps.map(([x,y],k)=>state.scores[k]??sim(x,y,dates[t].c))
- apply(t,day);state.days.push(day);state.scores={};save();go(0)
+ if(champDue()){go(22);return}
+ if(currentBookings()&&dates[t].c>=0){calendarAt(t,'held');return}
+ if(!confirm((currentBookings()?'Se aplazarán '+currentBookings()+' reservas. ':'')+'¿Cerrar '+title(t)+'? Se simularán todos los pendientes. Los resultados de esta fecha quedarán cerrados.'))return
+ let day=ps.map(([x,y],k)=>booked(t,k)?null:state.scores[k]??sim(x,y,dates[t].c))
+ if(state.bookings)state.bookings=state.bookings.filter(tag=>!tag.startsWith(t+":"))
+ apply(t,day);state.days.push(day);state.scores={};save();go(champDue()?22:0)
 }
 function edit(k){
  let t=state.days.length,[x,y]=pairs(t)[k],r=state.scores[k]||['',''],c=dates[t].c
@@ -210,13 +232,14 @@ function placements(order){
  return sets.flat()
 }
 function startSeason(){
- if(state.days.length!==112||champions().events.length!==13){go(22);return}
+ if(pending13.length||state.heldF?.length){go(23);return}
+ if(state.days.length!==112||champions()&&crown.events.length!==13){go(22);return}
  if(cupFav&&cupFav.winner===null&&!confirm('Favoritos sigue en curso. Si renovás ahora, quedará sin campeón. ¿Continuar de todas formas?'))return
  if(state.days.length!==112||!confirm('¿Iniciar la temporada siguiente? Se descargará una copia completa. El palmarés conserva la tabla final de cada división.'))return
  backup()
  let order=Array.from({length:13},(_,i)=>rank(i+1)).flat()
  let finals=stats.map(s=>[s.p,s.f,s.a,s.o,s.m])
- let history=[...(state.history||[]),{order,finals,champ,crownWinner:champOrder()[0],tfWinner:cupFav?.winner,personal:personal(),games:archiveMatches()}]
+ let history=[...(state.history||[]),{order,finals,champ,crownWinner:crown?champOrder()[0]:undefined,tfWinner:cupFav?.winner,personal:personal(),games:archiveMatches()}]
  let rivals={}
  for(let [k,v] of Object.entries(state.rivals||{}))rivals[k]=[[0,v.at(-1)[1]]]
  state={version:7,colors:state.colors,badges:state.badges,history,rivals,fav:state.fav,watch:state.watch,seed:(state.seed+2654435761)>>>0,days:[],scores:{}}
@@ -338,12 +361,12 @@ function clubColor(i,value){
 function clubPage(i){
  const accent=state.colors?.[i]||'#59d5bb'
  let s=stats[i],d=div(i),place=rank(d).indexOf(i)+1,log=series[i],h=state.history||[]
- let recent=events.flat().filter(e=>e.x===i||e.y===i).reverse()
+ 
  let rows=h.map((r,j)=>{
  let k=r.order.indexOf(i),division=teams[k][2],record=r.finals[i]
  return '<tr><td>'+(j+1)+'</td><td>'+division+'</td><td>'+(division===1?k+1:k-50*(division-1))+'</td><td>'+record[0]+'</td><td>'+record[1]+' – '+record[2]+'</td><td>'+ovr(record[3])+'</td><td>'+(r.champ===i?'Campeón':'—')+'</td></tr>'
  })
- return '<button onclick="view=priorView;render()">← Volver</button><section class="hero" style="border-color:'+accent+';background:linear-gradient(115deg,'+accent+'42,#122339)"><div><small>DIVISIÓN '+d+' · '+place+'º · '+s.p+' PTS</small><h2>'+crest(i)+nameOf(i)+'</h2><p>'+fifaPlace(i)+'</p><p>Racha · '+(runs12[i]?Math.abs(runs12[i])+(runs12[i]>0?' victorias':' derrotas'):'Sin racha')+'</p>Global FIFA 19 · '+teams[i][1]+' &nbsp; | &nbsp; Rendimiento neutral · '+ovr((s.o+mod(s.m)))+'</div><div>'+star(i)+' <button onclick="follow('+i+')">'+(watching(i)?'Dejar de seguir noticias':'Seguir noticias')+'</button></div></section><div class="duo">'+chart(log.map(a=>a[0]),'Global permanente','#58e4c3')+chart(log.map(a=>a[1]),'Ánimo','#ffca70')+'</div><h2>Resultados de la temporada</h2>'+(recent.length?table('Fecha|Rival|Sede|A favor – En contra|Origen',recent.map(({x,y,t,r:[a,b,m,p]})=>'<tr><td>'+title(t)+'</td><td>'+club(x===i?y:x)+'</td><td>'+(dates[t].c===9?'Neutral':x===i?'Local':'Visitante')+'</td><td>'+(x===i?a+' – '+b:b+' – '+a)+(p==null?'':p===i?' · Ganó por penales':' · Perdió por penales')+'</td><td>'+(m?'Manual':'Simulado')+'</td></tr>').join('')):'<p>El historial comienza al cerrar el primer partido.</p>')+(h.length?'<h2>Trayectoria</h2>'+table('Temporada|Div.|Pos.|Pts|GF – GC|Global|Copa',rows.reverse().join('')):'')
+ return '<button onclick="view=priorView;render()">← Volver</button><section class="hero" style="border-color:'+accent+';background:linear-gradient(115deg,'+accent+'42,#122339)"><div><small>DIVISIÓN '+d+' · '+place+'º · '+s.p+' PTS</small><h2>'+crest(i)+nameOf(i)+'</h2><p>'+fifaPlace(i)+'</p><p>Racha · '+(runs12[i]?Math.abs(runs12[i])+(runs12[i]>0?' victorias':' derrotas'):'Sin racha')+'</p>Global FIFA 19 · '+teams[i][1]+' &nbsp; | &nbsp; Rendimiento neutral · '+ovr((s.o+mod(s.m)))+'</div><div>'+star(i)+' <button onclick="follow('+i+')">'+(watching(i)?'Dejar de seguir noticias':'Seguir noticias')+'</button></div></section>'+upcoming13(i)+'<div class="duo">'+chart(log.map(a=>a[0]),'Global permanente','#58e4c3')+chart(log.map(a=>a[1]),'Ánimo','#ffca70')+'</div><h2>Resultados de la temporada</h2>'+history13(i)+(h.length?'<h2>Trayectoria</h2>'+table('Temporada|Div.|Pos.|Pts|GF – GC|Global|Copa',rows.reverse().join('')):'')
 }
 function recommendations(feature=false){
  let t=state.days.length
@@ -396,13 +419,12 @@ function career(){
 }
 function newsUI(){
  let news=[]
- for(let l=events.length-1;l>=0&&news.length<100;l--)for(let {x,y,r:[a,b,m,p],delta} of events[l]){
+ for(let n=log13.length-1;n>=0&&news.length<100;n--){
+ const e=log13[n],{x,y,label,type,r:[a,b,m,p],delta,t,late}=e
  if(!watching(x)&&!watching(y))continue
- let w=p??(a>b?x:y),cup=dates[l].c>=0
- let shock=(a-b)*delta>0&&Math.abs(delta)>=4
- let line=cup?(dates[l].c===9?'Campeón · ':'Avanza · ')+nameOf(w)+(p!=null?' por penales':''):a===b?'Dos puntos para cada club.':nameOf(w)+(Math.abs(a-b)>=4?' golea y suma cinco puntos.':' suma cuatro puntos.')
- if(!cup)line+=headline(x,y,l,a,b)
- news.push('<article><small>'+title(l)+(level(x,y,l)?' · '+esc(classicNames[derbyKey(x,y)]||'CLÁSICO'):'')+(m?' · MANUAL':'')+'</small><h2>'+club(x)+' <b>'+a+' – '+b+'</b> '+club(y)+'</h2>'+(shock?'¡Sorpresa ante un rival con '+ovr(Math.abs(delta))+' puntos más de global! ':'')+line+'</article>')
+ const w=winnerOf(e),knock=type==='cup'||type==='playoff'
+ const line=knock?(label.includes('Final')?'Campeón · ':'Avanza · ')+nameOf(w)+(p!=null?' por penales':''):a===b?'Dos puntos para cada club.':nameOf(w)+(Math.abs(a-b)>=4?' golea y suma cinco puntos.':' suma cuatro puntos.')
+ news.push('<article><small>'+label+(late?' · RECUPERADO':'')+(level(x,y,t??events.length)?' · '+esc(classicNames[derbyKey(x,y)]||'CLÁSICO'):'')+(m?' · MANUAL':'')+'</small><h2>'+club(x)+' <b>'+a+' – '+b+'</b> '+club(y)+'</h2>'+(upset(e)>=4?'Sorpresa ante un rival con '+ovr(Math.abs(delta))+' puntos más de global. ':'')+line+(type==='league'&&!late?headline(x,y,t,a,b):'' )+'</article>')
  }
  return '<p>Últimos 100 resultados de la temporada. '+(state.watch?'Seguimiento independiente.':'Por ahora seguís a tus favoritos.')+' Personalizá la lista en la ficha de cada club.</p><button onclick="delete state.watch;save();render()">Usar mis favoritos</button><section>'+(news.slice(0,100).join('')||'<article>Elegí clubes y cerrá una fecha para recibir noticias.</article>')+'</section>'
 }
@@ -534,7 +556,7 @@ async function storeLarge(data,badges){
  }catch{$('status').textContent='Falló el guardado. Exportá una copia.';if($('albumMsg'))$('albumMsg').textContent='Falló el guardado local. Exportá una copia.'}
  finally{pendingSaves--}
 }
-function save(){
+function save(){persist13();
  const {badges,...partida}=state,json=JSON.stringify(partida)
  if(large||json.length>2000000||badges){large=true;return storeLarge(json,{...badges})}
  try{localStorage.setItem(key,json);$('status').textContent='Guardado en este navegador'}
@@ -841,19 +863,19 @@ function calendar(){
  let days=[...new Set((state.bookings||[]).map(tag=>+tag.split(':')[0]))].sort((a,b)=>a-b)
  if(days.length)h+='<div class="bar"><small>Fechas con reservas</small>'+days.map(d=>'<button class="book held" onclick="calendarAt('+d+',&quot;held&quot;)">'+(d+1)+'</button>').join('')+'</div>'
  if(cup&&t>now)return h+'<p>El sorteo de esta ronda se mostrará al abrir la fecha.</p>'
- const games=past?events[t].map(e=>[e.x,e.y]):pairs(t),scores=past?state.days[t]:open?state.scores:{}
+ const games=past?oldPairs(t):pairs(t),scores=past?pastScores(t):open?state.scores:{}
  let rows=games.map(([x,y],k)=>({x,y,k})).filter(({x,y,k})=>calType==='held'?booked(t,k):calType==='both'?fav(x)&&fav(y):calType==='all'?true:calClub===-1?fav(x)||fav(y):[x,y].includes(calClub))
  rows.sort((a,b)=>Number(booked(t,b.k))-Number(booked(t,a.k))||Number(fav(b.x)&&fav(b.y))-Number(fav(a.x)&&fav(a.y)))
  h+='<p>'+title(t)+' · '+rows.length+' partidos · '+(open?'Podés cargar resultados o reservar para FIFA.':past?'Fecha cerrada.':'Podés reservar encuentros futuros de liga.')+'</p>'
  if(!rows.length)return h+'<p>'+(calType==='held'?'No hay reservas en esta fecha.':!state.fav.length?'Marcá clubes con ★ en Escudos para armar tu calendario.':'Sin cruces para esta selección. Revisá los descansos o los filtros.')+'</p>'
  return h+table('Div.|Local|Marcador|Visitante|FIFA',rows.map(({x,y,k})=>{
- let r=scores[k],score=r?r[0]+' – '+r[1]:'Cargar'
+ let r=scores[k],score=r?r[0]+' – '+r[1]:past?'Aplazado':'Cargar'
  return '<tr><td>'+div(x)+(cup?' / '+div(y):'')+'</td><td class="right">'+club(x)+'</td><td>'+(open?'<button class="edit" onclick="edit('+k+')">'+score+'</button>':past?score:'—')+(r?'<br><small>'+(r[2]?'Manual':'Simulado')+(r[3]!=null?' · Pen. '+nameOf(r[3]):'')+'</small>':'')+'</td><td class="left">'+club(y)+'</td><td>'+bookBtn(t,k)+'</td></tr>'
  }).join(''))
 }
 function home(){
  const t=state.days.length,done=t===112,ps=done?[]:pairs(t),sc=Object.values(state.scores),f=ps.filter(([x,y])=>fav(x)||fav(y))
- let body='<section class="pitch"><small>LIGA UNIVERSAL DE FÚTBOL &nbsp; / &nbsp; TEMPORADA '+season()+'</small><h2>'+title(t)+'</h2><progress value="'+t+'" max="112"></progress><p>'+t+' de 112 fechas cerradas · '+state.fav.length+' favoritos</p><div class="bar"><button class="go" onclick="go('+(done?22:0)+')">'+(done?'Liga de Campeones':'Abrir partidos →')+'</button><button onclick="calendarAt(state.days.length)">Mi calendario</button><button onclick="go(20)">★ Mis favoritos</button></div></section>'
+ let body='<section class="pitch"><small>LIGA UNIVERSAL DE FÚTBOL &nbsp; / &nbsp; TEMPORADA '+season()+'</small><h2>'+title(t)+'</h2><progress value="'+t+'" max="112"></progress><p>'+t+' de 112 fechas cerradas · '+state.fav.length+' favoritos</p><div class="bar"><button class="go" onclick="go('+(done&&champions()?22:0)+')">'+(done?(champions()?'Liga de Campeones':'Renovar temporada'):'Abrir partidos →')+'</button><button onclick="calendarAt(state.days.length)">Mi calendario</button><button onclick="go(20)">★ Mis favoritos</button></div></section>'
  body+=summaryCards([['Cruces de favoritos',f.length],['Reservas de la fecha',currentBookings()],['Marcadores cargados',sc.length+' / '+ps.length]])
  if(!done)body+=recommendations(true)
  if(currentBookings())body+='<button class="held" onclick="calendarAt(state.days.length,&quot;held&quot;)">Ver reservas pendientes →</button>'
@@ -962,10 +984,6 @@ function upcoming(i,m){
 }
 function ribbons(i){
  let results=forms12[i].slice(-5)
- if(favLive&&dates[events.length]){
-  const k=pairs(events.length).findIndex(a=>a.includes(i)),r=state.scores[k]
-  if(r){let z=(r[0]-r[1])*(pairs(events.length)[k][0]===i?1:-1);results.push(z>0?'G':z<0?'P':'E')}
- }
  return results.slice(-5).map(a=>'<span class="r'+a+'">'+a+'</span>').join('-')||'—'
 }
 function favCenter(){
@@ -1039,36 +1057,41 @@ function tfValid(day,scores,full){
  if(full&&(!Array.isArray(scores)||scores.length!==games.length))return false
  return Object.keys(scores).every(k=>{
   let r=scores[k]
+  if(full&&day<cupFav.length&&r===null)return true
   return String(+k)===k&&!!games[k]&&Array.isArray(r)&&r.length===4&&r.slice(0,2).every(n=>Number.isInteger(n)&&n>=0&&n<=999)&&[0,1].includes(r[2])&&(day>=cupFav.length&&r[0]===r[1]?games[k].slice(0,2).includes(r[3]):r[3]===null)
  })
 }
 // Sin marca, la fecha se cerró con las reglas originales de la versión 1.0.
-function tfApply(day,results,rules=2){
- if(rules!==1&&rules!==2)throw Error('Versión de ajustes desconocida')
+function tfApply(day,results,rules=2){markRound("F")
+ if(rules!==1&&rules!==2&&rules!==3)throw Error('Versión de ajustes desconocida')
  const c=cupFav,group=day<c.length,advance=[],log=[],changes=[]
- if(!tfValid(day,results,true))throw Error('Resultados')
+ if(!lateKey&&!tfValid(day,results,true))throw Error('Resultados')
  c.games[day].forEach(([x,y],k)=>{
+  if(lateKey&&!results[k])return
+  if(!results[k]){postpone("F",day,k,x,y);changes.push(null);return}
   const r=results[k],[a,b,,pen]=r
   if(group){
    addLeague(c.table[x],a,b);addLeague(c.table[y],b,a)
   }else advance.push(a===b?pen:a>b?x:y)
   const diff=Math.round((stats[y].o-stats[x].o)*1000)/1000
-  log.push({x,y,r,delta:diff});let change=tfChange(diff,a-b,rules)
+  log.push({x,y,k,r,delta:diff});let change=tfChange(diff,a-b,rules)
   changes.push([x,y].map((i,n)=>{
    const before=stats[i].o
-   award(i,change[n],0);streak(i,n?b-a:a-b,day>=state.newRules[1])
+   const z=n?b-a:a-b
+   award(i,change[n],rules===3?halfMood(i,n?x:y,z,n?-diff:diff):0)
+   if(legacy13)streak(i,z,day>=state.newRules[1])
+   else forms12[i].push(z>0?'G':z<0?'P':'E')
    const delta=Math.round((stats[i].o-before)*1000)/1000
    c.delta[i]+=delta
-   if(delta)series[i].push([stats[i].o,stats[i].m])
+   series[i].push([stats[i].o,stats[i].m])
    return delta
   }))
  })
- allReports.push({rows:log,label:'Favoritos · '+tfTitle(day),type:group?'groups':'playoff'})
+ saveReport({rows:log,label:'Favoritos · '+tfTitle(day),type:group?'groups':'playoff'})
+ if(lateKey){c.events[day].push(...log);c.changes[day][log[0].k]=changes[0];if(c.events.length===c.length)seedPlayoff();return}
  c.changes.push(changes)
  if(group)c.events.push(log)
- if(day===c.length-1){
-  const [a,b,d,e]=tfNames.map((_,i)=>tfOrder(i))
-  c.games.push([[a[0],b[3]],[d[1],e[2]],[e[0],d[3]],[b[1],a[2]],[b[0],a[3]],[e[1],d[2]],[d[0],e[3]],[a[1],b[2]]])
+ if(day===c.length-1){seedPlayoff()
  }else if(!group){
   if(advance.length===1)c.winner=advance[0]
   else c.games.push(advance.filter((_,i)=>!(i%2)).map((x,i)=>[x,advance[2*i+1]]))
@@ -1082,14 +1105,15 @@ function tfStart(){
 }
 function tfSim(){
  const u=state.tour,n=u.days.length
- cupFav.games[n].forEach(([x,y],k)=>u.scores[k]??=sim(x,y,n<cupFav.length?-1:9))
+ cupFav.games[n].forEach(([x,y],k)=>extraHeld("F",k)?null:u.scores[k]??=sim(x,y,n<cupFav.length?-1:9))
  save();refreshed()
 }
 function tfClose(){
  const u=state.tour,n=u.days.length
- if(!cupFav.games[n]||!confirm('¿Cerrar la fecha de Favoritos? Se simularán los pendientes y se actualizarán los globales.'))return
- const results=cupFav.games[n].map(([x,y],k)=>u.scores[k]??sim(x,y,n<cupFav.length?-1:9))
- tfApply(n,results);u.days.push([state.days.length,results,2]);u.scores={}
+ if(n>=cupFav.length&&state.heldF?.length){alert("Resolvé las reservas antes de avanzar en el playoff.");return}
+ if(!cupFav.games[n]||!confirm('¿Cerrar Favoritos? Se aplazarán las reservas de grupos y se simularán los demás pendientes.'))return
+ const results=cupFav.games[n].map(([x,y],k)=>extraHeld("F",k)?null:u.scores[k]??sim(x,y,n<cupFav.length?-1:9))
+ state.heldF=[];tfApply(n,results,3);u.days.push([state.days.length,results,3]);u.scores={}
  tfRound=-1;if(u.days.length>=cupFav.length)tfFilter=-1
  save();render()
 }
@@ -1100,7 +1124,7 @@ function tfEdit(k){
   e.preventDefault()
   let a=+$('n0').value,b=+$('n1').value,p=null
   if(ko&&a===b){if(!$('pen').value)return alert('Elegí al ganador por penales.');p=+$('pen').value}
-  u.scores[k]=[a,b,1,p];box.close();save();refreshed()
+  unhold("F",k);u.scores[k]=[a,b,1,p];box.close();save();refreshed()
  }
  box.showModal()
 }
@@ -1108,14 +1132,15 @@ function tfTitle(n){return n<cupFav.length?'Grupos · Jornada '+(n+1):['Octavos'
 const tfDelta=v=>v?'<strong class="'+(v>0?'up':'down')+'">'+(v>0?'+':'') +ovr(v)+'</strong>':'—'
 function tfTable(g){
  let c=cupFav
- return '<h2>Grupo '+tfNames[g]+'</h2><div class="pin">'+table('#|★|Club|PJ|G|E|P|DG|Pts|Global|Δ torneo',tfOrder(g).map((i,k)=>{
+ return '<h2>Grupo '+tfNames[g]+'</h2><div class="pin">'+table('#|★|Club|Apl.|PJ|G|E|P|DG|Pts|Global|Δ torneo',tfOrder(g).map((i,k)=>{
   let s=c.table[i]
-  return '<tr><td class="'+(k<4?'up':'')+'">'+(k+1)+'</td><td>'+star(i)+'</td><td class="left">'+club(i)+'</td><td>'+s.g+'</td><td>'+(s.b+s.w)+'</td><td>'+s.e+'</td><td>'+(s.h+s.l)+'</td><td>'+(s.f-s.a)+'</td><td><b>'+s.p+'</b></td><td>'+ovr(stats[i].o)+'</td><td>'+tfDelta(c.delta[i])+'</td></tr>'
+  return '<tr><td class="'+(k<4?'up':'')+'">'+(k+1)+'</td><td>'+star(i)+'</td><td class="left">'+club(i)+'</td><td>'+countLate('F',i)+'</td><td>'+s.g+'</td><td>'+(s.b+s.w)+'</td><td>'+s.e+'</td><td>'+(s.h+s.l)+'</td><td>'+(s.f-s.a)+'</td><td><b>'+s.p+'</b></td><td>'+ovr(stats[i].o)+'</td><td>'+tfDelta(c.delta[i])+'</td></tr>'
  }).join(''))+'</div>'
 }
 function tfPage(){
  const c=cupFav,u=state.tour
  let h='<section class="pitch"><small>CAMPEONATO DE FAVORITOS · TEMPORADA '+season()+'</small>'
+ if(u&&u.days.length===c.length&&!c.games[c.length])h+='<p>Resolvé los aplazados para definir los octavos. <button onclick="go(23)">Ver pendientes</button></p>'
  if(!u){
   const groups=distributeFav(),size=groups.flat().length
   h+='<h2>'+size+' favoritos · 4 grupos</h2><p>Los clubes se distribuyen por global en orden serpenteante. Clasifican los cuatro primeros de cada grupo. La nómina queda fija al comenzar.</p>'
@@ -1130,8 +1155,8 @@ function tfPage(){
  h+='</section><div class="bar"><select id="tfRound" aria-label="Fecha de Favoritos" onchange="tfRound=+this.value;render()">'+c.games.map((_,j)=>'<option value="'+j+'" '+(j===d?'selected':'')+'>'+tfTitle(j)+'</option>').join('')+'</select>'+[-1,0,1,2,3].map(g=>'<button class="'+(g===tfFilter?'on':'')+'" onclick="tfFilter='+g+';render()">'+(g<0?'Todos':'Grupo '+tfNames[g])+'</button>').join('')+'</div>'
  h+=table(ko?'Fase|Club|Resultado|Club|Origen':'Grupo|Local|Resultado|Visitante|Origen',c.games[d].map(([x,y,g],k)=>{
   if(!ko&&tfFilter!==-1&&tfFilter!==g)return ''
-  const r=results[k],label=r?r[0]+' – '+r[1]:'Cargar',delta=c.changes[d]?.[k]
-  return '<tr><td>'+(ko?tfTitle(d):tfNames[g])+'</td><td class="right">'+club(x)+' '+(delta?tfDelta(delta[0]):ovr(stats[x].o))+'</td><td>'+(open?'<button class="tfScore" onclick="tfEdit('+k+')">'+label+'</button>':label)+(r?.[3]!=null?'<br>Pen. '+nameOf(r[3]):'')+'</td><td class="left">'+club(y)+' '+(delta?tfDelta(delta[1]):ovr(stats[y].o))+'</td><td>'+(r?r[2]?'Manual':'Simulado':'—')+'</td></tr>'
+  const r=results[k]??(d<n?c.events[d]?.find(e=>e.k===k)?.r:null),label=r?r[0]+' – '+r[1]:open?'Cargar':d<n?'Aplazado':'—',delta=c.changes[d]?.[k]
+  return '<tr><td>'+(ko?tfTitle(d):tfNames[g])+'</td><td class="right">'+club(x)+' '+(delta?tfDelta(delta[0]):ovr(stats[x].o))+'</td><td>'+(open?'<button class="tfScore" onclick="tfEdit('+k+')">'+label+'</button>':label)+(r?.[3]!=null?'<br>Pen. '+nameOf(r[3]):'')+'</td><td class="left">'+club(y)+' '+(delta?tfDelta(delta[1]):ovr(stats[y].o))+'</td><td>'+(r?r[2]?'Manual':'Simulado':'—')+(open?holdButton('F',k,r):'')+'</td></tr>'
  }).join(''))
  return h+'<h2>Clasificación · Grupos</h2><p>Fechas cerradas · Los cuatro primeros avanzan. Δ torneo muestra el cambio acumulado de global.</p>'+tfNames.map((_,g)=>tfFilter<0||tfFilter===g?tfTable(g):'').join('')+tfRules()
 }
@@ -1168,7 +1193,7 @@ if(typeof window!=='undefined')window.addEventListener('keydown',e=>{
  const k=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)
  if(k>=0){e.preventDefault();stepClub(k%2?1:-1,k<2)}
 })
-let reportDay=-1,reportDivision=1
+let reportDay=-1,reportDivision=1,reportGroup=-1
 const goalsOf=e=>e.r[0]+e.r[1],marginOf=e=>Math.abs(e.r[0]-e.r[1])
 const winnerOf=e=>e.r[0]===e.r[1]?e.r[3]:e.r[0]>e.r[1]?e.x:e.y
 function upset(e){
@@ -1182,7 +1207,7 @@ function metrics(rows){
  return {count:rows.length,goals:rows.reduce((n,e)=>n+goalsOf(e),0),big:rows.filter(e=>marginOf(e)>=4).length}
 }
 function daySummary(rows,heading,prior){
- if(!rows.length)return '<p>Descanso programado. Esta división no jugó en la fecha elegida.</p>'
+ if(!rows.length)return '<p>Sin resultados o descanso programado. Esta división no jugó en la fecha elegida.</p>'
  const {count,goals,big}=metrics(rows)
  const record=!prior.length?'':goals>Math.max(...prior)?'Récord de goles hasta esta jornada':goals<Math.min(...prior)?'La menor cantidad de goles hasta esta jornada':''
  const top=rows.slice().sort((a,b)=>goalsOf(b)-goalsOf(a)).slice(0,3)
@@ -1201,8 +1226,9 @@ function reports(){
  const note=e=>'<small>'+(item.league?div(e.x)+'ª · ':'')+(upset(e)>=4?'Sorpresa · '+ovr(upset(e))+' de diferencia de global':'')+'</small>'+bulletin(e)
  h+='<div class="duo"><section><article><b>Sorpresas · '+shocks.length+'</b></article>'+(shocks.slice(0,3).map(note).join('')||'<article>Sin sorpresas de 4 o más puntos de global.</article>')+(shocks.length>3?'<details><summary>Ver las demás</summary>'+shocks.slice(3).map(note).join('')+'</details>':'')+'</section><section><article><b>Máxima goleada de la fecha</b></article>'+(maxima.map(note).join('')||'<article>Sin goleadas.</article>')+'</section></div>'
  if(item.league)h+='<div class="bar"><select id="newsDiv" aria-label="División del resumen" onchange="reportDivision=+this.value;render()">'+Array.from({length:13},(_,d)=>'<option value="'+(d+1)+'" '+(reportDivision===d+1?'selected':'')+'>División '+(d+1)+'</option>').join('')+'</select></div>'
- const subset=rows=>item.league?rows.filter(e=>div(e.x)===reportDivision):rows
- const prior=list.slice(0,t).filter(d=>d.type===item.type).map(d=>subset(d.rows)).filter(a=>a.length).map(a=>metrics(a).goals)
+ if(item.type==='groups')h+='<select aria-label="Grupo del resumen" onchange="reportGroup=+this.value;render()">'+[-1,0,1,2,3].map(g=>'<option value="'+g+'" '+(reportGroup===g?'selected':'')+'>'+(g<0?'Todos los grupos':'Grupo '+tfNames[g])+'</option>').join('')+'</select>'
+ const subset=rows=>item.league?rows.filter(e=>div(e.x)===reportDivision):item.type==='groups'&&reportGroup>=0?rows.filter(e=>state.tour.groups[reportGroup].includes(e.x)):rows
+ const prior=list.slice(0,t).filter(d=>d.type===item.type&&!d.late&&!item.late).map(d=>subset(d.rows)).filter(a=>a.length).map(a=>metrics(a).goals)
  return h+daySummary(subset(all),(item.league?'División '+reportDivision+' · ':'')+item.label,prior)+'<h2>Clubes que seguís</h2>'
 }
 
@@ -1220,9 +1246,9 @@ function streak(i,d,enabled){
  if(enabled&&sign&&runs12[i]%3===0)award(i,sign*.05,0)
 }
 function champions(){
- if(state.days.length!==112)return null
+ if(!state.legacyCup&&!state.history?.length)return null
  if(!crown){
-  const clubs=Array.from({length:13},(_,j)=>rank(j+1)[0])
+  const clubs=Array.from({length:13},(_,j)=>state.legacyCup?rank(j+1)[0]:state.history.at(-1).order[j?j*50+1:0])
   crown={clubs,plan:schedule(clubs).slice(0,13),events:[],table:ids.map(()=>({p:0,g:0,w:0,b:0,e:0,l:0,h:0,f:0,a:0}))}
  }
  return crown
@@ -1233,64 +1259,260 @@ function champOrder(){
 }
 function checkCrown(j,r,closed){
  if(!r||typeof r!=='object'||(closed?(!Array.isArray(r)||r.length!==6||j>=13):Array.isArray(r)))throw Error('Jornada de campeones')
- for(const [k,v] of Object.entries(r))if(!/^[0-5]$/.test(k)||j>=13||!Array.isArray(v)||v.length!==3||!v.slice(0,2).every(n=>Number.isInteger(n)&&n>=0&&n<=999)||![0,1].includes(v[2]))throw Error('Resultado de campeones')
+ for(const [k,v] of Object.entries(r))if(!(closed&&v===null&&/^[0-5]$/.test(k))&&(!/^[0-5]$/.test(k)||j>=13||!Array.isArray(v)||v.length!==3||!v.slice(0,2).every(n=>Number.isInteger(n)&&n>=0&&n<=999)||![0,1].includes(v[2])))throw Error('Resultado de campeones')
 }
-function applyCrown(r){
- const c=champions(),j=c.events.length
- checkCrown(j,r,true)
- c.events.push(c.plan[j].map(([x,y],k)=>{
+function applyCrown(r,d){markRound("C")
+ const c=champions(),j=d??c.events.length
+ if(!lateKey)checkCrown(j,r,true)
+ const rows=c.plan[j].map(([x,y],k)=>{
+  if(lateKey&&!r[k])return null
+  if(!r[k]){postpone("C",j,k,x,y);return null}
   const [a,b]=r[k],delta=stats[y].o-stats[x].o
   addLeague(c.table[x],a,b);addLeague(c.table[y],b,a)
   for(const [i,d] of [[x,a-b],[y,b-a]]){
    streak(i,d,true);series[i].push([stats[i].o,stats[i].m])
   }
-  return {x,y,delta,r:r[k]}
- }))
- allReports.push({rows:c.events[j],label:'Liga de Campeones · Jornada '+(j+1),type:'champions'})
+  return {x,y,delta,k,r:r[k]}
+ }).filter(Boolean)
+ if(lateKey)c.events[j].push(...rows);else c.events.push(rows)
+ saveReport({rows,label:'Liga de Campeones · Jornada '+(j+1),type:'champions'})
 }
 function crownScores(){return state.crown??={days:[],scores:{}}}
 function simulateCrown(close){
  const c=champions(),j=c.events.length
- if(j>=13||close&&!confirm('¿Cerrar la jornada de campeones y simular los partidos pendientes?'))return
+ if(j>=13||close&&!confirm('¿Cerrar Campeones? Se aplazarán las reservas y se simularán los demás pendientes.'))return
  const u=crownScores()
- const scores=c.plan[j].map(([x,y],k)=>u.scores[k]??=sim(x,y,-1).slice(0,3))
+ const scores=c.plan[j].map(([x,y],k)=>extraHeld("C",k)?null:u.scores[k]??=sim(x,y,-1).slice(0,3))
  if(close){
-  applyCrown(scores);u.days.push([state.tour?.days.length||0,scores]);u.scores={};crownView=-1
+  state.heldC=[];applyCrown(scores);u.days.push([state.tour?.days.length||0,scores]);u.scores={};crownView=-1
  }
  save();refreshed()
 }
 function editCrown(k){
  const c=champions(),j=c.events.length,u=crownScores(),r=u.scores[k]||['','']
  box.innerHTML='<form id="form"><small>LIGA DE CAMPEONES · JORNADA '+(j+1)+'</small>'+c.plan[j][k].map((i,n)=>'<article><label>'+nameOf(i)+' <input type="number" min="0" max="999" required id="n'+n+'" value="'+r[n]+'"></label></article>').join('')+'<button class="go">Guardar resultado</button> <button type="button" onclick="box.close()">Cancelar</button></form>'
- $('form').onsubmit=e=>{e.preventDefault();u.scores[k]=[+$('n0').value,+$('n1').value,1];box.close();save();refreshed()}
+ $('form').onsubmit=e=>{e.preventDefault();unhold("C",k);u.scores[k]=[+$('n0').value,+$('n1').value,1];box.close();save();refreshed()}
  box.showModal()
 }
 function crownPage(){
  const c=champions()
- if(!c)return '<section class="pitch"><h2>13 campeones · Una rueda</h2><p>Al cerrar la liga, el primero de cada división jugará 12 partidos y tendrá una fecha libre. Se disputan 78 partidos en 13 jornadas antes de renovar la temporada.</p><button onclick="go(1)">Ver clasificación</button></section>'
- const order=champOrder(),n=c.events.length,j=crownView<0?Math.min(n,12):crownView,open=j===n
- const results=open?state.crown?.scores||{}:c.events[j].map(e=>e.r),free=c.clubs.find(i=>!c.plan[j].flat().includes(i))
- let h='<section class="pitch"><small>13 CAMPEONES · '+n+' / 13 JORNADAS</small><h2>'+(n===13?'Campeón · '+club(order[0]):'Jornada '+(n+1))+'</h2><p>Una rueda con puntos y desempates de la liga. Los resultados cuentan para las rachas de global.</p><div class="bar">'+(n===13?'<button onclick="startSeason()" class="go">Renovar temporada</button>':open?'<button id="champSim" onclick="simulateCrown(false)">Simular pendientes</button><button id="champClose" class="go" onclick="simulateCrown(true)">Cerrar jornada</button>':'<button onclick="crownView=-1;render()">Volver a la jornada actual</button>')+'</div></section>'
+ if(!c)return '<section class="pitch"><h2>13 campeones · Una rueda</h2><p>Desde la Temporada 2 juegan los 13 campeones anteriores cada ocho jornadas de liga, con la última tras la jornada 102.</p><button onclick="go(1)">Ver clasificación</button></section>'
+ const order=champOrder(),n=c.events.length,j=crownView<0?Math.min(n,12):crownView,open=j===n&&(state.legacyCup||champDue())
+ const results=open?state.crown?.scores||{}:Object.fromEntries((c.events[j]||[]).map(e=>[e.k,e.r])),free=c.clubs.find(i=>!c.plan[j].flat().includes(i))
+ let h='<section class="pitch"><small>13 CAMPEONES · '+n+' / 13 JORNADAS</small><h2>'+(n===13?(countC()?'Aplazados pendientes':'Campeón · '+club(order[0])):'Jornada '+(n+1)+(champDue()?'':' · Tras jornada de liga '+Math.min(102,8*(n+1))))+'</h2><p>Una rueda con puntos y desempates de la liga. Los resultados cuentan para las rachas de global.</p><div class="bar">'+(n===13?(state.days.length===112?'<button onclick="startSeason()" class="go">Renovar temporada</button>':'<button onclick="go(0)">Volver a la liga</button>'):open?'<button id="champSim" onclick="simulateCrown(false)">Simular pendientes</button><button id="champClose" class="go" onclick="simulateCrown(true)">Cerrar jornada</button>':(j===n?'<button onclick="go(0)">Volver a la liga</button>':'<button onclick="crownView=-1;render()">Volver a la jornada actual</button>'))+'</div></section>'
  h+='<div class="bar"><select aria-label="Jornada de campeones" onchange="crownView=+this.value;render()">'+c.plan.map((_,k)=>'<option value="'+k+'" '+(j===k?'selected':'')+'>Jornada '+(k+1)+'</option>').join('')+'</select> Libre · '+club(free)+'</div>'
  h+=table('Local|Marcador|Visitante|Origen',c.plan[j].map(([x,y],k)=>{
   const r=results[k],label=r?r[0]+' – '+r[1]:open?'Cargar':'—'
-  return '<tr><td>'+club(x)+'</td><td>'+(open?'<button class="champScore" onclick="editCrown('+k+')">'+label+'</button>':label)+'</td><td>'+club(y)+'</td><td>'+(r?r[2]?'Manual':'Simulado':'Pendiente')+'</td></tr>'
+  return '<tr><td>'+club(x)+'</td><td>'+(open?'<button class="champScore" onclick="editCrown('+k+')">'+label+'</button>':label)+'</td><td>'+club(y)+'</td><td>'+(r?r[2]?'Manual':'Simulado':j<n?'Aplazado':'Pendiente')+(open?holdButton('C',k,r):'')+'</td></tr>'
  }).join(''))
- return h+'<h2>Clasificación · Fechas cerradas</h2><div class="pin">'+table('#|★|Club|Div.|PJ|G|E|P|GF|GC|Dif.|Pts',order.map((i,k)=>{
+ return h+'<h2>Clasificación · Fechas cerradas</h2><div class="pin">'+table('#|★|Club|Div.|Apl.|PJ|G|E|P|GF|GC|Dif.|Pts',order.map((i,k)=>{
   const s=c.table[i]
-  return '<tr><td>'+(k+1)+'</td><td>'+star(i)+'</td><td>'+club(i)+'</td>'+[div(i),s.g,s.w+s.b,s.e,s.l+s.h,s.f,s.a,s.f-s.a,'<b>'+s.p+'</b>'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+  return '<tr><td>'+(k+1)+'</td><td>'+star(i)+'</td><td>'+club(i)+'</td>'+[div(i),countLate("C",i),s.g,s.w+s.b,s.e,s.l+s.h,s.f,s.a,s.f-s.a,'<b>'+s.p+'</b>'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }).join(''))+'</div>'
+}
+
+let pending13=[],journal=[],legacy13=false,lateKey='',log13=[],draws=[]
+function begin13(){
+ pending13=[];journal=[];lateKey='';log13=[];draws=[]
+ legacy13=false
+}
+function markRound(kind,d){
+ if(!state.steps)persist13()
+ if(!lateKey)journal.push(kind)
+}
+function postpone(kind,d,k,x,y){
+ const id=kind+'-'+d+'-'+k
+ pending13.push({id,kind,d,k,x,y})
+}
+function countLate(kind,i){return pending13.filter(p=>p.kind===kind&&(p.x===i||p.y===i)).length}
+function saveReport(report){
+ const label=report.label
+ report.late=!!lateKey
+ report.rows.forEach(e=>{
+  const changes=[e.x,e.y].map(i=>{
+   const s=series[i],v=s.at(-1),b=s.at(-2)||v
+   return [v[0]-b[0],v[1]-b[1]]
+  })
+  log13.push({...e,label,changes,type:report.type,late:!!lateKey})
+ })
+ if(lateKey)report.label+=' · Recuperado después de '+(allReports.at(-1)?.label.split(' · Recuperado')[0]||'la fecha original')
+ allReports.push(report)
+}
+function resetRuns(){
+ runs12.fill(0)
+ for(const e of log13)if(!['groups','playoff'].includes(e.type)){
+  for(const i of [e.x,e.y]){
+   const sign=Math.sign((e.r[0]-e.r[1])*(i===e.x?1:-1))
+   runs12[i]=!sign?0:sign*runs12[i]>0?runs12[i]+sign:sign
+  }
+ }
+}
+function replay13(obj,check){
+ const steps=obj.steps
+ if(!Array.isArray(steps)||!Number.isInteger(obj.oldCount)||obj.oldCount<0||obj.oldCount>steps.length)throw Error('Orden')
+ let l=0,f=0,c=0
+ legacy13=true
+ for(let [n,key] of steps.entries()){
+  if(n===obj.oldCount){resetRuns();legacy13=false}
+  if(key==='L'){check(l,obj.days[l],true);apply(l,obj.days[l]);l++}
+  else if(key==='F'){const [at,r,v]=obj.tour.days[f];if(at!==l)throw Error();tfApply(f++,r,v??1)}
+  else if(key==='C'){applyCrown(obj.crown.days[c++][1])}
+  else if(Array.isArray(key))completeLate(...key)
+  else throw Error('Orden')
+ }
+ if(legacy13)resetRuns()
+ legacy13=false
+ if(l!==obj.days.length||f!==(obj.tour?.days.length||0)||c!==(obj.crown?.days.length||0))throw Error()
+ if(obj.crown)checkCrown(c,obj.crown.scores,false)
+}
+function completeLate(id,r){
+ const p=pending13.find(p=>p.id===id)
+ if(!p||!Array.isArray(r)||r.length!==4||r[3]!==null||![0,1].includes(r[2])||!r.slice(0,2).every(v=>Number.isInteger(v)&&v>=0&&v<=999))throw Error('Pendiente')
+ const {kind,d,k}=p
+ lateKey=id
+ try{
+  if(kind==='L')apply(d,{[k]:r})
+  if(kind==='F')tfApply(d,{[k]:r},3)
+  if(kind==='C')applyCrown({[k]:r.slice(0,3)},d)
+ }finally{lateKey=''}
+ pending13.splice(pending13.indexOf(p),1)
+ journal.push([id,r])
+}
+function persist13(){
+ state.steps=journal;state.oldCount??=0
+}
+function extraHeld(kind,k){return state[ 'held'+kind ]?.includes(k)}
+function unhold(kind,k){state['held'+kind]=(state['held'+kind]||[]).filter(i=>i!==k)}
+function hold13(kind,k){
+ const u=kind==='F'?state.tour:crownScores()
+ if(extraHeld(kind,k))unhold(kind,k)
+ else{
+  if(u.scores[k]&&(u.scores[k][2]||!confirm('¿Quitar el resultado simulado y reservar?')))return
+  delete u.scores[k];(state['held'+kind]??=[]).push(k)
+ }
+ save();refreshed()
+}
+function holdButton(kind,k,r){
+ return r?.[2]?'':' <button class="book '+(extraHeld(kind,k)?'held':'')+'" onclick="hold13(&quot;'+kind+'&quot;,'+k+')">'+(extraHeld(kind,k)?'Quitar reserva':'Reservar')+'</button>'
+}
+function label13(kind,d){return kind==='L'?title(d):kind==='F'?'Favoritos · '+tfTitle(d):'Campeones · Jornada '+(d+1)}
+function playLate(id,auto){
+ const {x,y,kind,d}=pending13.find(p=>p.id===id)
+ function finish(r){
+  if(!confirm('¿Confirmar el resultado '+r[0]+' – '+r[1]+'? Se aplicará ahora y quedará cerrado.'))return
+  completeLate(id,r);box.close();save();render()
+ }
+ if(auto)return finish(sim(x,y,-1))
+ box.innerHTML='<form id="form"><small>'+label13(kind,d)+'</small>'+[x,y].map((i,n)=>'<article>'+nameOf(i)+' <input required type="number" id="n'+n+'" min="0" max="999"></article>').join('')+'<button class="go">Registrar</button> <button type="button" onclick="box.close()">Cancelar</button></form>'
+ $('form').onsubmit=e=>{e.preventDefault();finish([+$('n0').value,+$('n1').value,1,null])};box.showModal()
+}
+function pendingPage(){
+ const rows=pending13.slice()
+ for(const tag of state.bookings||[]){
+  const [d,k]=tag.split(':').map(Number),[x,y]=pairs(d)[k]
+  rows.push({kind:'L',d,k,x,y})
+ }
+ for(const kind of ['F','C'])for(const k of state['held'+kind]||[]){
+  const d=kind==='F'?state.tour.days.length:champions().events.length
+  const [x,y]=(kind==='F'?cupFav.games:champions().plan)[d][k]
+  rows.push({kind,d,k,x,y})
+ }
+ return '<p>'+pending13.length+' aplazados · '+(rows.length-pending13.length)+' reservas. Las eliminatorias deben resolverse antes del cierre.</p>'+(rows.length?table('Fecha original|Local|Visitante|Estado|Acción',rows.map(({kind,d,k,x,y,id})=>'<tr><td>'+label13(kind,d)+'</td><td>'+club(x)+'</td><td>'+club(y)+'</td><td>'+(id?'Aplazado':'Reservado')+'</td><td>'+(id?'<button onclick="playLate(&quot;'+id+'&quot;)">Jugar</button> <button onclick="playLate(&quot;'+id+'&quot;,true)">Simular</button>':'<button onclick="'+(kind==='L'?'calendarAt('+d+',&quot;held&quot;)':kind==='F'?'tfFilter=-1;tfRound=-1;go(21)':'crownView=-1;go(22)')+'">Abrir</button>')+'</td></tr>').join('')):'<p>No hay partidos pendientes.</p>')
+}
+function halfMood(i,j,z,d){
+ const tier=Math.min(3,Math.floor(Math.abs(d)/4)),u=d>0,q=Math.abs(z)
+ let m=!z?(u?[0,3,6,10]:[0,-2,-4,-7])[tier]:z*d>0?(u?[5,10,18,30]:[-5,-8,-15,-25])[tier]:5*Math.sign(z)
+ m+=Math.sign(z)*(2*level(i,j,events.length)+(q>=6?10:q===5?7:q===4?5:0))
+ const before=stats[i].m
+ return (clamp(50+.8*(before-50)+m,0,100)-before)/2
+}
+function champDue(){return !!champions()&&crown.events.length<13&&leagueDay()>=Math.min(102,(crown.events.length+1)*8)}
+function pastScores(t){return Object.fromEntries(events[t].map(e=>[e.k,e.r]))}
+function countC(){return pending13.some(p=>p.kind==='C')}
+function seedPlayoff(){
+ const c=cupFav
+ if(c.games.length!==c.length||pending13.some(p=>p.kind==='F'&&p.id!==lateKey))return
+ const [a,b,d,e]=tfNames.map((_,i)=>tfOrder(i))
+ c.games.push([[a[0],b[3]],[d[1],e[2]],[e[0],d[3]],[b[1],a[2]],[b[0],a[3]],[e[1],d[2]],[d[0],e[3]],[a[1],b[2]]])
+}
+let evoAll=false,evoFav=false,evoDiv=0,evoReverse=false,vsFilter=0,clubFilter='Todos'
+function evolution13(){
+ const base=i=>evoAll?teams[i][1]:series[i][0][0],gain=i=>Math.round((stats[i].o-base(i))*1000)/1000
+ const rows=ids.filter(i=>(!evoDiv||div(i)===evoDiv)&&(!evoFav||fav(i))).sort((a,b)=>(gain(b)-gain(a))*(evoReverse?-1:1)||a-b)
+ return '<div class="bar"><button onclick="evoAll=!evoAll;render()">'+(evoAll?'Desde Temporada 1':'Esta temporada')+'</button><button onclick="evoReverse=!evoReverse;render()">'+(evoReverse?'Mayores caídas':'Mayores subas')+'</button><button class="'+(evoFav?'on':'')+'" onclick="evoFav=!evoFav;render()">★ Solo favoritos</button><select onchange="evoDiv=+this.value;render()">'+Array.from({length:14},(_,j)=>'<option value="'+j+'" '+(j===evoDiv?'selected':'')+'>'+(j?j+'ª':'Todas las divisiones')+'</option>').join('')+'</select></div>'+table('#|Club|Div.|Inicial|Actual|Variación',rows.map((i,k)=>'<tr><td>'+(k+1)+'</td><td>'+club(i)+'</td><td>'+div(i)+'</td><td>'+ovr(base(i))+'</td><td>'+ovr(stats[i].o)+'</td><td>'+tfDelta(gain(i))+'</td></tr>').join(''))
+}
+function against13(){
+ const a=ids.map(i=>({i,g:0,w:0,l:0,e:0,f:0,a:0,p:0,b:0,h:0}))
+ for(const {x,y,r:[u,v],type} of log13)for(const [i,j,f,b] of [[x,y,u,v],[y,x,v,u]])if(fav(j)){
+  const s=a[i],p=s.p;addLeague(s,f,b)
+  if(type==='cup'||type==='playoff')s.p=p
+ }
+ const rows=a.filter(s=>s.g&&(!vsFilter||fav(s.i)===(vsFilter===1))).sort((x,y)=>y.p-x.p||y.w+y.b-x.w-x.b)
+ return '<div class="bar">'+['Todos','Entre favoritos','No favoritos'].map((n,j)=>'<button class="'+(vsFilter===j?'on':'')+'" onclick="vsFilter='+j+';render()">'+n+'</button>').join('')+'</div><p>Temporada actual frente a tus favoritos actuales. Los puntos suman solo fases de liga y grupos. Los penales cuentan como empate.</p>'+table('Club|PJ|G|E|P|GF|GC|Dif.|% victorias|Pts obtenidos',rows.map(s=>'<tr><td>'+(fav(s.i)?'★ ':'')+club(s.i)+'</td>'+[s.g,s.w+s.b,s.e,s.l+s.h,s.f,s.a,s.f-s.a,((s.w+s.b)*100/s.g).toFixed(1)+'%',s.p].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''))
+}
+function upcoming13(i){
+ const rows=[],now=state.days.length
+ function add(label,match,neutral=false){
+  rows.push('<tr><td>'+label+'</td>'+(typeof match==='string'?'<td colspan="2">'+match+'</td>':'<td>'+club(match[0]===i?match[1]:match[0])+'</td><td>'+(neutral?'Neutral':match[0]===i?'Local':'Visitante')+'</td>')+'</tr>')
+ }
+ for(const p of pending13)if([p.x,p.y].includes(i))add('Aplazado · '+label13(p.kind,p.d),[p.x,p.y])
+ let left=2
+ for(let t=now;t<112&&left;t++)if(dates[t].c<0){
+  const games=pairs(t),k=games.findIndex(a=>a.includes(i))
+  if(k>=0&&!(t===now&&state.scores[k])){add('Liga · '+title(t),games[k]);left--}
+ }
+ if(left===2)add('Liga','Sin partidos programados')
+ const last=log13.findLast(e=>e.type==='cup'&&(e.x===i||e.y===i)),out=last&&winnerOf(last)!==i
+ const next=dates.findIndex((d,j)=>j>=now&&d.c>=0&&(d.c||cupOrder().slice(373).includes(i)))
+ add(out||next<0?'Copa Universal':title(next),out?'Eliminado':champ===i?'Campeón':next===now?pairs(now).find(a=>a.includes(i))||'Sorteo pendiente':'Sorteo pendiente',dates[next]?.c===9)
+ if(cupFav&&state.tour.groups.flat().includes(i)){
+  const n=state.tour.days.length,d=cupFav.games.findIndex((g,j)=>j>=n&&g.some(([x,y])=>i===x||i===y))
+  if(d>=0)add(label13('F',d),cupFav.games[d].find(([x,y])=>i===x||i===y),d>=cupFav.length)
+  else add('Favoritos',cupFav.winner===i?'Campeón':cupFav.games.length<=cupFav.length?'Clasificación pendiente':'Eliminado')
+ }
+ if(champions()?.clubs.includes(i)){
+  const j=crown.plan.findIndex((g,j)=>j>=crown.events.length&&g.some(a=>a.includes(i)))
+  if(j>=0)add(label13('C',j),crown.plan[j].find(a=>a.includes(i)))
+ }
+ return '<h2>Próximos partidos</h2>'+table('Fecha|Rival|Sede',rows.join(''))
+}
+function history13(i){
+ const types={Todos:'',Liga:'league',Copa:'cup',Favoritos:'groups playoff',Campeones:'champions'}
+ const rows=log13.filter(e=>(e.x===i||e.y===i)&&(!types[clubFilter]||types[clubFilter].split(' ').includes(e.type))).reverse()
+ return '<div class="bar">'+Object.keys(types).map(v=>'<button class="'+(v===clubFilter?'on':'')+'" onclick="clubFilter=this.textContent;render()">'+v+'</button>').join('')+'</div><p>Más reciente primero · ★ Rival favorito · '+ribbons(i)+'</p>'+(!rows.length?'<p>Sin resultados.</p>':table('Fecha|Rival|Sede|A favor – En contra|Origen|Δ global|Δ ánimo',rows.map(({x,y,label,r:[a,b,m,p],changes,type,t,late})=>{
+  const rival=x===i?y:x,[o,h]=changes[x===i?0:1]
+  return '<tr'+(fav(rival)?' style="background:#27354b"':'')+'><td>'+label+(late?' · Recuperado':'')+'</td><td>'+(fav(rival)?'<b>★ </b>':'')+club(rival)+'</td><td>'+(type==='playoff'||dates[t]?.c===9?'Neutral':x===i?'Local':'Visitante')+'</td><td>'+(x===i?a+' – '+b:b+' – '+a)+(p==null?'':p===i?' · Ganó por penales':' · Perdió por penales')+'</td><td>'+(m?'Manual':'Simulado')+'</td><td>'+tfDelta(o)+'</td><td>'+tfDelta(h)+'</td></tr>'
+ }).join('')))
+}
+function drawNews(){
+ const t=events.length
+ if(dates[t]?.c>=0&&!draws.some(a=>a.t===t))recordDraw(t)
+ return draws.slice().reverse().map(({t,items})=>{
+  const sorted=items.slice().sort((a,b)=>a.diff-b.diff),line=a=>'<article>'+club(a.x)+' vs. '+club(a.y)+' · Δ '+ovr(a.diff)+(a.derby?' · Clásico':'')+'</article>'
+  const attractive=items.slice().sort((a,b)=>b.score-a.score)
+  return '<details '+(t===events.length?'open':'')+'><summary>Sorteo · '+title(t)+'</summary><h3>Partidos destacados</h3>'+attractive.slice(0,3).map(line).join('')+'<h3>Más equilibrados</h3>'+sorted.slice(0,3).map(line).join('')+'<h3>Mayor diferencia de global</h3>'+sorted.reverse().slice(0,3).map(line).join('')+'<h3>Clásicos y cruces entre favoritos</h3>'+(items.filter(a=>a.derby||fav(a.x)&&fav(a.y)).map(line).join('')||'<p>Sin cruces en esta ronda.</p>')+'</details>'
+ }).join('')
+}
+function recordDraw(t){
+ const items=pairs(t).map(([x,y])=>{
+  const diff=Math.abs(stats[x].o-stats[y].o),derby=level(x,y,t)
+  return {x,y,diff,derby,score:stats[x].o+stats[y].o-diff+10*derby+5*(fav(x)+fav(y))}
+ })
+ draws.push({t,items})
 }
 
 function render(){
  let t=state.days.length,done=t===112,now=dates[t],past=view===5,idx=past?historyDay:t
- $('nav').innerHTML=[18,20,21,0,19,22,1,2,17,...pages.map((_,i)=>i).slice(3,17)].filter(i=>pages[i]).map(i=>'<button class="'+(view===i?'active gold':'')+'" onclick="go('+i+')">'+pages[i]+'</button>').join('')
- let h='<header><div><small>TEMPORADA '+season()+' &nbsp; / &nbsp; '+title(t).toUpperCase()+'</small><h1>'+(pages[view]||'Ficha del club')+'</h1></div>'+(view===0&&!done?'<div class="bar"><button onclick="allSim()">Simular pendientes</button><button class="go" onclick="closeDay()">'+(currentBookings()?'Resolver reservas':'Cerrar fecha →')+'</button></div>':'')+'</header>'
+ $('nav').innerHTML=[18,20,21,0,19,23,22,1,24,25,2,17,...pages.map((_,i)=>i).slice(3,17)].filter(i=>pages[i]).map(i=>'<button class="'+(view===i?'active gold':'')+'" onclick="go('+i+')">'+pages[i]+'</button>').join('')
+ let h='<header><div><small>TEMPORADA '+season()+' &nbsp; / &nbsp; '+title(t).toUpperCase()+'</small><h1>'+(pages[view]||'Ficha del club')+'</h1></div>'+(view===0&&!done?'<div class="bar"><button onclick="allSim()">Simular pendientes</button><button class="go" onclick="closeDay()">'+(currentBookings()?(now.c>=0?'Resolver reservas':'Cerrar y aplazar'):'Cerrar fecha →')+'</button></div>':'')+'</header>'
  let ps=!done?pairs(t):[],sc=Object.values(state.scores)
  if(view!==16)h+=reminder()
+ if(pending13.length&&view!==23)h+='<button class="held" onclick="go(23)">Aplazados · '+pending13.length+'</button>'
+ if(champDue()&&view!==22)h+='<button class="go" onclick="go(22)">Jugar jornada de Campeones →</button>'
  if(view<12)h+='<div class="cards">'+[['Fechas cerradas',t+' / 112'],['Partidos de la fecha',sc.length+' / '+ps.length],['★ Favoritos','<span data-favs>'+state.fav.length+'</span>']].map(([v,w])=>'<div class="card"><small>'+v+'</small><strong>'+w+'</strong></div>').join('')+'</div>'
  let filter='<div class="bar"><select aria-label="División" onchange="D=+this.value;render()">'+Array.from({length:14},(_,i)=>'<option value="'+i+'" '+(D===i?'selected':'')+'>'+(i?i+'ª División':'Todas las divisiones')+'</option>').join('')+'</select><button class="'+(only?'on':'')+'" onclick="only=!only;render()">★ Solo favoritos</button></div>'
- if(view===0&&done&&champions().events.length<13)h+='<h2>¡Ya están los 13 campeones!</h2><button class="go" onclick="go(22)">Jugar Liga de Campeones →</button>'
+ if(view===0&&done&&pending13.length)h+='<p>Resolvé los partidos aplazados para renovar.</p>'
+ else if(view===0&&done&&champions()&&crown.events.length<13)h+='<h2>¡Ya están los 13 campeones!</h2><button class="go" onclick="go(22)">Jugar Liga de Campeones →</button>'
  else if(view===0&&done)h+='<h2>Temporada '+season()+' completada</h2><p>Campeón de copa · '+nameOf(champ)+'. Se conservarán los cruces. Guardá también el archivo descargado.</p><button class="go" onclick="startSeason()">Iniciar Temporada '+(season()+1)+' →</button>'
  else if(past&&!t)h+='<p>Todavía no cerraste ninguna fecha.</p>'
  else if(view===0||past){
@@ -1298,10 +1520,10 @@ function render(){
  else h+='<p>Elegí un marcador para editarlo. La simulación respeta tus reservas. El cierre incluye todas las divisiones. <button onclick="calendarAt(state.days.length,&quot;held&quot;)">Reservas · '+currentBookings()+'</button> <button onclick="go(9)">¿Qué juego hoy? →</button></p>'
  let cup=dates[idx].c>=0
  if(cup)filter=filter.replace(/<select.*?<\/select>/,'')
- let games=past?events[idx].map(e=>[e.x,e.y]):ps,results=past?state.days[idx]:state.scores
+ let games=past?oldPairs(idx):ps,results=past?pastScores(idx):state.scores
  h+=filter+table('Div.|Local|Resultado|Visitante|Origen',games.map(([x,y],k)=>{
  if(!cup&&D&&div(x)!==D||only&&!fav(x)&&!fav(y))return ''
- let r=results[k],score=r?r[0]+' – '+r[1]:'– : –'
+ let r=results[k],score=r?r[0]+' – '+r[1]:past?'Aplazado':'– : –'
  return '<tr><td>'+div(x)+(cup?' / '+div(y):'')+'</td><td class="right">'+(level(x,y,idx)?'<b>Clásico · </b>':'')+club(x)+star(x)+'</td><td>'+(past?score:'<button class="edit score" onclick="edit('+k+')">'+score+'</button>')+(r&&r[3]!=null?'<br><small>Pen. '+nameOf(r[3])+'</small>':'')+'</td><td class="left">'+star(y)+club(y)+'</td><td>'+(r?r[2]?'<span class="up">Manual</span>':'Simulado':booked(idx,k)?'<b>Reservado</b>':'Pendiente')+(past?'':' '+bookBtn(idx,k))+'</td></tr>'
  }).join(''))
  if(!cup&&D===1)h+='<p>Libre · '+nameOf(group(1).find(i=>!games.flat().includes(i)))+'</p>'
@@ -1312,14 +1534,17 @@ function render(){
  h+=filter.replace(/<option value="0".*?<\/option>/,'')+'<p><span class="up">Ascenso</span> · <span class="down">Descenso</span> · VG y DG indican goleadas. '+(live&&now?.c===-1?'Provisional · Incluye los resultados cargados. Global y ánimo se actualizan al cierre.':'Oficial · Solo fechas cerradas.')+'</p><button id="provisional" onclick="live=!live;render()">'+(live?'Ver oficial':'Ver provisional')+'</button>'
  let a=rank(D),shown=stats
  if(live&&now?.c===-1){const {copy,extra}=projected();shown=copy;a=rank(D,copy,[...events,extra])}
- h+='<div class="pin">'+table('#|★|Club|PJ|VG|VN|E|DN|DG|GF|GC|Dif.|Pts|Global|Ánimo',a.map((i,k)=>{let s=shown[i];return only&&!fav(i)?'':'<tr><td class="'+(k<20&&D>1?'up':k>=a.length-20&&D<13?'down':'')+'">'+(k+1)+'</td><td>'+star(i)+'</td><td class="left">'+club(i)+'</td>'+[s.g,s.b,s.w,s.e,s.l,s.h,s.f,s.a,s.f-s.a,'<b>'+s.p+'</b>',ovr(s.o),s.m.toFixed(1)].map(v=>'<td>'+v+'</td>').join('')+'</tr>'}).join(''))+'</div>'
+ h+='<div class="pin">'+table('#|★|Club|Apl.|PJ|VG|VN|E|DN|DG|GF|GC|Dif.|Pts|Global|Ánimo',a.map((i,k)=>{let s=shown[i];return only&&!fav(i)?'':'<tr><td class="'+(k<20&&D>1?'up':k>=a.length-20&&D<13?'down':'')+'">'+(k+1)+'</td><td>'+star(i)+'</td><td class="left">'+club(i)+'</td>'+[countLate('L',i),s.g,s.b,s.w,s.e,s.l,s.h,s.f,s.a,s.f-s.a,'<b>'+s.p+'</b>',ovr(s.o),s.m.toFixed(1)].map(v=>'<td>'+v+'</td>').join('')+'</tr>'}).join(''))+'</div>'
  }
  if(view===2){
  h+='<p><input placeholder="Buscar en los 651 clubes" value="'+esc(query)+'" id="find" oninput="query=this.value;render();document.getElementById(\'find\').focus()"></p>'
  h+=table('Div.|Club|ID|Global inicial|Actual|Ánimo|Copa',ids.filter(i=>nameOf(i).toLowerCase().includes(query.toLowerCase())).map(i=>'<tr><td>'+div(i)+'</td><td class="left">'+star(i)+club(i)+'</td><td>'+teams[i][3]+'</td><td>'+teams[i][1]+'</td><td>'+ovr(stats[i].o)+'</td><td>'+stats[i].m.toFixed(1)+'</td><td>'+(cupOrder().indexOf(i)>=373?'Preliminar':'Directo')+'</td></tr>').join(''))
  }
  if(view===3)h+='<p>651 clubes · 650 partidos · Final neutral. '+(champ!=null?'Campeón · '+nameOf(champ):'')+'</p>'+table('Ronda|Después de jornada|Partidos|Estado',rounds.map((j,c)=>{let k=dates.findIndex(d=>d.c===c);return '<tr><td>'+labels[c]+'</td><td>'+j+'</td><td>'+(c?512/2**c:139)+'</td><td>'+(k<t?'<button onclick="go(5);historyDay='+k+';render()">Resultados</button>':k===t?'<button onclick="go(0)">Jugar</button>':'Programada')+'</td></tr>'}).join(''))
- if(view===4)h+=reports()+forecast()+newsUI()
+ if(view===23)h+=pendingPage()
+ if(view===24)h+=evolution13()
+ if(view===25)h+=against13()
+ if(view===4)h+=drawNews()+reports()+forecast()+newsUI()
  if(view===22)h+=crownPage()
  if(view===9)h+=recommendations()
  if(view===10)h+=career()
@@ -1334,7 +1559,7 @@ function render(){
  if(view===20)h+='<button class="go" onclick="go(21)">Campeonato de Favoritos →</button>'+favCenter()
  if(view===21)h+=tfPage()
  if(view===17)h+=album()
- if(view===6)h+='<section><article><h2>Rachas</h2>Cada tres victorias consecutivas se suma 0,05 de global y cada tres derrotas se resta 0,05. Se combinan las cuatro competiciones en orden de cierre. Un empate corta la racha, incluso con penales. Los descansos no cuentan. La cuenta se reinicia al cambiar de temporada.</article></section>'
+ if(view===6)h+='<section><article><h2>Rachas</h2>Cada tres victorias consecutivas se suma 0,05 de global y cada tres derrotas se resta 0,05. Se combinan Liga, Copa y Campeones. Favoritos queda fuera de esta racha y aporta la mitad del cambio normal de ánimo. Un empate corta la racha, incluso con penales. Los descansos no cuentan. La cuenta se reinicia al cambiar de temporada.</article></section>'
  if(view===6)h+='<section><article><h2>Liga Universal</h2><p>5 puntos por ganar por cuatro o más, 4 por otra victoria, 2 por empatar, 1 por perder por hasta tres y 0 por perder por cuatro o más. Suben y bajan 20 donde corresponda.</p><p>Desempate por puntos, victorias, goleadas a favor, diferencia, goles a favor, menos recibidos, puntos directos y sorteo.</p><p>Ánimo de 0 a 100 con recuperación del 20 % hacia 50 por partido. La localía agrega 1 al rendimiento salvo en la final. Las sorpresas se calculan con el global permanente.</p><h2>Reglamento · v0.8</h2><p>Al renovar, el campeón suma 1, el ascenso suma 1 y el descenso resta 1. El ánimo nuevo es el promedio entre 50 y el final. Los clásicos afectan el ánimo según su nivel. Exportá una copia antes de cambiar de dispositivo.</p></article></section>'
  if(view===7)h+='<p>102 clásicos del catálogo · Intensidad inicial importante (±4 de ánimo). Tus cambios tienen prioridad.</p>'+derbyUI()+suggestions()
  if(view===8)h+=archiveUI()

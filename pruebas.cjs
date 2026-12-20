@@ -35,13 +35,7 @@ vm.runInNewContext(`
 function assert(b,msg){if(!b)throw Error(msg)}
 backup=()=>{}
 let prior=division.slice(),first=rank(1)[0],second=rank(2)[0]
-go(22)
-assert(champions().clubs.length===13&&champions().plan.length===13,'campeones')
-for(let j=0;j<13;j++)simulateCrown(true)
-assert(crown.clubs.every(i=>crown.table[i].g===12)&&new Set(crown.plan.flat().map(([x,y])=>derbyKey(x,y))).size===78,'rueda')
-var championSnapshot=JSON.stringify([stats,champOrder(),runs12])
-restore(JSON.parse(JSON.stringify(state)))
-assert(JSON.stringify([stats,champOrder(),runs12])===championSnapshot,'restaurar campeones')
+assert(!champions(),'sin campeones previos')
 const old=stats;startSeason()
 assert(season()===2&&stats[first].o===clamp(Math.round((old[first].o+1)*100)/100,40,99),'título')
 assert(stats[second].o===clamp(Math.round((old[second].o+2)*100)/100,40,99),'ascenso campeón')
@@ -128,8 +122,7 @@ go(18);go(19)
 assert(app.innerHTML.includes('Entre favoritos'),'Calendario')
 reserve(0,0);reserve(1,1);reserve(5,0)
 assert(currentBookings()===1&&state.bookings.length===2,'reservas de liga')
-allSim();closeDay()
-assert(!state.scores[0]&&state.days.length===0&&view===19,'protección')
+allSim();assert(!state.scores[0],'protección')
 restore(JSON.parse(JSON.stringify(state)));assert(booked(0,0)&&booked(1,1),'recarga')
 let priorState=JSON.stringify(stats)
 edit(0);$('n0').value='4';$('n1').value='0';$('side').value='';$('form').onsubmit({preventDefault(){}})
@@ -159,7 +152,7 @@ check8(!forecast()&&!favCenter().includes('data-zone="up"'),'pretemporada')
 const opening=pairs(0),[local8,away8]=opening[0],bye8=group(1).find(i=>!opening.flat().includes(i))
 check8(nextGames([bye8]).get(bye8).t===1,'libre')
 state.scores[0]=[4,0,1,null]
-check8(ribbons(local8).includes('rG')&&ribbons(away8).includes('rP')&&nextGames([away8]).get(away8).t>0,'provisional')
+check8(ribbons(local8)==='—'&&ribbons(away8)==='—'&&nextGames([away8]).get(away8).t>0,'provisional')
 favLive=false
 check8(ribbons(local8)==='—','oficial')
 let club8=group(2)[0]
@@ -259,4 +252,48 @@ check8(daySummary([row12],'Final',[4]).includes('Récord de goles')&&!daySummary
 allReports=[{label:'Final',rows:[row12],type:'cup'}]
 check8(reports().includes(nameOf(5))&&!watching(5)&&reports().includes('Máxima goleada'),'boletín')
 console.log('Clubes, navegación, rivalidades, rachas y resúmenes OK')
+`,context)
+vm.runInNewContext(`
+restore({version:7,seed:81,fav:ids.slice(0,131),days:[],scores:{}})
+const snapshot13=()=>JSON.stringify([stats,runs12,forms12,pending13,cupFav?.table,crown?.table,log13,journal])
+function reload13(){
+ persist13()
+ const prior=snapshot13()
+ restore(JSON.parse(JSON.stringify(state)))
+ check8(prior===snapshot13(),'restaurar cronología')
+}
+go(0);reserve(0,0);closeDay()
+const [lx,ly]=pairs(0)[0]
+check8(!stats[lx].g&&pending13.length===1,'aplazar liga')
+for(let i=0;i<3;i++)closeDay()
+reload13()
+const p13=stats[lx].p
+completeLate('L-0-0',[5,0,1,null])
+check8(stats[lx].p===p13+5&&pastScores(0)[0][0]===5&&log13.at(-1).late,'recuperado')
+reload13()
+go(21);tfStart();hold13('F',0);tfSim();tfClose()
+const [fx,fy]=cupFav.games[0][0]
+check8(!cupFav.table[fx].g&&pending13.length===1,'aplazar grupo')
+const run13=runs12[fx],prev13=stats[fx].m,expected13=halfMood(fx,fy,1,stats[fy].o-stats[fx].o)
+completeLate('F-0-0',[1,0,1,null])
+check8(runs12[fx]===run13&&forms12[fx].at(-1)==='G'&&stats[fx].m===prev13+expected13,'forma y ánimo')
+reload13()
+for(const v of [23,24,25,4])go(v)
+openClub(fx);check8(history13(fx).includes('Favoritos')&&upcoming13(fx).includes('Copa'),'club')
+go(21)
+while(state.tour.days.length<cupFav.length-1)tfClose()
+hold13('F',0);tfClose();check8(!cupFav.games[cupFav.length],'no sortear')
+reload13();completeLate(pending13[0].id,[0,0,1,null])
+check8(cupFav.games[cupFav.length].length===8,'sortear playoff')
+while(cupFav.winner===null)tfClose()
+reload13()
+go(0);while(state.days.length<112)closeDay()
+startSeason()
+for(let j=0;j<8;j++){closeDay();if(dates[state.days.length]?.c>=0)closeDay()}
+check8(champDue()&&view===22,'campeones intercalados')
+hold13('C',0);simulateCrown(true);closeDay();reload13()
+check8(pending13.length===1,'aplazar campeones')
+completeLate('C-0-0',[2,2,1,null]);reload13()
+check8(crown.table[crown.plan[0][0][0]].p===2,'puntos campeones')
+console.log('Aplazados, recuperación, octavos, ánimo, rachas y Campeones OK')
 `,context)

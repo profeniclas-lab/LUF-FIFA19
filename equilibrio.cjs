@@ -19,7 +19,7 @@ for(let n=1;n<=100;n++){
  if(N!==32600||champ===null||stats.some((s,i)=>s.g!==(div(i)===1?100:98)||s.p!==5*s.b+4*s.w+2*s.e+s.l||!(s.o>=40&&s.o<=99&&s.m>=0&&s.m<=100)))throw Error('Invariante '+n)
  let o=stats.map(s=>s.o),prior=division.slice()
  if([1,10,25,50,100].includes(n))console.log([n,n*N,Math.min(...o),(o.reduce((a,b)=>a+b)/651).toFixed(2),Math.max(...o),o.filter(v=>v===99).length,(goals/N).toFixed(3),(100*ties/N).toFixed(2),(100*big/N).toFixed(2),JSON.stringify(state).length].join(','))
- for(let j=0;j<13;j++)simulateCrown(true)
+ if(champions())for(let j=0;j<13;j++)simulateCrown(true)
  startSeason()
  if(ids.filter(i=>division[i]>prior[i]).length!==240||ids.filter(i=>division[i]<prior[i]).length!==240)throw Error('Movilidad')
 }

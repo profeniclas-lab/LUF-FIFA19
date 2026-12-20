@@ -80,3 +80,7 @@ Se comprobaron los dos sentidos del ajuste, la victoria del favorito, los empate
 ## Versión 1.2
 
 Se resolvieron 102 pares únicos de los 105 propuestos por coincidencia exacta con el catálogo. No se alteró el orden de los 651 identificadores. Las etiquetas de país se ajustan al mostrar la ficha. Se comprobaron seis victorias seguidas, derrotas por distintos márgenes, corte por empate, boletines sin filtro de favoritos y récords estrictos. Las pruebas de temporada verifican 78 partidos diferentes, 12 por campeón, restauración de la tabla y renovación. Se probó la migración desde 1.1 y la restauración tras intercalar las cuatro competiciones. Equilibrio.csv conserva la simulación histórica anterior a la Liga de Campeones.
+
+## Versión 1.3
+
+Se ensayó el paso de la versión 1.2 con liga, copa, Favoritos y Campeones ya iniciados, respetando estadísticas y ajustes anteriores. Las pruebas cubren el orden efectivo de cierre, aplazamiento de liga por tres fechas, grupos y Campeones, reconstrucción de los marcadores y bloqueo de octavos hasta completar los grupos. Se verificaron la mitad de variación de ánimo en Favoritos y su exclusión de la racha. La copia de usuario utilizada en la prueba local queda fuera del repositorio.
