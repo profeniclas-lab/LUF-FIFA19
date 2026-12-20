@@ -1,0 +1,173 @@
+// LUF 2.0. Los índices históricos siguen vinculados al mismo ID FIFA.
+const seedOrder=ids.slice().sort((a,b)=>catalogo[a][4]-catalogo[b][4])
+for(const i of ids){
+ const [name,o,b,country,k,fid]=catalogo[i]
+ if(teams[i][3]!==fid)throw Error('ID de club incorrecto')
+ teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
+}
+pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos')
+let rebuilding=false
+const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
+const randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[randomInt(0,a.length-1)]
+const sum=a=>a.reduce((t,x)=>t+x,0),avg=a=>sum(a)/(a.length||1),dec=x=>Math.round(x*1000)/1000
+const basePay=d=>Math.round(200000/.9**(13-d)),cupPay=c=>200000*(c+1)
+const opening=j=>[30,60,90].includes(j),windowOpen=()=>!!pro()&&pro().j>=30&&pro().j<=93&&pro().j%30<4,marketDay=()=>pro().j%30+1
+const positions=['POR','LD','LI','DFC','DFC','MC','MC','MCO','MD','MI','DC']
+const options20={POR:['POR'],LD:['LD','LI','DFC','MCD MC'],LI:['LI','LD','DFC','MCD MC'],DFC:['DFC','MC','LD LI'],MC:['MC MCD','MCO','MD MI','DFC'],MCO:['MCO','MC','DC','MD MI','ED EI'],MD:['MD ED MCO','MI EI','MC','DC'],MI:['MI EI MCO','MD ED','MC','DC'],DC:['DC','EI ED','MCO']}
+const attack={POR:0,DFC:.05,LD:.25,LI:.25,MCD:.2,MC:.5,MCO:.8,ED:.85,MD:.85,MI:.85,EI:.85,DC:.95}
+const natural=(p,r)=>options20[r][0].split(' ').includes(p.pos)||p.extra.includes(r)
+function emptySeason(){return {min:0,g:0,a:0,apps:0,y:0,r:0,marks:0,giant:0}}
+function initializePro(){
+ const clubs=ids.map(i=>({ids:[],cash:catalogo[i][2],ledger:[],base:teams[i][1],buy:0,sell:0,games:0,gf:0,ga:0,big:0,stage:0,auto:true,accept:true}))
+ const players=fichas.map(([id,n,o,i,pos,age,nat,v],k)=>{
+  if(i>=0)clubs[i].ids.push(k)
+  const cap=o<65?randomInt(73,79)+(age<=23?5:0):Math.min(99,o+randomInt(10,20))
+  return {k,i,o,pos,age,v,cap,extra:[],learn:{},years:i<0?0:randomInt(1,3),m:50,energy:100,hurt:0,ban:{},yellow:{},last:[],peak:0,idle:0,change:0,period:[0,0,0,0],...emptySeason()}
+ })
+ state.pro={format:2,j:0,players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
+}
+function validatePro(p){
+ if(p.format!==2||p.players.length!==fichas.length||p.clubs.length!==651||!Number.isInteger(p.j)||p.j<0||p.j>102)throw Error('Base incompatible')
+ const seen=new Set()
+ p.clubs.forEach((c,i)=>{
+  if(c.ids.length<18||c.ids.length>33||!Number.isFinite(c.cash))throw Error('Plantel')
+  for(const k of c.ids){if(seen.has(k)||p.players[k].i!==i)throw Error('Vínculo');seen.add(k)}
+ })
+ p.players.forEach((x,k)=>{if(x.k!==k||x.pos!==fichas[k][4]||x.i!==-1&&!seen.has(k)||!Number.isFinite(x.o)||x.o<1||x.o>99||x.extra.some(r=>!positions.includes(r)))throw Error('Jugador')})
+}
+function note20(s){pro().news.unshift('T'+season()+' · J'+pro().j+' · '+s);pro().news.length=Math.min(150,pro().news.length)}
+function money(i,amount,label,j=pro().j){
+ if(!amount)return
+ const c=C(i);amount=Math.round(amount);c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash])
+}
+const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*p.energy
+function lineup(i,t,ideal=false){
+ const list=squad(i).filter(p=>ideal||(!p.hurt&&!p.ban[t]))
+ const slots=Array(11).fill(null)
+ // Cubrir primero puestos naturales, después recurrir a los suplentes.
+ for(let step=0;step<=5;step++)for(const n of [0,1,2,3,4,5,6,10,7,8,9]){
+  if(slots[n])continue
+  let best=-1,value=-Infinity,r=positions[n]
+  for(let z=0;z<list.length;z++){
+   let p=list[z]
+   if((p.pos==='POR')!==(n===0))continue
+   if(step===0?!natural(p,r):step<5&&!options20[r][step]?.split(' ').includes(p.pos))continue
+   let score=ideal?p.o:fitScore(p)
+   if(score>value){best=z;value=score}
+  }
+  if(best>=0)slots[n]=list.splice(best,1)[0].k
+ }
+ return slots
+}
+const penalty=(p,r)=>natural(p,r)?0:[6,4,2][Math.min(2,Math.floor((p.learn[r]?.[0]||0)/270))]
+function fitness(i,kind,c){
+ const t=kind==='L'&&c>=0?'K':kind
+ return clamp(sum(lineup(i,t).map((k,n)=>{
+  if(k===null)return -15
+  const p=P()[k]
+  return (p.m-50)*.06-(100-p.energy)*.04-penalty(p,positions[n])+(p.last.length?avg(p.last)-6.5:0)
+ }))/11,-6,4)
+}
+function teamValue(i){return sum(squad(i).map(p=>p.v))}
+function teamStrength(i){
+ const xi=lineup(i,'L',true),rest=squad(i).filter(p=>!xi.includes(p.k)).map(p=>p.o).sort((a,b)=>b-a)
+ const bench=avg(rest.slice(0,7))
+ return .75*avg(xi.map(k=>P()[k]?.o||0))+.2*bench+.05*(avg(rest.slice(7))||bench)
+}
+function roundBegin(kind,d,games,scores){
+ const cup=kind==='L'?dates[d].c:-1,t=cup>=0?'K':kind
+ const ranks=t==='L'||t==='F'?Array.from({length:13},(_,i)=>rank(i+1).slice(0,4)):[]
+ games.forEach(([x,y],k)=>{
+  const key=kind+'-'+d+'-'+k,r=scores[k]
+  if(lateKey&&lateKey!==key)return
+  if(!r){pro().frozen[key]=[x,y].map(i=>({xi:lineup(i,t),ids:C(i).ids.slice(),o:stats[i].o}));return}
+  const frozen=pro().frozen[key],detail=r[2]?pro().details[key]:null
+  for(const [n,i,j] of [[0,x,y],[1,y,x]]){
+   const f=r[n],a=r[1-n],diff=frozen?frozen[1-n].o-frozen[n].o:stats[j].o-stats[i].o,c=C(i)
+   const win=f>a||f===a&&r[3]===i
+   const date=t==='L'&&!lateKey?dates[d].j:pro().j
+   if(t==='K'){
+    if(win){money(i,cupPay(cup),labels[cup]+' · Copa');c.stage=cup+1}
+   }else{
+    const base=basePay(div(i))*(t==='F'?.5:1)
+    const factor=f>a?(n?1.4:1)+(ranks[div(j)-1]?.includes(j)?.75:0)+(diff>=12?2:diff>=8?1:diff>=4?.5:0)+(f-a>=4?.3:0)+(level(i,j,state.days.length)?.5:0):f===a&&n?.4:0
+    money(i,base*factor,({L:'Liga',C:'Campeones',F:'Favoritos'})[t]+' · '+nameOf(j)+' '+f+'–'+a,date)
+   }
+   if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
+   if(diff>=4&&f>=a)c.big+=f>a?1:.5
+   playTeam(i,t,f,a,diff,frozen?.[n],detail?.[n],key,n)
+  }
+  delete pro().frozen[key]
+ })
+}
+function playTeam(i,t,f,a,diff,frozen,manual,key,side){
+ const pool=(frozen?.ids||C(i).ids).map(k=>P()[k]),xi=manual?.xi||frozen?.xi||lineup(i,t)
+ const available=pool.filter(p=>frozen||!p.hurt&&!p.ban[t])
+ const events=manual?.events||[],minutes=new Map(),role=new Map()
+ for(const p of pool){
+  p.energy=Math.min(100,p.energy+19)
+  if(p.hurt)p.hurt--
+  if(p.ban[t])p.ban[t]--
+  p.m=50+(p.m-50)*.9
+ }
+ xi.forEach((k,n)=>{if(k!==null){minutes.set(k,90);role.set(k,positions[n])}})
+ let changes=0
+ const replace=(out,k,m)=>{minutes.set(out,m);minutes.set(k,90-m);role.set(k,role.get(out));changes++}
+ for(const [type,k,m,other] of events)if(type==='sub')replace(k,other,m)
+ const touched=new Set(events.flatMap(e=>[e[1],e[3]]))
+ for(const k of xi.slice().sort((a,b)=>(P()[a]?.energy||0)-(P()[b]?.energy||0))){
+  if(k===null||changes>=7||minutes.get(k)!==90||touched.has(k)||manual?.fixed)continue
+  const p=P()[k],r=role.get(k)
+  if(Math.random()>(p.pos==='POR'?(avg(p.last)<5&&p.last.length?.12:.007):.45+(100-p.energy)/140))continue
+  const bench=available.filter(b=>!minutes.has(b.k)&&natural(b,r)).sort((a,b)=>b.energy-a.energy||b.o-a.o)
+  if(bench.length)replace(k,bench[0].k,randomInt(50,84))
+ }
+ const rows=[...minutes.keys()].map(k=>({p:P()[k],k,g:0,a:0,y:0,r:0,h:0}))
+ const get=k=>rows.find(b=>b.k===k)
+ for(const [type,k,m,other] of events){
+  let b=get(k);if(!b)continue
+  if(type==='gol'||type==='penal'){b.g++;if(other!=null&&get(other))get(other).a++}
+  if(type==='amarilla'&&++b.y===2){b.r=1;minutes.set(k,m-(xi.includes(k)?0:90-minutes.get(k)))}
+  if(type==='roja'){b.r=1;minutes.set(k,Math.min(minutes.get(k),m-(xi.includes(k)?0:90-minutes.get(k))))}
+  if(type==='lesión'&&b.p.pos!=='POR')b.h=randomInt(1,20)
+ }
+ const draw=exclude=>{
+  let list=rows.filter(b=>b!==exclude&&minutes.get(b.k)>0)
+  let weights=list.map(b=>(attack[b.p.pos]+.005)**2*minutes.get(b.k)),n=Math.random()*sum(weights)
+  return list.find((b,z)=>(n-=weights[z])<=0)
+ }
+ for(let g=sum(rows.map(b=>b.g))+(manual?.own||0);g<f;g++){
+  const b=draw();if(!b)break;b.g++
+  if(Math.random()<.7){const other=draw(b);if(other)other.a++}
+ }
+ let results=[]
+ for(const b of rows){
+  const {p,k}=b,r=role.get(k),w=attack[p.pos],played=minutes.get(k)
+  if(!manual?.fixed&&!touched.has(k)){
+   if(Math.random()<.083)b.y++
+   if(Math.random()<.003&&p.pos!=='POR'){b.r=1;minutes.set(k,randomInt(1,Math.max(1,played)))}
+   if(p.pos!=='POR'&&Math.random()<.004+(100-p.energy)*.00012+Math.max(0,p.age-32)*.0002)b.h=randomInt(1,Math.random()<.9?5:20)
+  }
+  const min=minutes.get(k)
+  if(!min)continue
+  p.hurt=Math.max(p.hurt,b.h)
+  p.yellow[t]=(p.yellow[t]||0)+b.y
+  if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}
+  if(b.r)p.ban[t]=(p.ban[t]||0)+(b.y>=2?1:randomInt(2,3))
+  const impact=(1-w)*(a===0?1:-.32*a)+w*(f===0?-.65:.16*f)
+  let mark=clamp(Math.round((6.2+Math.sign(f-a)*.35+impact+b.g*.85+b.a*.5-b.r*1.8-b.y*.22+clamp(diff/24,-.4,.7)+(p.m-50)/130-penalty(p,r)*.1+Math.random()*1.6-.8)*10)/10,1,10)
+  p.last.push(mark);if(p.last.length>5)p.last.shift()
+  p.g+=b.g;p.a+=b.a;p.y+=b.y;p.r+=b.r;p.apps++;p.min+=min;p.marks+=mark
+  p.m=dec(clamp(p.m+Math.sign(f-a)*3+impact*6+(mark-6.5)*1.5,0,100))
+  p.energy=clamp(p.energy-Math.round(min*(r==='POR'?.12:.29)),0,100)
+  const q=p.period;q[0]+=min;q[1]+=mark*min;q[2]++
+  if(mark>=7.5&&diff>=4){q[3]+=diff>=20?2:diff>=12?1.75:diff>=8?1.5:1.25;p.giant++}
+  if(!natural(p,r)){
+   const l=p.learn[r]??=[0,0];l[0]+=min;l[1]+=min*mark
+   if(l[0]>=900&&l[1]>=l[0]*6.5){p.extra.push(r);note20(fichas[k][1]+' aprendió a jugar de '+r+' en '+nameOf(i))}
+  }
+  results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h])
+ }
+ if(manual||fav(i))pro().logs.unshift([key,side,i,results])
+ if(pro().logs.length>300)pro().logs.pop()
+}

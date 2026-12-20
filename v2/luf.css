@@ -1,0 +1,15 @@
+.pro20,details{padding:12px 15px;margin:10px 0;border:1px solid #32475d;border-radius:12px;background:#132337}
+summary{cursor:pointer;color:#8ce3d1;font-weight:650;line-height:1.6}
+.pro20 select{max-width:100%}
+.pitch20{display:grid;gap:14px;background:linear-gradient(130deg,#103d3a,#165146);border:1px solid #468475;border-radius:16px;padding:18px 6px;max-width:940px}
+.pitch20>div{display:flex;justify-content:space-evenly;gap:5px}
+.pitch20 span{display:grid;text-align:center;background:#092b30bf;border:1px solid #37736c;border-radius:10px;padding:6px;min-width:0}
+.pitch20 button.club{white-space:normal;overflow-wrap:anywhere;justify-content:center;color:white}
+.pitch20 small{color:#6ee6bd}
+.loss{color:#ffadad}
+dialog:has(.match20){width:min(800px,95vw)}
+.xi20{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:6px}
+.xi20 label{display:grid;min-width:0}
+.entry20{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;padding-bottom:8px}
+.entry20 select{max-width:min(185px,100%)}.entry20 input{width:65px}
+@media(max-width:650px){.pitch20 button.club{padding:2px;font-size:11px}.pitch20 span{padding:3px}.match20 details{padding:4px}}

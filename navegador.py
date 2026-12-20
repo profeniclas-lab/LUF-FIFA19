@@ -292,3 +292,7 @@ with sync_playwright() as pw:
  assert not errors,errors
  print('OK')
  b.close()
+
+# Prueba independiente de la nueva versión en la rama de validación.
+import subprocess, sys
+subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "browser.py")], check=True)
