@@ -84,3 +84,7 @@ Se resolvieron 102 pares únicos de los 105 propuestos por coincidencia exacta c
 ## Versión 1.3
 
 Se ensayó el paso de la versión 1.2 con liga, copa, Favoritos y Campeones ya iniciados, respetando estadísticas y ajustes anteriores. Las pruebas cubren el orden efectivo de cierre, aplazamiento de liga por tres fechas, grupos y Campeones, reconstrucción de los marcadores y bloqueo de octavos hasta completar los grupos. Se verificaron la mitad de variación de ánimo en Favoritos y su exclusión de la racha. La copia de usuario utilizada en la prueba local queda fuera del repositorio.
+
+## Versión 1.4
+
+Menú organizado por tareas con 25 destinos únicos. Las pruebas de interfaz comprueban el desplazamiento independiente, la posición de Backup general, los accesos móviles, la selección de una sección del menú desplegable, el cierre con Escape y el contador de reservas. Se conserva el formato de las partidas de la versión 1.3.

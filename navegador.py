@@ -10,12 +10,36 @@ with sync_playwright() as pw:
  small=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
  p.route('https://i.postimg.cc/**',lambda route:route.fulfill(status=200,content_type='image/png',body=small))
  p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
+ assert p.evaluate("""()=>{
+ const keys=[...document.querySelectorAll('aside [data-page]')].map(b=>+b.dataset.page)
+ return keys.length===25 && new Set(keys).size===25 && pages.every((s,i)=>!s||keys.includes(i))
+ }""")
+ p.set_viewport_size({'width':1280,'height':720})
+ p.click('#nav [data-page="6"]')
+ assert p.evaluate("""()=>{
+ const nav=document.getElementById('nav'), pos=nav.scrollTop
+ render()
+ return view===6 && pos>0 && nav.scrollTop===pos && document.querySelector('#backupLink button').getBoundingClientRect().bottom<=innerHeight
+ }""")
+ p.click('#backupLink button')
+ assert p.evaluate('view===16')
+ p.set_viewport_size({'width':390,'height':844})
+ assert p.locator('#nav button:visible').count()==4
+ p.click('#menuButton')
+ assert p.locator('#nav button:visible').count()==24
+ p.click('#nav [data-page="25"]')
+ assert p.evaluate("view===25 && document.querySelector('#menuButton').getAttribute('aria-expanded')==='false'")
+ p.click('#menuButton');p.keyboard.press('Escape')
+ assert p.locator('#nav button:visible').count()==4
+ p.click('#nav [data-page="18"]')
+ p.set_viewport_size({'width':1280,'height':800})
  p.click('.pitch .go')
  p.locator('.star').first.click()
  p.locator('table .book').first.click()
  p.reload()
  p.click('.pitch .go')
  assert p.evaluate('currentBookings()===1')
+ assert p.locator('#pendingCount').inner_text()=='1'
  p.click('header button')
  assert p.evaluate('!state.scores[0]')
  p.evaluate('go(23)')

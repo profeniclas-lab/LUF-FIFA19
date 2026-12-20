@@ -1,5 +1,9 @@
 # Liga Universal de Fútbol · Edición FIFA 19
-Versión 1.3 | Temporadas sucesivas | 20 de diciembre de 2026
+Versión 1.4 | Temporadas sucesivas | 20 de diciembre de 2026
+
+## Menú de la versión 1.4
+
+Inicio, Partidos, Mis favoritos y Pendientes son los accesos rápidos. El contador de Pendientes reúne reservas vigentes y aplazados de las cuatro competiciones. El menú lateral tiene desplazamiento propio y mantiene Backup general al pie. En celular, tocá Menú para ver todas las secciones y las opciones de respaldo. Elegir una sección cierra el menú desplegado.
 
 ## Versión 1.3
 
