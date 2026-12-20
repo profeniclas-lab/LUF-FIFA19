@@ -19,7 +19,7 @@ function evolve(p,sector,j){
  }
  if(p.o>=p.cap&&!p.peak)p.peak=season()*3+j/30
  if(p.i>=0&&p.peak&&season()*3+j/30-p.peak>6&&p.o>65)p.o=dec(Math.max(65,before-randomInt(1,3)*.25))
- p.change=dec(p.o-before);p.moved=false;revalue(p)
+ p.change=dec(p.o-before);if(p.change&&pro().tracked.includes(p.k))note20(playerName(p.k)+" · Global "+before+" → "+p.o);p.moved=false;revalue(p)
 }
 function marketStart(j){
  const u=pro()
@@ -83,11 +83,11 @@ function attraction(i,p){
 }
 function eligible(i,out,inc){
  const c=C(i),n=c.ids.length+Number(!!inc)-Number(!!out)
- if(n<18||inc&&n>24||inc&&c.buy>=3||out&&c.sell>=3)return false
+ if(n<18||inc&&n>24||inc&&c.buy>=3||out&&c.sell>=3&&!c.renewing)return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
  const g=a.filter(p=>p.pos==='POR').length
- if(!g||inc?.pos==='POR'&&g>2)return false
+ if(!g||!out&&inc&&special()&&c.before>24||inc?.pos==='POR'&&g>2)return false
  if(out)for(const r of new Set(positions)){
   const min=r==='DFC'||r==='MC'?2:1
   if(natural(out,r)&&a.filter(p=>natural(p,r)).length<min&&!(special()&&c.ids.length>24&&a.some(p=>natural(p,r))))return false
@@ -135,7 +135,7 @@ function decide(o,accept,manual=false){
  updateStrength(to,old)
  if(from>=0){money(from,cost,'Venta · '+playerName(k));updateStrength(from,prev)}
  o.status='Aceptada'
- if(fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))
+ if(pro().tracked.includes(k)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))
 }
 function autoMarket(){
  const u=pro(),pool=P().filter(p=>!p.moved&&(p.i<0||p.request||special()&&C(p.i).ids.length>24||p.min<u.j*28||Math.random()<.07))
@@ -183,6 +183,7 @@ function annual(){
  u.archives.push(P().map(p=>[p.i,p.o,p.apps,p.min,p.g,p.a,p.apps?dec(p.marks/p.apps):0]))
  for(const i of ids){
   const c=C(i),old=teamStrength(i)
+  c.renewing=true
   for(const p of squad(i)){
    p.years--
    if(!p.years){
@@ -193,7 +194,7 @@ function annual(){
    delete p.renew
   }
   updateStrength(i,old)
-  c.stage=c.big=0
+  delete c.renewing;c.stage=c.big=0
  }
  for(const p of P()){
   p.age++;p.energy=100;p.m=(p.m+50)/2;p.yellow={};Object.assign(p,emptySeason())

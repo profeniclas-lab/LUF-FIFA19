@@ -86,7 +86,7 @@ function finance20(i){
  return '<div class=cards>'+[['Saldo',cash20(c.cash)],['Valor del plantel',cash20(teamValue(i))],['Próximo gasto',cash20(teamValue(i)*.005)]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
  (c.cash<0?'<article class=loss>Saldo negativo. Podés vender, pero no asumir nuevos gastos de pases.</article>':'')+
  '<p>Presupuesto inicial '+cash20(catalogo[i][2])+' · Un cargo por jornada de Liga Universal, también en descansos. Favoritos paga el 50 %.</p>'+
- '<details><summary>Premios por división y fase</summary><p>Bonificaciones acumulables por vencer a un rival del top 4 (+75 %), ganar un clásico (+50 %) o golear (+30 %). Ante un rival superior en 4, 8 o 12 puntos se suma el 50 %, 100 % o 200 %.</p>'+
+ '<details><summary>Premios por división y fase</summary><p>Los importes disminuyen un 10 % por división. La fecha de liga genera un único gasto y los resultados aplazados se pagan al registrarlos.</p><p>Bonificaciones acumulables por vencer a un rival del top 4 (+75 %), ganar un clásico (+50 %) o golear (+30 %). Ante un rival superior en 4, 8 o 12 puntos se suma el 50 %, 100 % o 200 %.</p>'+
  table('Div.|Local|Visitante|Empate visitante|Favoritos local',Array.from({length:13},(_,d)=>row20(d+1,...[1,1.4,.4,.5].map(x=>cash20(basePay(d+1)*x)))).join(''))+
  table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details><h2>Historial financiero</h2>'+
  table('Temporada|Jornada|Concepto|Movimiento|Saldo',c.ledger.slice().reverse().map(([s,j,l,v,w])=>row20(s,j,esc(l),cash20(v),cash20(w))).join(''))

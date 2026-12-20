@@ -27,6 +27,7 @@ function initializePro(){
  state.pro={format:2,j:0,players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
 }
 function validatePro(p){
+ if(!Array.isArray(p.offers)||p.offers.some(o=>!["Pendiente","Vencida","Rechazada","Aceptada"].includes(o.status))||!p.details||!p.frozen||!p.adjust)throw Error("Guardado incompleto")
  if(p.format!==2||p.players.length!==fichas.length||p.clubs.length!==651||!Number.isInteger(p.j)||p.j<0||p.j>102)throw Error('Base incompatible')
  const seen=new Set()
  p.clubs.forEach((c,i)=>{
@@ -38,7 +39,7 @@ function validatePro(p){
 function note20(s){pro().news.unshift('T'+season()+' · J'+pro().j+' · '+s);pro().news.length=Math.min(150,pro().news.length)}
 function money(i,amount,label,j=pro().j){
  if(!amount)return
- const c=C(i);amount=Math.round(amount);c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash])
+ const c=C(i);amount=Math.sign(amount)*Math.round(Math.abs(amount));c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash])
 }
 const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*p.energy
 function lineup(i,t,ideal=false){
@@ -108,7 +109,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   p.energy=Math.min(100,p.energy+19)
   if(p.hurt)p.hurt--
   if(p.ban[t])p.ban[t]--
-  p.m=50+(p.m-50)*.9
+  p.m=dec(50+(p.m-50)*.9)
  }
  xi.forEach((k,n)=>{if(k!==null){minutes.set(k,90);role.set(k,positions[n])}})
  let changes=0
