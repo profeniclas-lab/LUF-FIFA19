@@ -146,7 +146,7 @@ function restore(obj){
  obj.oldCount=journal.length;resetRuns();legacy13=false
  }
  persist13()
- if(cupFav&&(!tfValid(j,obj.tour.scores,false)||obj.version!==10))throw Error('Torneo inválido')
+ if(cupFav&&(!tfValid(obj.tour.days.length,obj.tour.scores,false)||obj.version!==10))throw Error('Torneo inválido')
  for(const kind of ['F','C']){
   const keys=obj['held'+kind]??[]
   if(!Array.isArray(keys)||keys.length!==new Set(keys).size)throw Error('Reservas')
