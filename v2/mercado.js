@@ -169,7 +169,6 @@ function leagueEnd(j){
  const u=pro()
  if(windowOpen())settle()
  u.j=j
- for(const i of ids)money(i,-.005*teamValue(i),'Plantel · 0,5 %')
  if(j===32&&season()===1)regularize()
  if(opening(j))marketStart(j)
  if(windowOpen())autoMarket()
@@ -200,11 +199,4 @@ function annual(){
   p.age++;p.energy=100;p.m=(p.m+50)/2;p.yellow={};Object.assign(p,emptySeason())
  }
  u.j=0;u.offers=[];u.logs=[];u.adjust={};u.details={};u.frozen={}
-}
-function newYear(){
- for(const i of ids){
-  const c=C(i),d=div(i),order=state.history.at(-1).order,k=order.indexOf(i),old=teams[k][2],pos=old===1?k:k-50*(old-1)-1
-  const bonus=basePay(old)*((51-pos)/5+(old>d?8:0)+(pos===0?12:0))
-  money(i,Math.min(bonus,Math.max(0,Math.max(catalogo[i][2]*3,basePay(d)*80)-c.cash)),'Posición final y ascenso')
- }
 }

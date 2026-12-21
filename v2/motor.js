@@ -25,8 +25,10 @@ function initializePro(){
   return {k,i,o,pos,age,v,cap,extra:[],learn:{},years:i<0?0:randomInt(1,3),m:50,energy:100,hurt:0,ban:{},yellow:{},last:[],peak:0,idle:0,change:0,period:[0,0,0,0],...emptySeason()}
  })
  state.pro={format:2,j:0,players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
+ ensureVenues(pro())
 }
 function validatePro(p){
+ ensureVenues(p)
  if(!Array.isArray(p.offers)||p.offers.some(o=>!["Pendiente","Vencida","Rechazada","Aceptada"].includes(o.status))||!p.details||!p.frozen||!p.adjust)throw Error("Guardado incompleto")
  if(p.format!==2||p.players.length!==fichas.length||p.clubs.length!==651||!Number.isInteger(p.j)||p.j<0||p.j>102)throw Error('Base incompatible')
  const seen=new Set()
@@ -37,9 +39,9 @@ function validatePro(p){
  p.players.forEach((x,k)=>{if(x.k!==k||x.pos!==fichas[k][4]||x.i!==-1&&!seen.has(k)||!Number.isFinite(x.o)||x.o<1||x.o>99||x.extra.some(r=>!positions.includes(r)))throw Error('Jugador')})
 }
 function note20(s){pro().news.unshift('T'+season()+' · J'+pro().j+' · '+s);pro().news.length=Math.min(150,pro().news.length)}
-function money(i,amount,label,j=pro().j){
+function money(i,amount,label,j=pro().j,type="otros",gate=null){
  if(!amount)return
- const c=C(i);amount=Math.sign(amount)*Math.round(Math.abs(amount));c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash])
+ const c=C(i);amount=Math.sign(amount)*Math.round(Math.abs(amount));c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash,type,...(gate?[gate]:[])])
 }
 const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*p.energy
 function lineup(i,t,ideal=false){
@@ -77,22 +79,24 @@ function teamStrength(i){
 }
 function roundBegin(kind,d,games,scores){
  const cup=kind==='L'?dates[d].c:-1,t=cup>=0?'K':kind
- const ranks=t==='L'||t==='F'?Array.from({length:13},(_,i)=>rank(i+1).slice(0,4)):[]
+ const ranks=Array.from({length:13},(_,i)=>rank(i+1)),book=valueSnapshot()
  games.forEach(([x,y],k)=>{
   const key=kind+'-'+d+'-'+k,r=scores[k]
   if(lateKey&&lateKey!==key)return
   if(!r){pro().frozen[key]=[x,y].map(i=>({xi:lineup(i,t),ids:C(i).ids.slice(),o:stats[i].o}));return}
+  const gate=gateFor(x,y,t,d,ranks)
   const frozen=pro().frozen[key],detail=r[2]?pro().details[key]:null
   for(const [n,i,j] of [[0,x,y],[1,y,x]]){
    const f=r[n],a=r[1-n],diff=frozen?frozen[1-n].o-frozen[n].o:stats[j].o-stats[i].o,c=C(i)
    const win=f>a||f===a&&r[3]===i
    const date=t==='L'&&!lateKey?dates[d].j:pro().j
+   payMatch(i,n,j,t,d,date,book,gate,frozen?.[0]?.charged)
    if(t==='K'){
-    if(win){money(i,cupPay(cup),labels[cup]+' · Copa');c.stage=cup+1}
+    if(win){money(i,cupPay(cup),labels[cup]+' · Copa',date,'premio');cupSponsor(i,cup,book.world,date);c.stage=cup+1}
    }else{
-    const base=basePay(div(i))*(t==='F'?.5:1)
-    const factor=f>a?(n?1.4:1)+(ranks[div(j)-1]?.includes(j)?.75:0)+(diff>=12?2:diff>=8?1:diff>=4?.5:0)+(f-a>=4?.3:0)+(level(i,j,state.days.length)?.5:0):f===a&&n?.4:0
-    money(i,base*factor,({L:'Liga',C:'Campeones',F:'Favoritos'})[t]+' · '+nameOf(j)+' '+f+'–'+a,date)
+    const base=basePay(div(i))*(t==='F'||t==='C'?.5:1)
+    const factor=f>a?(n?1.4:1)+(ranks[div(j)-1].indexOf(j)<4?.75:0)+(diff>=12?2:diff>=8?1:diff>=4?.5:0)+(f-a>=4?.3:0)+(level(i,j,state.days.length)?.5:0):f===a&&n?.4:0
+    money(i,base*factor,({L:'Liga',C:'Campeones',F:'Favoritos'})[t]+' · '+nameOf(j)+' '+f+'–'+a,date,'premio')
    }
    if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
    if(diff>=4&&f>=a)c.big+=f>a?1:.5

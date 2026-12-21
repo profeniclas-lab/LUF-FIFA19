@@ -1,0 +1,138 @@
+// Las capacidades pertenecen al club y se guardan por ID FIFA. La división solo
+// determina la simulación inicial y la tarifa vigente, nunca el aforo posterior.
+const stadiumRanges=[[40,95],[30,65],[25,55],[20,45],[18,38],[15,32],[12,28],[10,24],[8,20],[7,17],[5,14],[4,11],[3,9]]
+const ticketRates=[55,45,35,28,24,20,17,15,13,11,7,5]
+const fifaIndex=new Map(teams.map((t,i)=>[String(t[3]),i]))
+const venue=i=>pro().stadiums[teams[i][3]]
+const validSeats=x=>Number.isSafeInteger(x)&&x>0&&x<=1000000
+function initialCapacity(i){
+ const rank=catalogo[i][4],d=teams[rank][2]
+ const [min,max]=stadiumRanges[d-1]
+ // Partidas y navegadores distintos reciben el mismo estadio inicial.
+ const mix=((Math.imul(teams[i][3],2654435761)>>>0)%10001)/10000
+ return Math.round((min+(max-min)*mix)*10)*100
+}
+function ensureVenues(u){
+ if(u.stadiums===undefined){
+  u.stadiums=Object.fromEntries(ids.map(i=>[teams[i][3],initialCapacity(i)]))
+  // La beta anterior ya descontó la jornada de liga al aplazar.
+  for(const [id,teams] of Object.entries(u.frozen||{}))if(id.startsWith('L-'))teams[0].charged=true
+ }
+ const a=u.stadiums
+ if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length!==ids.length||ids.some(i=>!validSeats(a[teams[i][3]])))throw Error('Capacidades de estadio inválidas')
+}
+function parseCapacityTSV(text){
+ const [header,...rows]=text.replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/)
+ const cols=header.split('\t').map(c=>c.trim().toLowerCase())
+ const key=cols.indexOf('id_club_fifa'),field=cols.indexOf('capacidad')
+ if(key<0||field<0||new Set(cols).size!==cols.length)throw Error('Se necesitan columnas únicas id_club_fifa y capacidad.')
+ const update={}
+ rows.forEach((row,n)=>{
+  if(!row.trim())return
+  const data=row.split('\t').map(s=>s.trim()),id=data[key],seats=data[field]
+  if(!fifaIndex.has(id)||Object.hasOwn(update,id)||!/^\d+$/.test(seats)||!validSeats(Number(seats)))throw Error('Fila '+(n+2)+' inválida. Revisá el ID, los duplicados y la capacidad entera.')
+  update[id]=Number(seats)
+ })
+ if(!Object.keys(update).length)throw Error('El archivo no contiene estadios.')
+ return update
+}
+function sportTarget(i,members=group(div(i))){
+ const sorted=members.slice().sort((a,b)=>series[b][0][0]-series[a][0][0]||catalogo[a][4]-catalogo[b][4])
+ const initial=sorted.indexOf(i)+1
+ return {initial,goal:initial===1?null:Math.max(1,initial-3)}
+}
+function valueSnapshot(){
+ const values=ids.map(teamValue),max=Array(14).fill(0)
+ for(const i of ids)max[div(i)]=Math.max(max[div(i)],values[i])
+ return {values,max,world:Math.max(...max)}
+}
+function contract(i,books){
+ const expense=Math.round(books.values[i]*.005),maximum=books.max[div(i)]
+ const pct=clamp(dec(45+stats[i].o-series[i][0][0]),0,100)
+ const solidarity=maximum/2000
+ const sponsor=Math.round(expense*Math.round(pct*1000)/100000+solidarity)
+ return {expense,pct,solidarity,sponsor,net:sponsor-expense}
+}
+// Forma del público independiente de la racha deportiva. Se reconstruye a
+// partir de las actas en su orden de cierre sin contabilizar dinero otra vez.
+let fanState=[]
+function resetFans(){
+ fanState=ids.map(()=>({run:0,dry:0,heavy:false,derby:false}))
+}
+function recordFans({x,y,r,t}){
+ const rival=!!level(x,y,t??events.length)
+ for(const [i,z] of [[x,r[0]-r[1]],[y,r[1]-r[0]]]){
+  const a=fanState[i],sign=Math.sign(z)
+  a.run=sign===0?0:Math.sign(a.run)===sign?a.run+sign:sign
+  a.dry=z>0?0:a.dry+1
+  a.heavy=z<=-4
+  a.derby=z<0&&rival
+ }
+}
+function formAttendance(a){
+ const streak=Math.abs(a.run)>=5?15:Math.abs(a.run)>=3?8:0
+ return streak*Math.sign(a.run)-5*Math.floor(a.dry/5)-(a.heavy?10:0)-(a.derby?10:0)
+}
+function matchInterest(i,j,rankings,cup,t){
+ const d=div(i),order=rankings[d-1],pos=order.indexOf(i)+1
+ const live=stats[i].g>0,cut=order.length-20
+ const inTitleRace=live&&pos<=4&&stats[order[0]].p-stats[i].p<=5
+ const survival=d<13&&stats[i].g>=90&&Math.abs(stats[i].p-stats[order[cut-1]].p)<=5
+ const modifier=formAttendance(fanState[i])+(level(i,j,t)?25:0)+
+   (stats[j].g&&rankings[div(j)-1].indexOf(j)<4?15:0)+
+   (live&&d>1&&pos<=20?10:0)+(inTitleRace?15:0)+(survival?15:0)+(cup>=7?20:0)
+ return clamp(70+modifier,20,100)
+}
+function gateFor(x,y,kind,d,rankings){
+ const cup=kind==='K'?dates[d].c:-1
+ const neutral=cup===9||(kind==='F'&&d===cupFav.length+3)
+ const host=neutral&&venue(y)>venue(x)?y:x
+ const cap=venue(host),price=ticketRates[div(host)-1],t=kind==='L'||kind==='K'?d:events.length
+ const home=matchInterest(x,y,rankings,cup,t)
+ const percent=neutral?Math.round((home+matchInterest(y,x,rankings,cup,t))/2):home
+ const crowd=Math.round(cap*percent/100),total=crowd*price
+ const share=neutral?50:kind==='K'?60:kind==='L'?100:70
+ const local=Math.round(total*share/100)
+ return {cap,price,percent,crowd,total,receipts:[local,total-local]}
+}
+function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
+ const {pct,sponsor,expense}=contract(i,book)
+ const name=kind==='K'?labels[dates[d].c]:kind==='L'?'Liga J'+dates[d].j:kind==='C'?'Campeones J'+(d+1):'Favoritos '+tfTitle(d)
+ const event=(lateKey?'Aplazado · ':'')+name+' · '+nameOf(j)
+ money(i,sponsor,'Patrocinio '+pct+' % + adicional · '+event,date,'principal')
+ if(!charged)money(i,-expense,'Plantel · 0,5 % · '+event,date,'plantel')
+ if(gate.receipts[n])money(i,gate.receipts[n],'Entradas · '+event,date,'entradas',[gate.crowd,gate.cap,gate.price,gate.percent])
+}
+function cupSponsor(i,phase,world,date){
+ const rate=({6:.5,7:.75,8:1,9:2})[phase]
+ if(rate)money(i,world*rate/100,'Patrocinio deportivo · '+['Cuartos','Semifinal','Final','Campeón de Copa'][phase-6]+' · '+rate+' %',date,'deportivo')
+}
+function awardRate(pos,canRise,champion,cut=20){
+ if(champion)return 60
+ if(canRise&&pos<=cut)return pos<=5?40:30
+ return pos<=5?10:0
+}
+// Liquidación antes de vencimientos, movimientos de división y reinicio de j.
+function closeSportContracts(){
+ const books=valueSnapshot()
+ function pay(i,standings,pos,label,rate,scale){
+  const goal=sportTarget(i,standings).goal
+  const base=books.max[div(i)]
+  if(rate)money(i,base*rate*scale/100,'Patrocinio deportivo · '+label+' · '+rate*scale+' %',pro().j,'deportivo')
+  if(goal&&pos<=goal)money(i,base*20*scale/100,'Objetivo superado · '+label+' · '+20*scale+' %',pro().j,'deportivo')
+ }
+ for(let d=1;d<=13;d++){
+  const a=rank(d)
+  a.forEach((i,k)=>pay(i,a,k+1,'Liga D'+d+' · '+(k+1)+'º',awardRate(k+1,d>1,k===0),1))
+ }
+ if(crown?.events.length===13){
+  const a=champOrder()
+  a.forEach((i,k)=>pay(i,a,k+1,'Campeones · '+(k+1)+'º',awardRate(k+1,false,k===0),.25))
+ }
+ if(cupFav?.winner!=null){
+  for(const g of [0,1,2,3]){
+   const a=tfOrder(g)
+   a.forEach((i,k)=>pay(i,a,k+1,i===cupFav.winner?'Campeón de Favoritos':'Favoritos · Grupo '+tfNames[g]+' · '+(k+1)+'º',awardRate(k+1,true,i===cupFav.winner,4),.25))
+  }
+ }
+}

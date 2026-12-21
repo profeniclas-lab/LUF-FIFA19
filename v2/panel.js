@@ -81,15 +81,73 @@ function export20(){
  })].join('\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/tab-separated-values'}));a.download='LUF-cambios-T'+season()+'-J'+pro().j+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
+const number20=x=>x.toLocaleString('es-AR')
+const financeTypes={principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',otros:'Mercado y anteriores'}
+let ledgerYear=0,ledgerFilter='',ledgerPage=0
+function exportSeats(){
+ const rows=seedOrder.map(i=>[teams[i][3],nameOf(i),venue(i)].join('\t'))
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([['id_club_fifa\tclub\tcapacidad',...rows].join('\n')],{type:'text/tab-separated-values;charset=utf-8'}))
+ a.download='LUF-estadios.tsv'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+async function importSeats(input){
+ const file=input.files[0]
+ if(!file)return
+ try{
+  const changes=parseCapacityTSV(await file.text())
+  const modified=Object.keys(changes).filter(k=>changes[k]!==pro().stadiums[k])
+  if(!modified.length)return alert('Las capacidades ya coinciden.')
+  if(!confirm('¿Actualizar '+modified.length+' estadios para los próximos partidos? Los resultados y las recaudaciones anteriores se conservan.'))return
+  pro().stadiums={...pro().stadiums,...changes}
+  await save()
+  render()
+ }catch(error){alert('No se pudo importar la tabla. '+error.message)}
+ finally{input.value=''}
+}
+const signed20=n=>'<span class="'+(n<0?'loss':'profit20')+'">'+(n>0?'+':'')+cash20(n)+'</span>'
+function financeLedger(i){
+ const year=ledgerYear||season(),all=C(i).ledger.filter(m=>m[0]===year),rows=all.filter(m=>!ledgerFilter||(m[5]||'otros')===ledgerFilter).reverse()
+ const lastPage=Math.max(0,Math.ceil(rows.length/50)-1)
+ ledgerPage=clamp(ledgerPage,0,lastPage)
+ const byType=Object.entries(financeTypes).map(([key,name])=>[name,sum(all.filter(m=>(m[5]||'otros')===key).map(m=>m[3]))])
+ const total=sum(all.map(m=>m[3]))
+ return '<div class="bar"><h2>Historial financiero</h2><select aria-label="Temporada" onchange="ledgerYear=+this.value;ledgerPage=0;render()">'+Array.from({length:season()},(_,s)=>op20(season()-s,'Temporada '+(season()-s),year===season()-s)).join('')+'</select></div>'+
+ '<div class="parts20">'+byType.map(([key,n])=>'<div><small>'+key+'</small>'+signed20(n)+'</div>').join('')+'<div><small>Balance de temporada</small>'+signed20(total)+'</div></div>'+
+ '<div class="bar"><select aria-label="Tipo de movimiento" onchange="ledgerFilter=this.value;ledgerPage=0;render()">'+op20('','Todos los movimientos',!ledgerFilter)+Object.entries(financeTypes).map(([k,n])=>op20(k,n,k===ledgerFilter)).join('')+'</select>'+
+ (lastPage?tag20('←','ledgerPage--;render()')+' Página '+(ledgerPage+1)+' de '+(lastPage+1)+tag20('→','ledgerPage++;render()'):'')+'</div>'+
+ (rows.length?table('J. de liga|Concepto y partido|Movimiento|Saldo',rows.slice(ledgerPage*50,ledgerPage*50+50).map(([s,j,l,v,w,type,gate])=>row20(j,esc(l)+(gate?'<br><small>'+number20(gate[0])+' / '+number20(gate[1])+' · '+number20(gate[3])+' % · '+cash20(gate[2])+' por entrada</small>':''),signed20(v),cash20(w))).join('')):'<article>Todavía no hay movimientos para esta selección.</article>')
+}
 function finance20(i){
- const c=C(i),b=basePay(div(i))
- return '<div class=cards>'+[['Saldo',cash20(c.cash)],['Valor del plantel',cash20(teamValue(i))],['Próximo gasto',cash20(teamValue(i)*.005)]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
+ const c=C(i),books=valueSnapshot(),{pct,expense,solidarity,sponsor,net}=contract(i,books),{initial,goal}=sportTarget(i)
+ const price=ticketRates[div(i)-1],seats=venue(i),form=formAttendance(fanState[i]),occupancy=clamp(70+form,20,100)
+ const last=c.ledger.findLast(m=>m[6])
+ const primary='<article class="income20"><small>CONTRATO · TEMPORADA '+season()+'</small><h2>'+number20(pct)+' % del gasto</h2>'+
+ '<p>Global inicial '+ovr(series[i][0][0])+' → '+ovr(stats[i].o)+' actual</p>'+
+ '<p>Adicional de la división <b>'+cash20(solidarity)+'</b></p>'+
+ '<p>Patrocinador principal <b>'+cash20(sponsor)+'</b></p><p>Mantenimiento <b>'+cash20(-expense)+'</b></p>'+
+ '<p>Antes de entradas y premios <b>'+signed20(net)+'</b></p></article>'
+ const stadium='<article class="income20"><small>ESTADIO · ID FIFA '+teams[i][3]+'</small><h2>'+number20(seats)+' localidades</h2>'+
+ '<p>Entrada de la '+div(i)+'ª división <b>'+cash20(price)+'</b></p><p>Asistencia base con racha <b>'+occupancy+' %</b></p>'+
+ '<progress value="'+occupancy+'" max="100" aria-label="Ocupación estimada"></progress>'+
+ '<p>Recaudación local estimada en liga <b>'+cash20(Math.round(seats*occupancy/100)*price)+'</b></p>'+
+ '<small>El rival y la importancia del partido pueden cambiar esta estimación.</small>'+
+ (last?'<p>Último reparto · '+number20(last[6][0])+' asistentes · '+cash20(last[3])+'</p>':'')+'</article>'
+ return '<div class="money20"><div class=cards>'+[['Saldo disponible',cash20(c.cash)],['Valor del plantel',cash20(books.values[i])],['Gasto por partido',cash20(expense)]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
  (c.cash<0?'<article class=loss>Saldo negativo. Podés vender, pero no asumir nuevos gastos de pases.</article>':'')+
- '<p>Presupuesto inicial '+cash20(catalogo[i][2])+' · Un cargo por jornada de Liga Universal, también en descansos. Favoritos paga el 50 %.</p>'+
- '<details><summary>Premios por división y fase</summary><p>Los importes disminuyen un 10 % por división. La fecha de liga genera un único gasto y los resultados aplazados se pagan al registrarlos.</p><p>Bonificaciones acumulables por vencer a un rival del top 4 (+75 %), ganar un clásico (+50 %) o golear (+30 %). Ante un rival superior en 4, 8 o 12 puntos se suma el 50 %, 100 % o 200 %.</p>'+
- table('Div.|Local|Visitante|Empate visitante|Favoritos local',Array.from({length:13},(_,d)=>row20(d+1,...[1,1.4,.4,.5].map(x=>cash20(basePay(d+1)*x)))).join(''))+
- table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details><h2>Historial financiero</h2>'+
- table('Temporada|Jornada|Concepto|Movimiento|Saldo',c.ledger.slice().reverse().map(([s,j,l,v,w])=>row20(s,j,esc(l),cash20(v),cash20(w))).join(''))
+ '<div class="pair20">'+primary+stadium+'</div>'+
+ '<details><summary>Estadios · Exportar o actualizar capacidades</summary><p>Descargá la tabla y editá la columna capacidad. Se admite un TSV completo o parcial con id_club_fifa y capacidad entera. La corrección se aplica a los partidos futuros sin tocar el saldo.</p>'+
+ tag20('Descargar TSV','exportSeats()')+' <label>Actualizar desde TSV <input type=file accept=".tsv,text/tab-separated-values" onchange="importSeats(this)"></label></details>'+
+ '<details><summary>Cómo se liquidan los partidos</summary><p>La cuota parte del 45 % cada temporada. Cada punto de global permanente ganado o perdido suma o resta un punto porcentual. Se agrega el 10 % del gasto más alto de la división. En cada torneo se cobra y se paga mantenimiento al disputar un partido. Los descansos quedan fuera y los aplazados se liquidan al resolverse.</p>'+
+ '<p>La asistencia parte del 70 % y se limita al 20–100 %. Influyen los clásicos, los primeros cuatro, la lucha por el título, el ascenso y la permanencia, las fases decisivas y las rachas. Una goleada en contra o perder un clásico resta 10 puntos en la fecha siguiente. Cada cinco partidos sin ganar restan 5 puntos adicionales.</p>'+
+ '<p>El local recibe el 100 % en liga, 60 % en Copa y 70 % en Favoritos y Campeones. El visitante recibe el resto. En finales neutrales se divide por mitades.</p></details>'+
+ '<details><summary>Patrocinio deportivo · Objetivo inicial '+initial+'º</summary><p>Plantel de referencia actual en la división · '+cash20(books.max[div(i)])+'. El importe definitivo se calcula al renovar, antes de los vencimientos.</p>'+
+ '<p>Campeón 60 % · Ascenso del 2º al 5º 40 % · Demás ascensos 30 % · Otros puestos del 2º al 5º en primera 10 %.</p><p>'+(goal?'Si terminás '+goal+'º o mejor se suma un 20 %.':'El primer puesto inicial no se puede superar.')+' En Favoritos y Campeones se paga un cuarto de las tasas equivalentes. En Favoritos cuentan los grupos y el título reemplaza el premio de clasificación.</p>'+
+ '<p>Copa · Cuartos 0,5 %, semifinal 0,75 %, final 1 % y título 2 %. Cada hito se paga al alcanzarlo sobre el plantel más caro del mundo.</p></details>'+
+ '<details><summary>Premios por resultado y tarifas</summary><p>Victorias ante el top 4 (+75 %), en clásicos (+50 %) y por goleada (+30 %). Ante un rival superior en 4, 8 o 12 puntos se suma el 50 %, 100 % o 200 %. Favoritos y Campeones pagan la mitad.</p>'+
+ table('Div.|Entrada|Victoria local|Victoria visitante|Empate visitante|Local en Favoritos o Campeones',ticketRates.map((price,d)=>row20(d+1,cash20(price),...[1,1.4,.4,.5].map(x=>cash20(basePay(d+1)*x)))).join(''))+
+ table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details>'+financeLedger(i)+'</div>'
 }
 function search20(){
  let a=P().filter(p=>[playerName(p.k),p.pos,fichas[p.k][6],fichas[p.k][0]].join(' ').toLowerCase().includes(filter20.toLowerCase()))

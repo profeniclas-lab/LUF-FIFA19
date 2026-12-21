@@ -24,6 +24,16 @@ with sync_playwright() as pw:
  p.wait_for_selector('main h1')
  assert p.evaluate('JSON.stringify(stats)')==a
  assert p.evaluate('pro().j===1 && state.fav.includes(1)')
+ p.evaluate('go(28)')
+ p.wait_for_selector('.money20')
+ p.get_by_text('Estadios · Exportar o actualizar capacidades').click()
+ fid=p.evaluate('teams[focus20][3]')
+ p.locator('.money20 input[type=file]').set_input_files({'name':'estadios.tsv','mimeType':'text/tab-separated-values','buffer':f'id_club_fifa\tcapacidad\n{fid}\t72123'.encode()})
+ p.wait_for_function('venue(focus20)===72123 && pendingSaves===0')
+ p.reload()
+ p.wait_for_selector('main h1')
+ assert p.evaluate('venue(focus20)')==72123
+ assert p.evaluate('JSON.stringify(stats)')==a
  assert not errors,errors
  print('LUF 2.0 · Ficha FIFA, navegación y restauración verificadas')
  b.close()

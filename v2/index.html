@@ -291,8 +291,8 @@ function startSeason(){
  let history=[...(state.history||[]),{order,finals,champ,crownWinner:crown?champOrder()[0]:undefined,tfWinner:cupFav?.winner,personal:personal(),games:archiveMatches()}]
  let rivals={}
  for(let [k,v] of Object.entries(state.rivals||{}))rivals[k]=[[0,v.at(-1)[1]]]
- annual();stats.forEach((s,i)=>finals[i][3]=s.o);state={pro:state.pro,version:7,colors:state.colors,badges:state.badges,history,rivals,fav:state.fav,watch:state.watch,seed:(state.seed+2654435761)>>>0,days:[],scores:{}}
- init();newYear();resetFavCup();archiveIndex=history.length-1;save();go(0)
+ closeSportContracts();annual();stats.forEach((s,i)=>finals[i][3]=s.o);state={pro:state.pro,version:7,colors:state.colors,badges:state.badges,history,rivals,fav:state.fav,watch:state.watch,seed:(state.seed+2654435761)>>>0,days:[],scores:{}}
+ init();resetFavCup();archiveIndex=history.length-1;save();go(0)
 }
 function prepare(){
  let prev=state.history?.at(-1)
@@ -1058,9 +1058,8 @@ function filterCenter(){
  $('favCount').textContent=count;$('favEmpty').hidden=!!count
 }
 function seasonGoal(i){
- const d=div(i),a=group(d).sort((x,y)=>series[y][0][0]-series[x][0][0]||x-y),p=a.findIndex(x=>series[x][0][0]===series[i][0][0])+1
- const limit=p<=5?5:p<=10?10:p<=20?20:d<13?a.length-20:30
- return '<article><small>OBJETIVO DE TEMPORADA · GLOBAL INICIAL '+ovr(series[i][0][0])+'</small><h2>'+(limit===20&&d>1?'Ascender':limit>20&&d<13?'Mantener la categoría':'Terminar entre los '+limit+' primeros')+'</h2>Puesto '+limit+'º o mejor · '+(!stats[i].g?'Por comenzar':rank(d).indexOf(i)<limit?'En objetivo':'Fuera del objetivo')+'</article>'
+ const {initial,goal}=sportTarget(i),pos=rank(div(i)).indexOf(i)+1
+ return '<article><small>OBJETIVO DE TEMPORADA · GLOBAL INICIAL '+ovr(series[i][0][0])+'</small><h2>Terminar '+initial+'º o mejor</h2>Puesto actual · '+pos+'º<p>'+(goal?'Premio adicional del 20 % al terminar '+goal+'º o mejor.':'El primer puesto inicial no admite mejora. El título paga el 60 %.')+'</p></article>'
 }
 function forecast(){
  const j=Math.floor(events.filter((_,t)=>dates[t].c<0).length/5)*5
@@ -1364,6 +1363,7 @@ function crownPage(){
 
 let pending13=[],journal=[],legacy13=false,lateKey='',log13=[],draws=[]
 function begin13(){
+ resetFans()
  pending13=[];journal=[];lateKey='';log13=[];draws=[]
  legacy13=false
 }
@@ -1380,6 +1380,7 @@ function saveReport(report){
  const label=report.label
  report.late=!!lateKey
  report.rows.forEach(e=>{
+  recordFans(e)
   const changes=[e.x,e.y].map(i=>{
    const s=series[i],v=s.at(-1),b=s.at(-2)||v
    return [v[0]-b[0],v[1]-b[1]]
@@ -1675,6 +1676,6 @@ function render(){
  if(view===20&&state.fav.length){filterCenter();if($('centerRows'))$('centerRows').scrollTop=favScroll;favScroll=0}
 }
 </script>
-<script src="motor.js"></script><script src="mercado.js"></script><script src="panel.js"></script>
+<script src="motor.js"></script><script src="mercado.js"></script><script src="economia.js"></script><script src="panel.js"></script>
 <script>init();boot()</script></html>
 

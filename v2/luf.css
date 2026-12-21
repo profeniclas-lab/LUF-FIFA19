@@ -13,3 +13,16 @@ dialog:has(.match20){width:min(800px,95vw)}
 .entry20{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;padding-bottom:8px}
 .entry20 select{max-width:min(185px,100%)}.entry20 input{width:65px}
 @media(max-width:650px){.pitch20 button.club{padding:2px;font-size:11px}.pitch20 span{padding:3px}.match20 details{padding:4px}}
+.money20 .pair20{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin:16px 0}
+.money20 .income20{display:block;background:linear-gradient(130deg,#19354a,#122237);padding:20px;border:1px solid #305069;border-radius:12px}
+.money20 .income20 p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;color:#c8d6e4}
+.money20 .income20 b{color:#fff}
+.money20 .income20 progress{width:100%;height:9px;accent-color:#50e4b6}
+.money20 .parts20{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:14px}
+.parts20>div{background:#12263c;border-radius:9px;padding:12px}
+.parts20 small{display:block;margin-bottom:7px;color:#c6d6ea}
+.parts20 span{font-size:16px;font-weight:700}
+.profit20{color:#72e5be}
+.money20 .card strong{font-size:clamp(16px,1.8vw,26px);overflow-wrap:anywhere}
+.money20 details p{line-height:1.6}
+.money20 td:nth-child(2){white-space:normal;min-width:180px}

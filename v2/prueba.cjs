@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['motor.js','mercado.js','panel.js'].map(read)].join('\n')
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['motor.js','mercado.js','economia.js','panel.js'].map(read)].join('\n')
 const elements={},context={assert,console,URL,document:{getElementById:id=>elements[id]??={showModal(){},close(){}}},localStorage:{getItem:()=>null},confirm:()=>true}
 vm.runInNewContext(code+'\n'+`
 let seed=25421
@@ -34,6 +34,8 @@ for(let year=1;year<=2;year++){
  if(year>1)tfStart()
  tfClose()
  const first=pairs(0)[0][0]
+ const debits=()=>C(first).ledger.filter(m=>m[5]==='plantel').length
+ const previousCharges=debits()
  while(state.days.length<112){
   if(champDue()){simulateCrown(true);continue}
   const t=state.days.length,{c,j}=dates[t]
@@ -41,10 +43,11 @@ for(let year=1;year<=2;year++){
   if(t===0)day[0]=null
   apply(t,day);state.days.push(day)
   if(t===0){
-   assert.equal(C(first).ledger.at(-1)[3],-Math.round(teamValue(first)*.005))
+   assert.equal(debits(),previousCharges)
    const charges=C(first).ledger.length
    completeLate('L-0-0',[0,1,1,null])
-   assert.equal(C(first).ledger.length,charges)
+   assert.ok(C(first).ledger.length>=charges+2)
+   assert.equal(debits(),previousCharges+1)
   }
   if(c>=0)continue
   if(year===1&&j<30)assert.equal(pro().deals.length,0)

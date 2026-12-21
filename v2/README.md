@@ -21,11 +21,50 @@ En la **Central de mercado** elegí el club antes de buscar refuerzos. Podés de
 
 Las ventanas comienzan al cerrar J30, J60 y J90 y terminan al cerrar J34, J64 y J94. En la primera ventana, al cierre de J32 se liberan arqueros excedentes y los planteles que aún superan 24 bajan a 21. Los puestos indispensables tienen prioridad sobre el orden de minutos y global. El TSV de cambios permite revisar diferencias respecto del FIFA original. No escribe en la base del juego.
 
-## Finanzas
+## Finanzas por partido
 
-Una jornada de liga cerrada genera un cargo del 0,5 % del valor de cada plantel, incluso si descansa. Una copa, otra competición o resolver un partido aplazado no genera un segundo cargo. Los resultados aplazados pagan el premio cuando se resuelven. Las bonificaciones de cada partido aparecen sumadas en el mismo movimiento. El saldo negativo impide compras que requieren desembolso. El tope de acumulación limita los premios de final de temporada.
+Abrí **Dirección deportiva → Finanzas** para consultar saldo, contrato, aforo, objetivo y movimientos por temporada o concepto. El nuevo sistema rige desde el siguiente partido. Las partidas de la beta anterior conservan sus saldos, planteles, partidas aplazadas y asientos contables históricos.
 
-| División | Victoria local | Victoria visitante | Empate visitante | Favoritos local |
+- Se descuenta el 0,5 % del valor de la plantilla de cada participante. El patrocinador principal parte del 45 % de ese gasto, con un punto porcentual por cada punto de variación del global permanente desde el comienzo de temporada. El porcentaje se limita al intervalo 0–100 y se reinicia en 45 al comenzar otra temporada. Se suma el 10 % del mayor gasto actual de la división.
+- La base se toma antes de aplicar el resultado. El efecto de ese partido se verá en el próximo. Las operaciones del mercado y las actualizaciones de los jugadores modifican automáticamente la referencia de la división.
+- Liga, Copa, Campeones y Favoritos generan movimientos al cerrar el partido. En un descanso se omite la liquidación. Un aplazado se liquida al resolverse. En los aplazados de liga de la beta anterior se respeta el gasto ya descontado. Los cargos y los premios se redondean a euros enteros.
+- Los premios anteriores por clasificación se sustituyen por el patrocinador deportivo. Los ingresos comerciales y los derechos de televisión quedan excluidos.
+
+### Estadios y asistencia
+
+La capacidad inicial se simula por ID FIFA dentro del intervalo de la división de origen. Se mantiene cuando el club cambia de categoría. Las entradas cuestan €55 en primera y €45, €35, €28, €24, €20, €17, €15, €13, €11, €7, €5 en las demás divisiones, en orden descendente.
+
+En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actualizar uno o varios mediante las columnas `id_club_fifa` y `capacidad`. Usá números enteros sin separadores de miles. La importación valida todos los registros antes de aplicar el cambio. Cada recaudación conserva la asistencia, el aforo y la tarifa utilizados en esa fecha. Esta opción sirve para corregir la base de datos. El costo y la duración de las obras de ampliación quedan por definir.
+
+La asistencia parte del 70 % y queda entre 20 y 100 %. Los modificadores en puntos porcentuales son los siguientes.
+
+| Motivo | Puntos |
+|---|---:|
+| Rival histórico | +25 |
+| Rival entre los cuatro primeros de su división | +15 |
+| Zona de ascenso | +10 |
+| Entre los cuatro primeros a cinco puntos o menos del líder | +15 |
+| Permanencia en juego desde el partido 90, a cinco puntos o menos del corte | +15 |
+| Copa desde cuartos | +20 |
+| Tres o cinco triunfos consecutivos | +8 o +15 |
+| Tres o cinco derrotas consecutivas | −8 o −15 |
+| Partido posterior a perder por cuatro goles o más | −10 |
+| Partido posterior a perder un clásico | −10 |
+| Cada bloque de cinco partidos sin ganar | −5 |
+
+Se aplica el tramo mayor de la racha. El público sigue los resultados de todas las competiciones en orden de cierre, de forma independiente de la racha que modifica el global. La recaudación se distribuye 100/0 en liga, 60/40 en Copa, 70/30 en Favoritos y Campeones. En finales neutrales de Copa y Favoritos se usa el mayor estadio de los dos, el promedio de las previsiones de asistencia y reparto por mitades.
+
+### Patrocinador deportivo
+
+Al renovar, antes de las bajas de contrato y los ascensos, se toma la plantilla más cara de cada división. El campeón cobra el 60 %, los ascendidos del segundo al quinto el 40 %, los restantes ascendidos el 30 % y los clubes del segundo al quinto en primera el 10 %. Se aplica una categoría por equipo. El objetivo lo determina el orden inicial por global, desempatado según el catálogo inicial. Mejorar al menos tres lugares suma el 20 %. El segundo y el tercero deben salir campeones. El primer preclasificado no puede mejorar el primer puesto.
+
+En Campeones y Favoritos completados, los porcentajes deportivos son una cuarta parte de los equivalentes sobre la referencia de la división de cada club. Campeones usa su clasificación final y carece de ascensos. En Favoritos, el grupo determina el objetivo y la clasificación al playoff equivale al ascenso. El campeón del playoff recibe la categoría de campeón en lugar de la de grupo. El premio por superar el objetivo es acumulable.
+
+Los premios deportivos de Copa se suman a los ordinarios al alcanzar cuartos, semifinal y final y al ganar el título. Son del 0,5 %, 0,75 %, 1 % y 2 % respectivamente del plantel más caro de las 13 divisiones en ese momento.
+
+### Premios ordinarios
+
+| División | Victoria local | Victoria visitante | Empate visitante | Favoritos y Campeones local |
 |---|---:|---:|---:|---:|
 | 1 | 708.141 | 991.397 | 283.256 | 354.071 |
 | 2 | 637.327 | 892.258 | 254.931 | 318.664 |
@@ -41,10 +80,12 @@ Una jornada de liga cerrada genera un cargo del 0,5 % del valor de cada plantel,
 | 12 | 222.222 | 311.111 | 88.889 | 111.111 |
 | 13 | 200.000 | 280.000 | 80.000 | 100.000 |
 
-La Copa Universal paga €200.000 por superar la preliminar e incrementa el premio €200.000 por fase hasta €2.000.000 por ganar la final. El 50 % de Favoritos se aplica también a los adicionales. Campeones usa los importes de la división del club.
+La Copa Universal paga €200.000 por superar la preliminar e incrementa el premio €200.000 por fase hasta €2.000.000 por ganar la final. Favoritos y Campeones pagan el 50 % de los importes de la división del club, incluidos los adicionales.
 
 ## Verificación
 
 - `node v2/inicio.cjs` prueba la migración con almacenamiento en memoria, el acta individual, las vistas nuevas, la restauración y la generación de TSV.
+- `node v2/economia.cjs` verifica fórmulas, premios, migración de aplazados y actualización de estadios.
+- `node v2/balance.cjs` simula cinco temporadas y coteja los movimientos de cada club con sus partidos y saldos.
 - `node v2/prueba.cjs` ejecuta dos temporadas con semilla fija, seis mercados, partidos aplazados, Favoritos, Copa y Campeones. Verifica la integridad de los planteles y que la restauración no aplique los cambios por segunda vez.
 - `python v2/browser.py` requiere Playwright y Chrome. Comprueba los formularios y la persistencia en un navegador de prueba.
