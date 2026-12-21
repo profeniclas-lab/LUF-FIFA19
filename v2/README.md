@@ -1,4 +1,4 @@
-# LUF 2.0 · Liga Universal de Fútbol
+# LUF 2.0.2 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -12,12 +12,32 @@ Las dos versiones usan claves separadas en el navegador y nombres distintos para
 
 ## Partidos y planteles
 
+En **Partidos** e **Historial** podés buscar por local o visitante, incluso sin tildes. Mientras escribís se consultan todas las divisiones de esa fecha. Se respeta el filtro de favoritos y al limpiar la búsqueda vuelve la división que habías elegido.
+
+**Planteles** y **Jugadores** fijan la posición y el nombre al desplazar la tabla. Tocá cualquier encabezado para ordenar la lista completa y repetí el toque para invertir el orden. La flecha de **Ficha del club** abre el equipo seleccionado.
+
 - En **Planteles** aparecen el once probable y las estadísticas. Tocá un jugador para consultar su evolución y seguirlo.
 - En el formulario de resultado abrí **Alineaciones y acontecimientos de FIFA**. Seleccioná los titulares y registrá goles, asistencias, tarjetas, cambios y lesiones. Si indicás que completaste los cambios, las tarjetas y las lesiones, esos hechos dejan de simularse para ese equipo. Los goles faltantes se asignan hasta completar el marcador. La nota siempre se calcula. Los minutos admitidos son 1 a 90.
 - POR no se lesiona. El máximo de ausencia por lesión es de veinte partidos del club, sumando torneos. Las sanciones por tarjetas se cumplen en el torneo correspondiente. Las posiciones nuevas requieren 900 minutos y promedio mínimo de 6,5.
 - Las fichas se identifican por ID FIFA. Se incluyen los 7.200 libres y ambos Malcom. Los valores monetarios son de simulación.
 
+## Estadísticas de jugadores
+
+Entrá por **Dirección deportiva → Estadísticas de jugadores**, o desde **Análisis → Estadísticas**. Elegí toda la temporada, Liga Universal (todas las divisiones o una), Copa Universal, Favoritos o Campeones. Podés filtrar por plantel actual o ver a todos, incluso a quienes ahora están libres. La ficha del jugador también incluye el desglose. Los partidos aplazados cuentan al resolverse.
+
+Se registran goles, asistencias, partidos, minutos, nota media, amarillas, rojas y vallas invictas. Para una valla invicta el arquero debe jugar al menos 60 minutos y su equipo terminar sin recibir goles, excluida la tanda de penales. Las estadísticas de la temporada acompañan al jugador cuando cambia de club. La división depende del equipo al que representó en el partido. Los empates en goles o asistencias se ordenan por menos minutos.
+
+Las partidas anteriores mantienen los acumulados generales. Si hasta la actualización solo se jugó Liga y no hubo cambios de plantel, se recupera el desglose de Liga. En los demás casos se separan por competición los partidos que cierres en adelante. Las vallas invictas comienzan a contarse desde la actualización. La pantalla muestra un aviso si la cobertura es parcial.
+
+**Actas recientes** muestra hasta diez actas de equipo por club entre las últimas 300 guardadas en conjunto. Se guardan para los favoritos y las fichas manuales de FIFA en las cuatro competiciones. Al cambiar de temporada se vacía esta lista. Las estadísticas se contabilizan para todos los clubes con independencia de las actas disponibles.
+
+**Informes técnicos** recomienda un arquero si falta un suplente. En los demás casos busca el puesto de campo más débil del once ideal por global ajustado a la posición. También identifica vencimientos, solicitudes de salida y lesiones. El desarrollo juvenil es la suma de los cambios de global de los actuales jugadores de hasta 23 años en la última apertura de mercado.
+
 ## Mercado
+
+En **Jugadores** podés combinar la situación contractual, incluido el último año, con el filtro de posibilidad de fichaje. «Hasta 70 %» muestra porcentajes positivos de hasta el 70 % inclusive. «70 % o más» incluye desde el 70 %. El cálculo simula una compra por el valor del jugador o el pago de la prima si está libre. Las ofertas con otros importes o intercambios pueden obtener otra respuesta.
+
+La estimación usa las mismas reglas del mercado para la voluntad del jugador y la exigencia del vendedor automático. Tiene en cuenta el global, la división, la clasificación, el ascenso, la Copa, resultados contra rivales fuertes, solicitudes de salida, necesidad del puesto, rivalidades y presupuesto. Con vendedor manual queda sujeta a su aprobación. Durante el mercado comprueba los cupos reales. Fuera de la ventana supone una vacante y los límites de operaciones renovados.
 
 En la **Central de mercado** elegí el club antes de buscar refuerzos. Podés delegar por separado las ofertas y las respuestas para cada favorito. Los clubes empiezan en modo automático. Para presentar una oferta, abrí **Jugadores**, seleccioná una ficha y elegí el importe y el jugador de intercambio si corresponde. Tanto los jugadores como el club de destino pueden rechazar la operación. Las ofertas sin respuesta manual vencen al cierre.
 
@@ -27,14 +47,14 @@ Las ventanas comienzan al cerrar J30, J60 y J90 y terminan al cerrar J34, J64 y 
 
 Abrí **Dirección deportiva → Finanzas** para consultar saldo, contrato, aforo, objetivo y movimientos por temporada o concepto. El nuevo sistema rige desde el siguiente partido. Las partidas de la beta anterior conservan sus saldos, planteles, partidas aplazadas y asientos contables históricos.
 
-- Se descuenta el 0,5 % del valor de la plantilla de cada participante. El patrocinador principal parte del 35 % de ese gasto, con un punto porcentual por cada punto de variación del global permanente desde el comienzo de temporada. El porcentaje se limita al intervalo 0–100 y se reinicia en 35 al comenzar otra temporada. Se suma el 5 % del mayor gasto actual de la división.
+- Se descuenta el 0,5 % del valor de la plantilla de cada participante. El patrocinador principal parte del 40 % de ese gasto, con un punto porcentual por cada punto de variación del global permanente desde el comienzo de temporada. El porcentaje se limita al intervalo 0–100 y se reinicia en 40 al comenzar otra temporada. Se suma el 7 % del mayor gasto actual de la división.
 - La base se toma antes de aplicar el resultado. El efecto de ese partido se verá en el próximo. Las operaciones del mercado y las actualizaciones de los jugadores modifican automáticamente la referencia de la división.
 - Liga, Copa, Campeones y Favoritos generan movimientos al cerrar el partido. En un descanso se omite la liquidación. Un aplazado se liquida al resolverse. En los aplazados de liga de la beta anterior se respeta el gasto ya descontado. Los cargos y los premios se redondean a euros enteros.
 - Los premios anteriores por clasificación se sustituyen por el patrocinador deportivo. Los ingresos comerciales y los derechos de televisión quedan excluidos.
 
 ### Estadios y asistencia
 
-La capacidad inicial se simula por ID FIFA dentro del intervalo de la división de origen. Se mantiene cuando el club cambia de categoría. Las entradas cuestan €55 en primera y €45, €35, €28, €24, €20, €17, €15, €13, €11, €7, €5 en las demás divisiones, en orden descendente.
+El aforo y el nombre del estadio se vinculan por ID FIFA. Se usan 468 registros de FC 26 y 183 de FIFA 19. Los 539 nombres genéricos se muestran como tales. Hay 245 entrenadores con nombre en FC 26 y otros 169 en FIFA 19. Los 237 campos faltantes quedan identificados. Las partidas anteriores actualizan solo el aforo que coincide con el valor simulado original, sin obras en curso ni pagadas. Se mantiene cuando el club cambia de categoría. Las entradas cuestan €55 en primera y €45, €35, €28, €24, €20, €17, €15, €13, €11, €7, €5 en las demás divisiones, en orden descendente.
 
 En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actualizar uno o varios mediante las columnas `id_club_fifa` y `capacidad`. Usá números enteros sin separadores de miles. La importación valida todos los registros antes de aplicar el cambio. Cada recaudación conserva la asistencia, el aforo y la tarifa utilizados en esa fecha. Esta opción sirve para corregir la base de datos. Durante una obra, esperá a la inauguración antes de corregir el aforo de ese estadio.
 
@@ -108,6 +128,7 @@ La Copa Universal paga €200.000 por superar la preliminar e incrementa el prem
 
 - `node v2/inicio.cjs` prueba la migración con almacenamiento en memoria, el acta individual, las vistas nuevas, la restauración y la generación de TSV.
 - `node v2/economia.cjs` verifica fórmulas, premios, migración de aplazados y actualización de estadios.
+- `node v2/jugadores.cjs` verifica el orden, los filtros, las sedes, la compatibilidad y las estadísticas de los cuatro torneos.
 - `node v2/inversiones.cjs` prueba las tarifas, los límites, la restauración y las obras automáticas y manuales.
 - `node v2/balance.cjs` simula cinco temporadas y coteja los movimientos de cada club con sus partidos y saldos.
 - `node v2/prueba.cjs` ejecuta dos temporadas con semilla fija, seis mercados, partidos aplazados, Favoritos, Copa y Campeones. Verifica la integridad de los planteles y que la restauración no aplique los cambios por segunda vez.

@@ -4,11 +4,12 @@
 
 La dirección principal abre la versión 2.0. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
-## Versión 2.0
+## Versión 2.0.2
 
 - 651 clubes, 25.508 jugadores y 13 divisiones.
+- Estadios por ID FIFA, entrenadores disponibles y estadísticas individuales por torneo.
 - Planteles, alineaciones, mercado, lesiones, campeonatos y resultados de FIFA.
-- Patrocinio principal del 35 % más el 5 % del gasto máximo de la división.
+- Patrocinio principal del 40 % más el 7 % del gasto máximo de la división.
 - Entrenamientos individuales desde la ficha de jugador y ampliación de estadios desde Finanzas.
 
 ## Archivo de la versión 1.4

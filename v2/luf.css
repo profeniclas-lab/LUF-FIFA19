@@ -35,3 +35,49 @@ dialog:has(.match20){width:min(800px,95vw)}
 .plans20 button:hover:enabled{background:#205b59}
 .plans20 button:disabled{background:#18283b;border-color:#30465f;color:#becee1;cursor:default}
 .plans20 strong{font-size:19px}.plans20 button:enabled small:last-child{color:#83f3cc}
+
+/* Plantel, búsqueda y estadísticas comparten el mismo desplazamiento. */
+.playerGrid20{--pos:72px;--name:186px;isolation:isolate;max-height:72vh;overflow:auto;scroll-padding:42px 0 0 calc(var(--pos) + var(--name));overscroll-behavior-x:contain}
+.playerGrid20 table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.playerGrid20 tbody tr:nth-child(even){background:#172940}
+.playerGrid20 td{padding:9px 12px}
+.playerGrid20 th{padding:0;position:sticky;top:0;background:#203652;z-index:3}
+.playerGrid20 th button{width:100%;padding:12px 9px;background:transparent;white-space:nowrap;font-size:12px;color:#d9e7f5;border:none;border-radius:0}
+.playerGrid20 th button:hover,.playerGrid20 th[aria-sort] button,.leaderTabs20 button.on{background:#2d4863;color:#ffcf79}
+.playerGrid20 th span{color:#9fb8cc}
+.playerGrid20 [aria-sort] span{color:#ffcf79}
+.playerGrid20 tr>:nth-child(-n+2){position:sticky;white-space:normal;overflow-wrap:anywhere}
+.playerGrid20 tr>:first-child{width:var(--pos);min-width:var(--pos);max-width:var(--pos);left:0;padding-inline:2px}
+.playerGrid20 tr>:nth-child(2){width:var(--name);min-width:var(--name);max-width:var(--name);left:var(--pos);text-align:left;box-shadow:3px 0 6px #07132266}
+.playerGrid20 th:nth-child(-n+2){z-index:4;background:#203652}
+.playerGrid20 td:nth-child(-n+2){z-index:2;background:#192e48}
+.playerGrid20 td:first-child{font-size:12px;color:#92dfce;font-weight:650}
+.playerGrid20 .club{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%;padding:2px}
+.playerGrid20 td small{display:block;font-size:11px;margin-top:3px}
+.playerGrid20 td:nth-child(2) small{display:inline-block;color:#92dfce}
+.playerGrid20 tbody tr:hover>td{background:#24425e}
+.pro20 .clubReturn20{color:#89efd7;background:#113b42;border-color:#296769}
+.pitch20 span{gap:3px;align-content:center;max-width:24%;flex:1}
+.pitch20 button.club{min-width:0;max-width:100%;text-align:center;justify-self:center}
+.global20{color:#ffce74;font-size:14px}
+.filters20{align-items:end}
+.filters20 label{display:grid;gap:6px;min-width:0;color:#abc7dc}
+.filters20 input,.filters20 select{font-size:14px;color:#f1f5ff}
+.filters20 label.onlyClub20{display:flex;align-items:center;min-height:40px}
+#find20{width:min(290px,100%)}
+.pager20{margin:14px 0;color:#b2ccdf}
+.pager20 button,.leaderTabs20 button{font-size:13px;padding:8px 11px}
+.pager20 button:disabled{opacity:.5;cursor:default}
+.technical20,.marketHelp20{line-height:1.6}
+.technical20 button{margin-top:8px}
+.coverage20{background:#302c29;border-left:3px solid #e2bb6b;padding:9px 14px;color:#ffde9c}
+@media(max-width:650px){
+ .playerGrid20{--pos:56px;--name:clamp(102px,32vw,142px);font-size:12px}
+ .playerGrid20 th button{font-size:11px;padding:12px 5px}
+ .playerGrid20 td{padding:8px 6px}
+ .playerGrid20 td:first-child{font-size:11px}
+ .filters20 label,.filters20 #find20,.filters20 select{width:100%}
+ .pager20 span{flex-basis:100%}
+ .pitch20 .global20{font-size:12px}
+ .pitch20>div{gap:3px}
+}

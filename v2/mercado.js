@@ -75,19 +75,19 @@ function need(i){
  const weak=xi.map((k,n)=>[P()[k]?P()[k].o-penalty(P()[k],positions[n]):-1,positions[n]]).filter(x=>x[1]!=='POR')
  return weak.sort((a,b)=>a[0]-b[0])[0][1]
 }
-function attraction(i,p){
+function attraction(i,p,context){
  if(i<0)return 0
- const pos=pro().standings[i],d=div(i),o=stats[i].o,gap=p.o-o
+ const pos=(context?.standings||pro().standings)[i],d=div(i),o=stats[i].o,gap=p.o-o
  const race=pos<=(d===1?4:20)?1:Math.max(0,1-(pos-(d===1?4:20))/Math.max(4,(102-pro().j)/3))
- return 25*clamp(1-gap/11,0,1)+15*(14-d)/13+10*(52-pos)/51+15*race+C(i).stage+Math.min(10,C(i).big)+10*Number(natural(p,need(i))||gap>=0)+clamp((o-catalogo[i][1])+2,0,5)
+ return 25*clamp(1-gap/11,0,1)+15*(14-d)/13+10*(52-pos)/51+15*race+C(i).stage+Math.min(10,C(i).big)+10*Number(natural(p,context?context.role(i):need(i))||gap>=0)+clamp((o-catalogo[i][1])+2,0,5)
 }
-function eligible(i,out,inc){
+function eligible(i,out,inc,projected=false){
  const c=C(i),n=c.ids.length+Number(!!inc)-Number(!!out)
- if(n<18||inc&&n>24||inc&&c.buy>=3||out&&c.sell>=3&&!c.renewing)return false
+ if(n<18||!projected&&(inc&&n>24||inc&&c.buy>=3||out&&c.sell>=3&&!c.renewing))return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
  const g=a.filter(p=>p.pos==='POR').length
- if(!g||!out&&inc&&special()&&c.before>24||inc?.pos==='POR'&&g>2)return false
+ if(!g||!projected&&!out&&inc&&special()&&c.before>24||inc?.pos==='POR'&&g>2)return false
  if(out)for(const r of new Set(positions)){
   const min=r==='DFC'||r==='MC'?2:1
   if(natural(out,r)&&a.filter(p=>natural(p,r)).length<min&&!(special()&&c.ids.length>24&&a.some(p=>natural(p,r))))return false
@@ -108,19 +108,26 @@ function offer(to,k,cost,swap=null){
  pro().offers.push(o);return true
 }
 const fee=p=>Math.round(p.v*(.1+.15*clamp((p.o-60)/30,0,1)))
+function sellerRatio(to,p,starter,q){
+ const from=p.i,c=C(from)
+ let ratio=special()&&c.ids.length>24?.65:p.request?.8:starter?(p.o>stats[from].o+3?1.65:1.27):.95
+ if(level(to,from,state.days.length))ratio+=.35
+ if(p.years===1)ratio-=.08
+ if(c.cash<0)ratio-=.08
+ if(q&&natural(q,need(from)))ratio-=.15
+ return ratio
+}
+function interestMargin(i,p,context){
+ return attraction(i,p,context)+(p.request?22:0)-attraction(p.i,p,context)
+}
 function decide(o,accept,manual=false){
  if(o.status!=='Pendiente')return
  const {to,from,k,cost,swap}=o,p=P()[k],q=P()[swap]
  if(!accept||!possible(o)){o.status='Rechazada';return}
- const wants=(a,i)=>a.o<=stats[i].o+10&&attraction(i,a)+(a.request?22:0)+randomInt(-9,12)>=attraction(a.i,a)
+ const wants=(a,i)=>a.o<=stats[i].o+10&&interestMargin(i,a)+randomInt(-9,12)>=0
  let response=wants(p,to)&&(!q||wants(q,from))
  if(from>=0&&!manual){
-  const c=C(from),starter=lineup(from,'L').includes(k)
-  let ratio=special()&&c.ids.length>24?.65:p.request?.8:starter?(p.o>stats[from].o+3?1.65:1.27):.95
-  if(level(to,from,state.days.length))ratio+=.35
-  if(p.years===1)ratio-=.08
-  if(c.cash<0)ratio-=.08
-  if(q&&natural(q,need(from)))ratio-=.15
+  const ratio=sellerRatio(to,p,lineup(from,'L').includes(k),q)
   response=response&&cost+(q?.v||0)>=p.v*ratio
  }
  if(!response){o.status='Rechazada';return}
@@ -199,5 +206,33 @@ function annual(){
  for(const p of P()){
   p.age++;p.energy=100;p.m=(p.m+50)/2;p.yellow={};Object.assign(p,emptySeason())
  }
+ u.statCoverage={prior:0,mixed:false}
  u.j=0;u.offers=[];u.logs=[];u.adjust={};u.details={};u.frozen={}
+}
+
+// Probabilidad condicional de compra directa. Una consulta no consume azar ni
+// cambia el mercado. En cada búsqueda se reutilizan los cálculos de cada club.
+function scoutingContext(to){
+ const projected=!windowOpen(),standings=projected?[]:pro().standings
+ if(projected)for(let d=1;d<=13;d++)rank(d).forEach((i,n)=>standings[i]=n+1)
+ const roles=[],starters=[],sent=new Set(pro().offers.filter(o=>o.to===to).map(o=>o.k))
+ const context={standings,role:i=>roles[i]??=need(i)}
+ return p=>{
+  const from=p.i
+  const blocked=reason=>({chance:0,reason})
+  if(from===to)return {chance:null,reason:'En tu plantel'}
+  if(p.o>stats[to].o+10)return blocked('Global demasiado alto')
+  if(!projected&&(p.moved||sent.has(p.k)))return blocked(p.moved?'Ya cambió de club':'Ya hay una oferta')
+  if(C(to).cash<(from<0?fee(p):p.v))return blocked('Falta presupuesto')
+  if(!eligible(to,null,p,projected))return blocked('Sin cupo de llegada')
+  if(from>=0){
+   if(!eligible(from,p,null,projected))return blocked('Salida protegida')
+   const xi=starters[from]??=new Set(lineup(from,'L'))
+   if(C(from).accept&&sellerRatio(to,p,xi.has(p.k),null)>1)return blocked('Exige una oferta mayor')
+  }
+  const margin=interestMargin(to,p,context)
+  // El motor elige uno de los 22 enteros de -9 a +12 con la misma probabilidad.
+  const chance=Math.round(100*clamp(13-Math.ceil(-margin),0,22)/22)
+  return {chance,reason:!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima':'Al valor de mercado'}
+ }
 }

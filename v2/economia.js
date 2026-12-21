@@ -1,11 +1,13 @@
-// Las capacidades pertenecen al club y se guardan por ID FIFA. La división solo
-// determina la simulación inicial y la tarifa vigente, nunca el aforo posterior.
+// Las capacidades pertenecen al club y se guardan por ID FIFA. La simulación se conserva
+// para identificar los aforos de partidas anteriores y respetar importaciones y obras.
 const stadiumRanges=[[40,95],[30,65],[25,55],[20,45],[18,38],[15,32],[12,28],[10,24],[8,20],[7,17],[5,14],[4,11],[3,9]]
 const ticketRates=[55,45,35,28,24,20,17,15,13,11,7,5]
 const fifaIndex=new Map(teams.map((t,i)=>[String(t[3]),i]))
 const venue=i=>pro().stadiums[teams[i][3]]
 const validSeats=x=>Number.isSafeInteger(x)&&x>0&&x<=1000000
-function initialCapacity(i){
+const venueData=i=>sedesLUF[teams[i][3]]
+const initialCapacity=i=>venueData(i)[0]
+function legacyCapacity(i){
  const rank=catalogo[i][4],d=teams[rank][2]
  const [min,max]=stadiumRanges[d-1]
  // Partidas y navegadores distintos reciben el mismo estadio inicial.
@@ -14,12 +16,20 @@ function initialCapacity(i){
 }
 function ensureVenues(u){
  if(u.stadiums===undefined){
+  u.venueVersion=1
   u.stadiums=Object.fromEntries(ids.map(i=>[teams[i][3],initialCapacity(i)]))
   // La beta anterior ya descontó la jornada de liga al aplazar.
   for(const [id,teams] of Object.entries(u.frozen||{}))if(id.startsWith('L-'))teams[0].charged=true
  }
  const a=u.stadiums
  if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length!==ids.length||ids.some(i=>!validSeats(a[teams[i][3]])))throw Error('Capacidades de estadio inválidas')
+ if(!u.venueVersion){
+  for(const i of ids){
+   const id=teams[i][3],c=u.clubs[i]
+   if(a[id]===legacyCapacity(i)&&!c.work&&!c.ledger.some(m=>m[5]==='obra'))a[id]=initialCapacity(i)
+  }
+  u.venueVersion=1
+ }
 }
 function parseCapacityTSV(text){
  const [header,...rows]=text.replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/)
@@ -48,8 +58,8 @@ function valueSnapshot(){
 }
 function contract(i,books){
  const expense=Math.round(books.values[i]*.005),maximum=books.max[div(i)]
- const pct=clamp(dec(35+stats[i].o-series[i][0][0]),0,100)
- const solidarity=maximum/4000
+ const pct=clamp(dec(40+stats[i].o-series[i][0][0]),0,100)
+ const solidarity=maximum*7/20000
  const sponsor=Math.round(expense*Math.round(pct*1000)/100000+solidarity)
  return {expense,pct,solidarity,sponsor,net:sponsor-expense}
 }

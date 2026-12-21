@@ -5,7 +5,7 @@ for(const i of ids){
  if(teams[i][3]!==fid)throw Error('ID de club incorrecto')
  teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
 }
-pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos')
+pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores')
 let rebuilding=false
 const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
 const randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[randomInt(0,a.length-1)]
@@ -16,7 +16,7 @@ const positions=['POR','LD','LI','DFC','DFC','MC','MC','MCO','MD','MI','DC']
 const options20={POR:['POR'],LD:['LD','LI','DFC','MCD MC'],LI:['LI','LD','DFC','MCD MC'],DFC:['DFC','MC','LD LI'],MC:['MC MCD','MCO','MD MI','DFC'],MCO:['MCO','MC','DC','MD MI','ED EI'],MD:['MD ED MCO','MI EI','MC','DC'],MI:['MI EI MCO','MD ED','MC','DC'],DC:['DC','EI ED','MCO']}
 const attack={POR:0,DFC:.05,LD:.25,LI:.25,MCD:.2,MC:.5,MCO:.8,ED:.85,MD:.85,MI:.85,EI:.85,DC:.95}
 const natural=(p,r)=>options20[r][0].split(' ').includes(p.pos)||p.extra.includes(r)
-function emptySeason(){return {min:0,g:0,a:0,apps:0,y:0,r:0,marks:0,giant:0}}
+function emptySeason(){return {min:0,g:0,a:0,apps:0,y:0,r:0,marks:0,giant:0,cs:0,splits:{}}}
 function initializePro(){
  const clubs=ids.map(i=>({ids:[],cash:catalogo[i][2],ledger:[],base:teams[i][1],buy:0,sell:0,games:0,gf:0,ga:0,big:0,stage:0,auto:true,accept:true}))
  const players=fichas.map(([id,n,o,i,pos,age,nat,v],k)=>{
@@ -24,7 +24,7 @@ function initializePro(){
   const cap=o<65?randomInt(73,79)+(age<=23?5:0):Math.min(99,o+randomInt(10,20))
   return {k,i,o,pos,age,v,cap,extra:[],learn:{},years:i<0?0:randomInt(1,3),m:50,energy:100,hurt:0,ban:{},yellow:{},last:[],peak:0,idle:0,change:0,period:[0,0,0,0],...emptySeason()}
  })
- state.pro={format:2,j:0,players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
+ state.pro={format:2,j:0,statCoverage:{prior:0,mixed:false},players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
  ensureVenues(pro())
 }
 function validatePro(p){
@@ -164,6 +164,12 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   let mark=clamp(Math.round((6.2+Math.sign(f-a)*.35+impact+b.g*.85+b.a*.5-b.r*1.8-b.y*.22+clamp(diff/24,-.4,.7)+(p.m-50)/130-penalty(p,r)*.1+Math.random()*1.6-.8)*10)/10,1,10)
   p.last.push(mark);if(p.last.length>5)p.last.shift()
   p.g+=b.g;p.a+=b.a;p.y+=b.y;p.r+=b.r;p.apps++;p.min+=min;p.marks+=mark
+  const clean=Number(r==='POR'&&min>=60&&a===0)
+  p.cs+=clean
+  // Mantener la división del partido, aun si el jugador se transfiere.
+  const line=p.splits[t==='L'?'L'+div(i):t]??=[0,0,0,0,0,0,0,0]
+  line[0]++;line[1]+=min;line[2]+=b.g;line[3]+=b.a;line[4]+=Math.round(mark*10)
+  line[5]+=b.y;line[6]+=b.r;line[7]+=clean
   p.m=dec(clamp(p.m+Math.sign(f-a)*3+impact*6+(mark-6.5)*1.5,0,100))
   p.energy=clamp(p.energy-Math.round(min*(r==='POR'?.12:.29)),0,100)
   const q=p.period;q[0]+=min;q[1]+=mark*min;q[2]++
@@ -176,4 +182,27 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
  }
  if(manual||fav(i))pro().logs.unshift([key,side,i,results])
  if(pro().logs.length>300)pro().logs.pop()
+}
+
+// Las actas recientes son parciales. Solo se puede separar el historial previo
+// si todos los partidos fueron de liga y no hubo movimientos de plantel.
+function upgradeSplits(){
+ const u=pro()
+ if(u.statCoverage){
+  if(!Number.isInteger(u.statCoverage.prior)||u.statCoverage.prior<0||typeof u.statCoverage.mixed!=='boolean')throw Error('Cobertura de estadísticas inválida')
+  for(const p of P()){
+   if(!Number.isInteger(p.cs)||p.cs<0||p.cs>p.apps||!p.splits||typeof p.splits!=='object'||Array.isArray(p.splits))throw Error('Estadísticas inválidas')
+   for(const [key,line] of Object.entries(p.splits)){
+    if(!/^(L([1-9]|1[0-3])|K|F|C)$/.test(key)||!Array.isArray(line)||line.length!==8||line.some(x=>!Number.isSafeInteger(x)||x<0)||line[7]>line[0])throw Error('Desglose inválido')
+   }
+  }
+  return
+ }
+ const mixed=log13.some(e=>e.type!=='league')||u.deals.some(d=>d[0]===season())
+ u.statCoverage={prior:log13.length,mixed}
+ for(const p of P()){
+  p.splits={}
+  p.cs=0
+  if(!mixed&&p.apps&&p.i>=0)p.splits['L'+div(p.i)]=[p.apps,p.min,p.g,p.a,Math.round(p.marks*10),p.y,p.r,0]
+ }
 }
