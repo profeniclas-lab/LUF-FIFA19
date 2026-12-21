@@ -36,7 +36,7 @@ for(let year=1;year<=5;year++){
   assert.equal(c.cash,before[i]+sum(rows.map(m=>m[3])))
   assert.equal(rows.filter(m=>m[5]==='principal').length,played[i])
   assert.equal(rows.filter(m=>m[5]==='plantel').length,played[i])
-  assert.equal(contract(i,{values:{[i]:0},max:Array(14).fill(0)}).pct,45)
+  assert.equal(contract(i,{values:{[i]:0},max:Array(14).fill(0)}).pct,35)
  }
  const balances=ids.map(i=>C(i).cash).sort((x,y)=>x-y)
  console.log(JSON.stringify({year,matches,negative,after:balances.filter(v=>v<0).length,median:balances[325],max:balances[650],min:balances[0]}))

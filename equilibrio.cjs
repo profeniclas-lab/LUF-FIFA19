@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm')
-const code=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const code=fs.readFileSync(__dirname+'/v1/index.html','utf8').split('<script>')[1].split('</script>')[0]
 const ui={}
 vm.runInNewContext(code+`
 let rng=190651

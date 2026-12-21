@@ -48,8 +48,8 @@ function valueSnapshot(){
 }
 function contract(i,books){
  const expense=Math.round(books.values[i]*.005),maximum=books.max[div(i)]
- const pct=clamp(dec(45+stats[i].o-series[i][0][0]),0,100)
- const solidarity=maximum/2000
+ const pct=clamp(dec(35+stats[i].o-series[i][0][0]),0,100)
+ const solidarity=maximum/4000
  const sponsor=Math.round(expense*Math.round(pct*1000)/100000+solidarity)
  return {expense,pct,solidarity,sponsor,net:sponsor-expense}
 }
@@ -86,8 +86,8 @@ function matchInterest(i,j,rankings,cup,t){
 function gateFor(x,y,kind,d,rankings){
  const cup=kind==='K'?dates[d].c:-1
  const neutral=cup===9||(kind==='F'&&d===cupFav.length+3)
- const host=neutral&&venue(y)>venue(x)?y:x
- const cap=venue(host),price=ticketRates[div(host)-1],t=kind==='L'||kind==='K'?d:events.length
+ const host=neutral&&openSeats(y)>openSeats(x)?y:x
+ const cap=openSeats(host),price=ticketRates[div(host)-1],t=kind==='L'||kind==='K'?d:events.length
  const home=matchInterest(x,y,rankings,cup,t)
  const percent=neutral?Math.round((home+matchInterest(y,x,rankings,cup,t))/2):home
  const crowd=Math.round(cap*percent/100),total=crowd*price
@@ -96,6 +96,11 @@ function gateFor(x,y,kind,d,rankings){
  return {cap,price,percent,crowd,total,receipts:[local,total-local]}
 }
 function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
+ if(kind==='L'&&n===0&&!C(i).work){
+  const recent=C(i).homeCrowds??=[]
+  recent.push(gate.percent)
+  if(recent.length>5)recent.shift()
+ }
  const {pct,sponsor,expense}=contract(i,book)
  const name=kind==='K'?labels[dates[d].c]:kind==='L'?'Liga J'+dates[d].j:kind==='C'?'Campeones J'+(d+1):'Favoritos '+tfTitle(d)
  const event=(lateKey?'Aplazado · ':'')+name+' · '+nameOf(j)
@@ -135,4 +140,75 @@ function closeSportContracts(){
    a.forEach((i,k)=>pay(i,a,k+1,i===cupFav.winner?'Campeón de Favoritos':'Favoritos · Grupo '+tfNames[g]+' · '+(k+1)+'º',awardRate(k+1,true,i===cupFav.winner,4),.25))
   }
  }
+}
+
+// Capacidad registrada, distinta del aforo utilizable durante la obra.
+const constructionPlans=[
+ {seats:1000,cost:3000000,days:5},
+ {seats:2500,cost:8000000,days:10},
+ {seats:5000,cost:18000000,days:15},
+ {seats:10000,cost:40000000,days:25},
+ {seats:20000,cost:90000000,days:40}
+]
+const maxVenue=120000
+const openSeats=i=>C(i).work?Math.floor(venue(i)*.9):venue(i)
+const managedVenue=i=>C(i).venueMode?C(i).venueMode==='auto':!fav(i)
+function mayBuild(i,plan){
+ return !!plan&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan.cost
+}
+function beginWork(i,index){
+ const plan=constructionPlans[index]
+ if(!mayBuild(i,plan))return false
+ const c=C(i)
+ money(i,-plan.cost,'Obra · +'+plan.seats+' localidades',pro().j,'obra')
+ c.work={index,left:plan.days}
+ c.homeCrowds=[]
+ note20(nameOf(i)+' amplía su estadio en '+plan.seats+' localidades. Durante las obras usará el 90 % del aforo.')
+ return true
+}
+function progressVenues(){
+ for(const i of ids){
+  const c=C(i)
+  if(c.work){
+   if(--c.work.left===0){
+    const plan=constructionPlans[c.work.index]
+    pro().stadiums[teams[i][3]]+=plan.seats
+    delete c.work
+    note20(nameOf(i)+' inauguró '+plan.seats+' localidades. Aforo total de '+venue(i)+'.')
+   }
+   continue
+  }
+  if(!managedVenue(i)||c.homeCrowds?.length!==5||avg(c.homeCrowds)<85)continue
+  // Conservar margen para fichajes y mantenimiento tras una ampliación.
+  const reserve=Math.max(c.cash*.75,teamValue(i)*.005*10)
+  const index=constructionPlans.findLastIndex(p=>mayBuild(i,p)&&c.cash-p.cost>=reserve)
+  if(index>=0)beginWork(i,index)
+ }
+}
+function validateInvestment(c,stadium){
+ if(c.venueMode!==undefined&&!['auto','manual'].includes(c.venueMode))throw Error('Gestión del estadio inválida')
+ if(c.homeCrowds!==undefined&&(!Array.isArray(c.homeCrowds)||c.homeCrowds.length>5||c.homeCrowds.some(v=>!Number.isInteger(v)||v<20||v>100)))throw Error('Asistencia inválida')
+ if(c.work){
+  const {index,left}=c.work,plan=constructionPlans[index]
+  if(!Number.isInteger(index)||!plan||!Number.isInteger(left)||left<1||left>plan.days||stadium+plan.seats>maxVenue)throw Error('Obra incompatible con la capacidad del estadio')
+ }
+}
+const priceOfTraining=target=>target>=90?1000000:target>=80?750000:target>=70?500000:250000
+function trainingQuote(p){
+ const target=dec(p.o+1),price=priceOfTraining(target)
+ const blocked=p.i<0?'Necesita un club':target>p.cap||target>99?'El punto completo superaría su potencial':C(p.i).cash<price?'Saldo insuficiente':''
+ return {target,price,blocked}
+}
+function trainPlayer(k){
+ const p=P()[k]
+ if(!p)return false
+ const {target,price,blocked}=trainingQuote(p)
+ if(blocked)return false
+ const i=p.i,old=teamStrength(i),before=p.o
+ money(i,-price,'Entrenamiento · '+playerName(k)+' · '+before+' → '+target,pro().j,'entreno')
+ p.o=target
+ if(!p.peak&&p.o===p.cap)p.peak=season()*3+pro().j/30
+ revalue(p)
+ updateStrength(i,old)
+ return true
 }

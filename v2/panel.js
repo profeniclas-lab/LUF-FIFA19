@@ -25,7 +25,7 @@ async function welcome(){
  await save()
  return false
 }
-function migrationPanel(){return '<article><h2>Preferencias de LUF 1.4</h2><p>Usá una copia anterior para traer favoritos, colores, escudos y rivalidades. La partida deportiva sigue intacta.</p><input type=file accept=".json" onchange="importPrefs(this)"></article>'}
+function migrationPanel(){return '<article><a style="color:#74efd1" href="../v1/index.html">Abrir LUF 1.4</a><h2>Preferencias de LUF 1.4</h2><p>Usá una copia anterior para traer favoritos, colores, escudos y rivalidades. La partida deportiva sigue intacta.</p><input type=file accept=".json" onchange="importPrefs(this)"></article>'}
 async function importPrefs(el){
  try{const old=JSON.parse(await el.files[0].text());if(confirm('¿Importar preferencias anteriores?')){migrate20(old);change20()}}catch{alert('Copia incompatible')}
 }
@@ -35,7 +35,7 @@ const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
 function profile20(k){
  const p=P()[k]
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+esc(fichas[k][6])+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+place20(p.i)+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
- tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
+ trainingCard(p)+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
  (windowOpen()&&p.i!==focus20?tag20('Ofertar desde '+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+'</p>').join('')+tag20('Cerrar','box.close()')
@@ -82,7 +82,7 @@ function export20(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/tab-separated-values'}));a.download='LUF-cambios-T'+season()+'-J'+pro().j+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 const number20=x=>x.toLocaleString('es-AR')
-const financeTypes={principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',otros:'Mercado y anteriores'}
+const financeTypes={principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',otros:'Mercado y anteriores'}
 let ledgerYear=0,ledgerFilter='',ledgerPage=0
 function exportSeats(){
  const rows=seedOrder.map(i=>[teams[i][3],nameOf(i),venue(i)].join('\t'))
@@ -98,9 +98,12 @@ async function importSeats(input){
  try{
   const changes=parseCapacityTSV(await file.text())
   const modified=Object.keys(changes).filter(k=>changes[k]!==pro().stadiums[k])
+  if(modified.some(k=>C(fifaIndex.get(k)).work))throw Error('Esperá a que termine la obra del estadio que querés actualizar.')
+  if(modified.some(k=>changes[k]>maxVenue))throw Error('El aforo máximo es de 120.000.')
   if(!modified.length)return alert('Las capacidades ya coinciden.')
   if(!confirm('¿Actualizar '+modified.length+' estadios para los próximos partidos? Los resultados y las recaudaciones anteriores se conservan.'))return
   pro().stadiums={...pro().stadiums,...changes}
+  for(const id of modified)C(fifaIndex.get(id)).homeCrowds=[]
   await save()
   render()
  }catch(error){alert('No se pudo importar la tabla. '+error.message)}
@@ -121,7 +124,7 @@ function financeLedger(i){
 }
 function finance20(i){
  const c=C(i),books=valueSnapshot(),{pct,expense,solidarity,sponsor,net}=contract(i,books),{initial,goal}=sportTarget(i)
- const price=ticketRates[div(i)-1],seats=venue(i),form=formAttendance(fanState[i]),occupancy=clamp(70+form,20,100)
+ const price=ticketRates[div(i)-1],seats=openSeats(i),form=formAttendance(fanState[i]),occupancy=clamp(70+form,20,100)
  const last=c.ledger.findLast(m=>m[6])
  const primary='<article class="income20"><small>CONTRATO · TEMPORADA '+season()+'</small><h2>'+number20(pct)+' % del gasto</h2>'+
  '<p>Global inicial '+ovr(series[i][0][0])+' → '+ovr(stats[i].o)+' actual</p>'+
@@ -136,10 +139,10 @@ function finance20(i){
  (last?'<p>Último reparto · '+number20(last[6][0])+' asistentes · '+cash20(last[3])+'</p>':'')+'</article>'
  return '<div class="money20"><div class=cards>'+[['Saldo disponible',cash20(c.cash)],['Valor del plantel',cash20(books.values[i])],['Gasto por partido',cash20(expense)]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
  (c.cash<0?'<article class=loss>Saldo negativo. Podés vender, pero no asumir nuevos gastos de pases.</article>':'')+
- '<div class="pair20">'+primary+stadium+'</div>'+
+ '<div class="pair20">'+primary+stadium+'</div>'+expansionCard(i)+
  '<details><summary>Estadios · Exportar o actualizar capacidades</summary><p>Descargá la tabla y editá la columna capacidad. Se admite un TSV completo o parcial con id_club_fifa y capacidad entera. La corrección se aplica a los partidos futuros sin tocar el saldo.</p>'+
  tag20('Descargar TSV','exportSeats()')+' <label>Actualizar desde TSV <input type=file accept=".tsv,text/tab-separated-values" onchange="importSeats(this)"></label></details>'+
- '<details><summary>Cómo se liquidan los partidos</summary><p>La cuota parte del 45 % cada temporada. Cada punto de global permanente ganado o perdido suma o resta un punto porcentual. Se agrega el 10 % del gasto más alto de la división. En cada torneo se cobra y se paga mantenimiento al disputar un partido. Los descansos quedan fuera y los aplazados se liquidan al resolverse.</p>'+
+ '<details><summary>Cómo se liquidan los partidos</summary><p>La cuota parte del 35 % cada temporada. Cada punto de global permanente ganado o perdido suma o resta un punto porcentual. Se agrega el 5 % del gasto más alto de la división. En cada torneo se cobra y se paga mantenimiento al disputar un partido. Los descansos quedan fuera y los aplazados se liquidan al resolverse.</p>'+
  '<p>La asistencia parte del 70 % y se limita al 20–100 %. Influyen los clásicos, los primeros cuatro, la lucha por el título, el ascenso y la permanencia, las fases decisivas y las rachas. Una goleada en contra o perder un clásico resta 10 puntos en la fecha siguiente. Cada cinco partidos sin ganar restan 5 puntos adicionales.</p>'+
  '<p>El local recibe el 100 % en liga, 60 % en Copa y 70 % en Favoritos y Campeones. El visitante recibe el resto. En finales neutrales se divide por mitades.</p></details>'+
  '<details><summary>Patrocinio deportivo · Objetivo inicial '+initial+'º</summary><p>Plantel de referencia actual en la división · '+cash20(books.max[div(i)])+'. El importe definitivo se calcula al renovar, antes de los vencimientos.</p>'+
@@ -170,7 +173,7 @@ function proView(){
  const youth=ids.map(h=>[h,sum(squad(h).filter(p=>p.age<=23).map(p=>p.change))]).sort((a,b)=>b[1]-a[1])
  return bar+'<article><h2>'+place20(i)+'</h2>Prioridad de contratación · '+need(i)+'<p>'+s.filter(p=>p.years===1).length+' contratos por vencer · '+s.filter(p=>p.request).length+' solicitudes de salida · '+s.filter(p=>p.hurt).length+' lesionados</p></article><h2>Desarrollo juvenil · última apertura</h2>'+table('Puesto|Club|Evolución hasta 23 años',youth.map(([k,v],n)=>row20(n+1,club(k),dec(v))).join(''))
  }
- return bar+'<h2>Once de liga · 4-2-3-1</h2><div class=pitch20>'+[ [10],[9,7,8],[5,6],[2,3,4,1],[0] ].map(line=>'<div>'+line.map(n=>'<span><small>'+positions[n]+'</small>'+(xi[n]==null?'Vacante':who(xi[n]))+'</span>').join('')+'</div>').join('')+'</div><h2>Plantel · '+s.length+'</h2>'+list20(s,true)+'<h2>Actas recientes de Favoritos y FIFA</h2>'+pro().logs.filter(x=>x[2]===i).slice(0,10).map(([key,n,i,rows])=>'<details><summary>'+label13(key[0],+key.split('-')[1])+'</summary>'+table('Jugador|Min|Nota|G|A|TA|TR|Lesión',rows.map(([k,...a])=>row20(who(k),...a)).join(''))+'</details>').join('')
+ return bar+'<p>Elegí un jugador para ver su ficha o entrenarlo por un punto de global.</p><h2>Once de liga · 4-2-3-1</h2><div class=pitch20>'+[ [10],[9,7,8],[5,6],[2,3,4,1],[0] ].map(line=>'<div>'+line.map(n=>'<span><small>'+positions[n]+'</small>'+(xi[n]==null?'Vacante':who(xi[n]))+'</span>').join('')+'</div>').join('')+'</div><h2>Plantel · '+s.length+'</h2>'+list20(s,true)+'<h2>Actas recientes de Favoritos y FIFA</h2>'+pro().logs.filter(x=>x[2]===i).slice(0,10).map(([key,n,i,rows])=>'<details><summary>'+label13(key[0],+key.split('-')[1])+'</summary>'+table('Jugador|Min|Nota|G|A|TA|TR|Lesión',rows.map(([k,...a])=>row20(who(k),...a)).join(''))+'</details>').join('')
 }
 // El detalle solo se abre al registrar un partido manual de FIFA.
 function detailsFor(key,x,y){
@@ -225,4 +228,49 @@ function detailsFor(key,x,y){
   }catch(err){return alert(err.message)}
   submit.call(form,e)
  }
+}
+
+function trainingCard(p){
+ if(p.i<0)return '<p>Los jugadores libres pueden entrenar cuando los contrate un club.</p>'
+ const q=trainingQuote(p)
+ return '<div class="investment20"><small>ENTRENAMIENTO INDIVIDUAL · '+place20(p.i)+'</small>'+
+  '<h3>Global '+number20(p.o)+(q.target<=p.cap?' → '+number20(q.target):'')+' · Potencial '+p.cap+'</h3>'+
+  '<p>Saldo del club <b>'+cash20(C(p.i).cash)+'</b></p>'+
+  (q.blocked?'<p>'+q.blocked+'.</p>':tag20('Entrenar +1 · '+cash20(q.price),'buyTraining('+p.k+')','go'))+
+  '<details><summary>Tarifas por global alcanzado</summary><p>Hasta 69 · €250.000<br>70–79 · €500.000<br>80–89 · €750.000<br>90–99 · €1.000.000</p>Se aplica un punto completo de inmediato, sin superar el potencial. El costo se registra en Finanzas.</details></div>'
+}
+function buyTraining(k){
+ const p=P()[k],q=trainingQuote(p)
+ if(q.blocked)return alert(q.blocked)
+ if(!confirm('¿Entrenar a '+playerName(k)+' de '+number20(p.o)+' a '+number20(q.target)+' por '+cash20(q.price)+'? '+nameOf(p.i)+' quedará con '+cash20(C(p.i).cash-q.price)+'.'))return
+ if(!trainPlayer(k))return alert('No se pudo registrar el entrenamiento.')
+ save();refreshed();profile20(k)
+}
+function setVenueMode(i,mode){
+ C(i).venueMode=mode
+ change20()
+}
+function orderExpansion(i,index){
+ const plan=constructionPlans[index]
+ if(!mayBuild(i,plan))return alert('Revisá el saldo, el aforo máximo y las obras en curso.')
+ if(!confirm('¿Invertir '+cash20(plan.cost)+' en '+number20(plan.seats)+' localidades para '+nameOf(i)+'? Durante '+plan.days+' jornadas de Liga Universal el aforo bajará al 90 %. Saldo restante de '+cash20(C(i).cash-plan.cost)+'.'))return
+ if(beginWork(i,index))change20()
+}
+function expansionCard(i){
+ const c=C(i),work=c.work,cap=venue(i),automatic=managedVenue(i),last=c.homeCrowds||[]
+ const status=work?'Obra en curso':cap>=maxVenue?'Aforo máximo alcanzado':'Ampliar estadio'
+ let h='<div class="investment20"><div class="bar"><h3>'+status+'</h3><label>Gestión de obras <select onchange="setVenueMode('+i+',this.value)">'+op20('manual','Manual',!automatic)+op20('auto','Automática',automatic)+'</select></label></div>'
+ if(work){
+  const plan=constructionPlans[work.index]
+  h+='<p>'+number20(openSeats(i))+' localidades disponibles durante las obras · '+number20(cap+plan.seats)+' al finalizar</p>'+
+   '<progress aria-label="Avance de la obra" value="'+(plan.days-work.left)+'" max="'+plan.days+'"></progress>'+
+   '<p>Quedan '+work.left+' de '+plan.days+' jornadas de Liga Universal. Ya se pagaron '+cash20(plan.cost)+'.</p>'
+ }else if(cap<maxVenue){
+  h+='<p>Una obra por vez · Aforo temporal del 90 % · Máximo de 120.000</p><div class="plans20">'+constructionPlans.map((plan,index)=>{
+   const disabled=!mayBuild(i,plan)
+   return '<button '+(disabled?'disabled':'onclick="orderExpansion('+i+','+index+')"')+'><strong>+'+number20(plan.seats)+'</strong><small>'+plan.days+' jornadas</small><b>'+cash20(plan.cost)+'</b><small>'+(cap+plan.seats>maxVenue?'Excede 120.000':disabled?'Falta saldo':'Iniciar obra')+'</small></button>'
+  }).join('')+'</div>'
+ }
+ if(automatic)h+='<p>La gestión automática necesita al menos 85 % de ocupación media en las últimas cinco localías de liga. Conserva el 75 % del saldo y al menos diez partidos de mantenimiento. Promedio actual · '+(last.length?number20(dec(avg(last)))+' %':'Sin datos')+' ('+last.length+'/5).</p>'
+ return h+'</div>'
 }

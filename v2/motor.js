@@ -33,6 +33,7 @@ function validatePro(p){
  if(p.format!==2||p.players.length!==fichas.length||p.clubs.length!==651||!Number.isInteger(p.j)||p.j<0||p.j>102)throw Error('Base incompatible')
  const seen=new Set()
  p.clubs.forEach((c,i)=>{
+  validateInvestment(c,p.stadiums[teams[i][3]])
   if(c.ids.length<18||c.ids.length>33||!Number.isFinite(c.cash))throw Error('Plantel')
   for(const k of c.ids){if(seen.has(k)||p.players[k].i!==i)throw Error('Vínculo');seen.add(k)}
  })

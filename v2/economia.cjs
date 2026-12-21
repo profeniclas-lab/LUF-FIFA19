@@ -8,15 +8,15 @@ const tests=async function(){
  save=()=>persist13()
  const a=ids.find(i=>nameOf(i)==='Real Madrid'),b=ids.find(i=>nameOf(i)==='Al Nassr'),fid=teams[a][3]
  const books=valueSnapshot(),q=contract(a,books)
- assert.equal(q.pct,45)
- assert.equal(q.sponsor,2903643)
- assert.equal(contract(b,books).sponsor,943015)
+ assert.equal(q.pct,35)
+ assert.equal(q.sponsor,2111740)
+ assert.equal(contract(b,books).sponsor,586808)
  const biggest=squad(a)[0]
  biggest.v+=10000000
- assert.equal(contract(b,valueSnapshot()).solidarity,532935)
+ assert.equal(contract(b,valueSnapshot()).solidarity,266467.5)
  biggest.v-=10000000
  award(a,-.5,17)
- assert.equal(contract(a,books).pct,44.5)
+ assert.equal(contract(a,books).pct,34.5)
  award(a,.5,-17)
  assert.deepEqual(ticketRates,[55,45,35,28,24,20,17,15,13,11,7,5])
  const ranks=ticketRates.map((_,d)=>rank(d+1))

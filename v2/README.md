@@ -1,6 +1,8 @@
-# LUF 2.0 · Versión de validación
+# LUF 2.0 · Liga Universal de Fútbol
 
-Abrí el archivo `index.html` **de esta carpeta v2** después de extraer el ZIP completo de la rama. Mantené los archivos juntos. La página de la raíz sigue siendo la versión 1.4.
+[Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+
+Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. La versión 2.0 usa la misma clave de guardado que la beta en el mismo navegador y origen.
 
 ## Primera partida
 
@@ -25,7 +27,7 @@ Las ventanas comienzan al cerrar J30, J60 y J90 y terminan al cerrar J34, J64 y 
 
 Abrí **Dirección deportiva → Finanzas** para consultar saldo, contrato, aforo, objetivo y movimientos por temporada o concepto. El nuevo sistema rige desde el siguiente partido. Las partidas de la beta anterior conservan sus saldos, planteles, partidas aplazadas y asientos contables históricos.
 
-- Se descuenta el 0,5 % del valor de la plantilla de cada participante. El patrocinador principal parte del 45 % de ese gasto, con un punto porcentual por cada punto de variación del global permanente desde el comienzo de temporada. El porcentaje se limita al intervalo 0–100 y se reinicia en 45 al comenzar otra temporada. Se suma el 10 % del mayor gasto actual de la división.
+- Se descuenta el 0,5 % del valor de la plantilla de cada participante. El patrocinador principal parte del 35 % de ese gasto, con un punto porcentual por cada punto de variación del global permanente desde el comienzo de temporada. El porcentaje se limita al intervalo 0–100 y se reinicia en 35 al comenzar otra temporada. Se suma el 5 % del mayor gasto actual de la división.
 - La base se toma antes de aplicar el resultado. El efecto de ese partido se verá en el próximo. Las operaciones del mercado y las actualizaciones de los jugadores modifican automáticamente la referencia de la división.
 - Liga, Copa, Campeones y Favoritos generan movimientos al cerrar el partido. En un descanso se omite la liquidación. Un aplazado se liquida al resolverse. En los aplazados de liga de la beta anterior se respeta el gasto ya descontado. Los cargos y los premios se redondean a euros enteros.
 - Los premios anteriores por clasificación se sustituyen por el patrocinador deportivo. Los ingresos comerciales y los derechos de televisión quedan excluidos.
@@ -34,7 +36,27 @@ Abrí **Dirección deportiva → Finanzas** para consultar saldo, contrato, afor
 
 La capacidad inicial se simula por ID FIFA dentro del intervalo de la división de origen. Se mantiene cuando el club cambia de categoría. Las entradas cuestan €55 en primera y €45, €35, €28, €24, €20, €17, €15, €13, €11, €7, €5 en las demás divisiones, en orden descendente.
 
-En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actualizar uno o varios mediante las columnas `id_club_fifa` y `capacidad`. Usá números enteros sin separadores de miles. La importación valida todos los registros antes de aplicar el cambio. Cada recaudación conserva la asistencia, el aforo y la tarifa utilizados en esa fecha. Esta opción sirve para corregir la base de datos. El costo y la duración de las obras de ampliación quedan por definir.
+En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actualizar uno o varios mediante las columnas `id_club_fifa` y `capacidad`. Usá números enteros sin separadores de miles. La importación valida todos los registros antes de aplicar el cambio. Cada recaudación conserva la asistencia, el aforo y la tarifa utilizados en esa fecha. Esta opción sirve para corregir la base de datos. Durante una obra, esperá a la inauguración antes de corregir el aforo de ese estadio.
+
+### Ampliar el estadio
+
+En **Finanzas → Ampliar estadio** podés elegir una inversión o delegar la decisión. Los favoritos empiezan en modo manual y el resto en automático. La elección explícita de cada club se conserva al cambiar de temporada.
+
+| Localidades adicionales | Inversión | Jornadas de Liga Universal |
+|---:|---:|---:|
+| 1.000 | €3.000.000 | 5 |
+| 2.500 | €8.000.000 | 10 |
+| 5.000 | €18.000.000 | 15 |
+| 10.000 | €40.000.000 | 25 |
+| 20.000 | €90.000.000 | 40 |
+
+El pago es al comenzar, con una obra por club y hasta 120.000 localidades. Durante los trabajos se habilita el 90 % del estadio. La Copa, Favoritos, Campeones y los encuentros recuperados no adelantan las obras. La gestión automática evalúa las últimas cinco localías de liga sin obras, requiere una media de ocupación de al menos 85 % y deja en caja al menos el 75 % del saldo anterior y diez gastos de plantel. La sección Noticias registra el inicio y la inauguración.
+
+### Entrenar a un jugador
+
+En **Planteles** o **Jugadores** elegí al futbolista y confirmá **Entrenar +1**. La tarifa depende del global al que llega. Cuesta €250.000 por debajo de 70, €500.000 desde 70, €750.000 desde 80 y €1.000.000 desde 90. Solo se puede comprar un punto completo cada vez, sin superar el potencial ni 99. El club debe disponer de saldo. La mejora modifica el global y la valoración del jugador inmediatamente. La fuerza del club se recalcula según su plantel y el gasto queda en Finanzas. La evolución normal por resultados sigue aplicándose en las aperturas de mercado.
+
+### Asistencia
 
 La asistencia parte del 70 % y queda entre 20 y 100 %. Los modificadores en puntos porcentuales son los siguientes.
 
@@ -86,6 +108,7 @@ La Copa Universal paga €200.000 por superar la preliminar e incrementa el prem
 
 - `node v2/inicio.cjs` prueba la migración con almacenamiento en memoria, el acta individual, las vistas nuevas, la restauración y la generación de TSV.
 - `node v2/economia.cjs` verifica fórmulas, premios, migración de aplazados y actualización de estadios.
+- `node v2/inversiones.cjs` prueba las tarifas, los límites, la restauración y las obras automáticas y manuales.
 - `node v2/balance.cjs` simula cinco temporadas y coteja los movimientos de cada club con sus partidos y saldos.
 - `node v2/prueba.cjs` ejecuta dos temporadas con semilla fija, seis mercados, partidos aplazados, Favoritos, Copa y Campeones. Verifica la integridad de los planteles y que la restauración no aplique los cambios por segunda vez.
 - `python v2/browser.py` requiere Playwright y Chrome. Comprueba los formularios y la persistencia en un navegador de prueba.

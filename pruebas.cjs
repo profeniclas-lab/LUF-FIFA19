@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm')
-const code=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const code=fs.readFileSync(__dirname+'/v1/index.html','utf8').split('<script>')[1].split('</script>')[0]
 const elements={},store={}
 const context={console,URL,document:{getElementById:id=>elements[id]??={showModal(){},close(){}}},localStorage:{setItem:(k,v)=>store[k]=v,getItem:k=>store[k]},confirm:()=>true}
 vm.runInNewContext(code+`
@@ -298,3 +298,8 @@ completeLate('C-0-0',[2,2,1,null]);reload13()
 check8(crown.table[crown.plan[0][0][0]].p===2,'puntos campeones')
 console.log('Aplazados, recuperación, octavos, ánimo, rachas y Campeones OK')
 `,context)
+
+// Cada suite ejecuta los scripts de la versión publicada en un contexto nuevo.
+for(const file of ['inicio.cjs','economia.cjs','inversiones.cjs','prueba.cjs']){
+ require('node:child_process').execFileSync(process.execPath,[__dirname+'/v2/'+file],{stdio:'inherit'})
+}

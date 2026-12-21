@@ -26,3 +26,12 @@ dialog:has(.match20){width:min(800px,95vw)}
 .money20 .card strong{font-size:clamp(16px,1.8vw,26px);overflow-wrap:anywhere}
 .money20 details p{line-height:1.6}
 .money20 td:nth-child(2){white-space:normal;min-width:180px}
+.investment20{background:#13283d;border:1px solid #38536c;border-radius:12px;padding:14px 18px;margin:14px 0;line-height:1.5}
+.investment20 .bar{justify-content:space-between;align-items:center}
+.investment20 h3{margin:5px 0 8px}
+.investment20 progress{width:100%;accent-color:#65e4c5}
+.investment20 .plans20{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.plans20 button{display:grid;text-align:left;gap:4px;padding:14px 12px;border:1px solid #36837a;background:#123d42;color:#efffff;border-radius:10px}
+.plans20 button:hover:enabled{background:#205b59}
+.plans20 button:disabled{background:#18283b;border-color:#30465f;color:#becee1;cursor:default}
+.plans20 strong{font-size:19px}.plans20 button:enabled small:last-child{color:#83f3cc}

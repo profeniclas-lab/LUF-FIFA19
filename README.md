@@ -1,5 +1,17 @@
-# Liga Universal de Fútbol · Edición FIFA 19
-Versión 1.4 | Temporadas sucesivas | 20 de diciembre de 2026
+# Liga Universal de Fútbol · FIFA 19
+
+**[Entrar a LUF 2.0](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+
+La dirección principal abre la versión 2.0. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+
+## Versión 2.0
+
+- 651 clubes, 25.508 jugadores y 13 divisiones.
+- Planteles, alineaciones, mercado, lesiones, campeonatos y resultados de FIFA.
+- Patrocinio principal del 35 % más el 5 % del gasto máximo de la división.
+- Entrenamientos individuales desde la ficha de jugador y ampliación de estadios desde Finanzas.
+
+## Archivo de la versión 1.4
 
 ## Menú de la versión 1.4
 

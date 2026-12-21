@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  import base64
  small=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
  p.route('https://i.postimg.cc/**',lambda route:route.fulfill(status=200,content_type='image/png',body=small))
- p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
+ p.goto(Path(__file__).with_name('v1').joinpath('index.html').resolve().as_uri())
  assert p.evaluate("""()=>{
  const keys=[...document.querySelectorAll('aside [data-page]')].map(b=>+b.dataset.page)
  return keys.length===25 && new Set(keys).size===25 && pages.every((s,i)=>!s||keys.includes(i))

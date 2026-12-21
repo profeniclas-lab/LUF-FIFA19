@@ -45,7 +45,7 @@ function updateStrength(i,old){
  let change=dec(teamStrength(i)-old),before=stats[i].o
  award(i,change,0);C(i).base+=stats[i].o-before
  ;(pro().adjust[journal.length]??=[]).push([i,change])
- series[i][series[i].length-1]=[stats[i].o,stats[i].m]
+ if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
 function discard(p){
  const c=C(p.i);c.ids.splice(c.ids.indexOf(p.k),1)
@@ -169,6 +169,7 @@ function leagueEnd(j){
  const u=pro()
  if(windowOpen())settle()
  u.j=j
+ progressVenues()
  if(j===32&&season()===1)regularize()
  if(opening(j))marketStart(j)
  if(windowOpen())autoMarket()
