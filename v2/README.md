@@ -1,4 +1,4 @@
-# LUF 2.1.0 · Liga Universal de Fútbol
+# LUF 2.1.1 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -17,7 +17,9 @@ En **Partidos** e **Historial** podés buscar por local o visitante, incluso sin
 **Planteles** y **Jugadores** fijan la posición y el nombre al desplazar la tabla. Tocá cualquier encabezado para ordenar la lista completa y repetí el toque para invertir el orden. La flecha de **Ficha del club** abre el equipo seleccionado.
 
 - En **Planteles** aparecen el once probable y las estadísticas. Tocá un jugador para consultar su evolución y seguirlo.
-- En el formulario de resultado abrí **Alineaciones y acontecimientos de FIFA**. Seleccioná los titulares y registrá goles, asistencias, tarjetas, cambios y lesiones. Si indicás que completaste los cambios, las tarjetas y las lesiones, esos hechos dejan de simularse para ese equipo. Los goles faltantes se asignan hasta completar el marcador. La nota siempre se calcula. Los minutos admitidos son 1 a 90.
+- En el formulario de resultado abrí **Alineaciones y acontecimientos de FIFA**. Seleccioná los titulares y registrá goles, asistencias, tarjetas, cambios y lesiones. Si indicás que completaste los cambios, las tarjetas y las lesiones, esos hechos dejan de simularse para ese equipo. Los goles faltantes se asignan hasta completar el marcador. La nota siempre se calcula. Podés anotar un minuto del 1 al 90 o dejarlo vacío. El símbolo ≈ muestra la estimación que se usará al guardar.
+- Podés anotar los goles antes de cargar las sustituciones. En **Cambio**, elegí quién sale y quién entra. A igual minuto, el sistema ordena las acciones del titular antes del cambio y las del suplente después. Si los minutos que escribiste son incompatibles, tocá el aviso para ir a la jugada y revisarlos.
+- El contador de cada equipo incluye los penales convertidos durante el partido y los autogoles del rival. Si supera el marcador, revisá los goles o corregí el resultado. La aplicación conserva las filas del formulario mientras corregís. No sumes los penales de una tanda.
 - POR no se lesiona. El máximo de ausencia por lesión es de veinte partidos del club, sumando torneos. Las sanciones por tarjetas se cumplen en el torneo correspondiente. Las posiciones nuevas requieren 900 minutos y promedio mínimo de 6,5.
 - Las fichas se identifican por ID FIFA. Se incluyen los 7.200 libres y ambos Malcom. Los valores monetarios son de simulación.
 

@@ -127,7 +127,12 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
  }
  xi.forEach((k,n)=>{if(k!==null){minutes.set(k,90);role.set(k,positions[n])}})
  let changes=0
- const replace=(out,k,m)=>{minutes.set(out,m);minutes.set(k,90-m);role.set(k,role.get(out));changes++}
+ const entered=new Map()
+ const leave=(k,m)=>minutes.set(k,m-(entered.get(k)??0))
+ const replace=(out,k,m)=>{
+  leave(out,m);entered.set(k,m);minutes.set(k,90-m)
+  role.set(k,role.get(out));changes++
+ }
  for(const [type,k,m,other] of events)if(type==='sub')replace(k,other,m)
  const touched=new Set(events.flatMap(e=>[e[1],e[3]]))
  for(const k of xi.slice().sort((a,b)=>(P()[a]?.energy||0)-(P()[b]?.energy||0))){
@@ -142,8 +147,8 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
  for(const [type,k,m,other] of events){
   let b=get(k);if(!b)continue
   if(type==='gol'||type==='penal'){b.g++;if(other!=null&&get(other))get(other).a++}
-  if(type==='amarilla'&&++b.y===2){b.r=1;minutes.set(k,m-(xi.includes(k)?0:90-minutes.get(k)))}
-  if(type==='roja'){b.r=1;minutes.set(k,Math.min(minutes.get(k),m-(xi.includes(k)?0:90-minutes.get(k))))}
+  if(type==='amarilla'&&++b.y===2){b.r=1;leave(k,m)}
+  if(type==='roja'){b.r=1;leave(k,m)}
   if(type==='lesión'&&b.p.pos!=='POR')b.h=randomInt(1,20)
  }
  const draw=exclude=>{
@@ -164,7 +169,8 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
    if(p.pos!=='POR'&&Math.random()<.004+(100-p.energy)*.00012+Math.max(0,p.age-32)*.0002)b.h=randomInt(1,Math.random()<.9?5:20)
   }
   const min=minutes.get(k)
-  if(!min)continue
+  // Un suplente puede entrar y marcar en el 90 sin completar un minuto.
+  if(!min&&!entered.has(k))continue
   p.hurt=Math.max(p.hurt,b.h)
   p.yellow[t]=(p.yellow[t]||0)+b.y
   if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}

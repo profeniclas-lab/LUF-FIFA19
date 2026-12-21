@@ -8,10 +8,29 @@ summary{cursor:pointer;color:#8ce3d1;font-weight:650;line-height:1.6}
 .pitch20 small{color:#6ee6bd}
 .loss{color:#ffadad}
 dialog:has(.match20){width:min(800px,95vw)}
-.xi20{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:6px}
+.xi20{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:6px}
 .xi20 label{display:grid;min-width:0}
-.entry20{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;padding-bottom:8px}
-.entry20 select{max-width:min(185px,100%)}.entry20 input{width:65px}
+.match20 select{min-width:0;width:100%;margin-top:0}
+.match20 .xi20 label{gap:4px}
+.match20 .count21{font-weight:650;margin:12px 0}
+.entry20{display:grid;grid-template-columns:minmax(100px,.75fr) 66px repeat(2,minmax(0,1.35fr)) 38px;gap:8px;align-items:end;margin-top:10px;padding:10px;background:#101f32;border:1px solid #30485f;border-radius:10px}
+.entry20 label{display:grid;min-width:0;gap:4px;color:#b0c9da}
+.entry20 [hidden]{display:none}
+.entry20 select,.entry20 input[type=number]{color:#f0f6ff;width:100%;height:40px;padding:5px;font-size:13px;margin:0}
+.entry20 input::placeholder{color:#87dccb;opacity:1}
+.entry20 button{font-size:19px;padding:0;height:40px;color:#ffbdbd}
+.entry20.invalid21{border-color:#f99595}
+.entry20 small{grid-column:1/-1;color:#ffc0b6;line-height:1.5}
+.issues21{margin:12px 0;padding:4px;background:#39252c;border-left:3px solid #ff968c;border-radius:5px}
+.issues21 button{display:block;width:100%;background:transparent;border:0;color:#ffcec2;text-align:left;line-height:1.45;padding:8px}
+.issues21 button::after{content:'  →';color:#ffc968}
+.issues21 button:hover{background:#53313d}
+@media(max-width:740px){
+ .match20{padding:9px}
+ .entry20{grid-template-columns:minmax(0,1fr) 72px 40px;padding:8px}
+ .entry20 button{grid-column:3;grid-row:1}
+ .entry20 label:nth-of-type(n+3){grid-column:1/-1}
+}
 @media(max-width:650px){.pitch20 button.club{padding:2px;font-size:11px}.pitch20 span{padding:3px}.match20 details{padding:4px}}
 .money20 .pair20{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin:16px 0}
 .money20 .income20{display:block;background:linear-gradient(130deg,#19354a,#122237);padding:20px;border:1px solid #305069;border-radius:12px}

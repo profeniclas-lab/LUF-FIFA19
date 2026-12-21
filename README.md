@@ -4,6 +4,11 @@
 
 La dirección principal abre la versión 2.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
+## Versión 2.1.1
+
+- En el acta de FIFA podés cargar los cambios al final y dejar los minutos en blanco para estimarlos.
+- El recuento de goles y los avisos por jugador ayudan a corregir la jugada sin volver a cargar el partido.
+
 ## Versión 2.1.0
 
 - Actas de los últimos 20 partidos por club e histórico de encuentros importantes.

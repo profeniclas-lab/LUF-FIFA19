@@ -323,6 +323,87 @@ function proView(){
  }).join('')+'</div>').join('')
  return bar+'<p>Elegí un jugador para ver su ficha o entrenarlo por un punto de global.</p><h2>Once de liga · 4-2-3-1</h2><div class="pitch20">'+pitch+'</div><h2>Plantel · '+s.length+'</h2><p>Tocá un encabezado para ordenar. Volvé a tocarlo para invertir el orden.</p>'+coverage20()+list20(s,true)+matchSheets20(i)
 }
+// Cada jugador tiene un único intervalo en cancha. Ordenar el ingreso,
+// sus jugadas y la salida permite cargar los cambios al final del formulario.
+function sequenceFifa21(xi,entries){
+ const starters=new Set(),on=new Map(),off=new Map(),yellows=new Map()
+ const fail=(row,msg)=>{throw Object.assign(new Error(msg),{row:row?.index})}
+ for(const k of xi)if(k!==null){
+  if(starters.has(k))fail(null,playerName(k)+' aparece dos veces en el once titular.')
+  starters.add(k)
+ }
+ const rows=entries.map(([type,k,m,b],index)=>({type,k,m,b,index,before:new Set(),limit:m??90}))
+ const leave=row=>{
+  if(off.has(row.k))fail(row,playerName(row.k)+' no puede salir dos veces ni ser sustituido si fue expulsado.')
+  off.set(row.k,row)
+ }
+ for(const row of rows){
+  const {type,k,m,b}=row
+  if(m!=null&&(!Number.isInteger(m)||m<1||m>90))fail(row,'Ingresá un minuto del 1 al 90 o dejalo vacío.')
+  if(type==='sub'){
+   if(on.size>=7)fail(row,'El máximo es de siete cambios por equipo.')
+   if(b==null)fail(row,'Elegí quién entra por '+playerName(k)+'.')
+   if(k===b||starters.has(b)||on.has(b))fail(row,playerName(b)+' ya figura como titular o en otro ingreso.')
+   if((P()[k].pos==='POR')!==(P()[b].pos==='POR'))fail(row,'Un arquero solo puede cambiarse por otro arquero.')
+   on.set(b,row);leave(row)
+  }else if(b!=null&&(type!=='gol'||k===b))fail(row,'Revisá la asistencia de '+playerName(b)+'. El goleador y el asistente deben ser distintos.')
+  if(type==='lesión'&&P()[k].pos==='POR')fail(row,'Los arqueros no se lesionan.')
+  if(type==='roja')leave(row)
+  if(type==='amarilla'){
+   const first=yellows.get(k)
+   if(!first)yellows.set(k,row)
+   else{
+    const [early,late]=(first.m??0)>(m??90)?[row,first]:[first,row]
+    late.before.add(early);leave(late)
+   }
+  }
+ }
+ for(const row of rows){
+  const involved=row.type==='gol'&&row.b!=null?[row.k,row.b]:[row.k]
+  for(const k of involved){
+   const entry=on.get(k),exit=off.get(k),name=playerName(k)
+   if(!entry&&!starters.has(k))fail(row,name+' es suplente. Agregá su ingreso o revisá el once titular.')
+   if(entry){
+    if(row.m!=null&&entry.m!=null&&row.m<entry.m)fail(row,name+' entra en el minuto '+entry.m+' y figura en el '+row.m+'. Revisá los minutos.')
+    row.before.add(entry)
+   }
+   if(exit&&exit!==row){
+    if(row.m!=null&&exit.m!=null&&row.m>exit.m)fail(row,name+' sale en el minuto '+exit.m+' y figura en el '+row.m+'. Revisá los minutos.')
+    exit.before.add(row)
+   }
+  }
+ }
+ // Resolver primero las dependencias. Al empatar los minutos se conserva
+ // este orden, incluso si se cargó el gol del suplente antes de su ingreso.
+ const order=[]
+ function visit(row){
+  if(row.done)return
+  if(row.pending)fail(row,'Revisá los cambios. '+playerName(row.k)+(row.b!=null?' y '+playerName(row.b):'')+' no pueden participar en esa jugada con esos cambios.')
+  row.pending=true
+  for(const prev of row.before)visit(prev)
+  row.done=true;order.push(row)
+ }
+ rows.forEach(visit)
+ // Los minutos escritos son fijos. Propagar sus límites hacia atrás
+ // antes de estimar los que quedaron en blanco.
+ for(let z=order.length-1;z>=0;z--){
+  const row=order[z]
+  for(const prev of row.before){
+   if(prev.m!=null&&prev.m>row.limit)fail(prev,'El minuto '+prev.m+' de '+playerName(prev.k)+' es incompatible con otra jugada del minuto '+row.limit+'. Revisá los cambios.')
+   prev.limit=Math.min(prev.limit,row.limit)
+  }
+ }
+ let changes=0
+ order.forEach((row,z)=>{
+  const start=Math.max(0,...Array.from(row.before,prev=>prev.time))
+  const target=row.type==='sub'?60+4*changes++:Math.round(90*(z+1)/(order.length+1))
+  row.time=row.m??Math.min(row.limit,Math.max(start+1,target))
+ })
+ const minutes=rows.map(row=>row.time)
+ const events=order.sort((a,b)=>a.time-b.time).map(row=>[row.type,row.k,row.time,row.b])
+ return {events,minutes}
+}
+
 // El detalle solo se abre al registrar un partido manual de FIFA.
 function detailsFor(key,x,y){
  const form=$('form'),t=key[0]==='L'&&dates[+key.split('-')[1]].c>=0?'K':key[0]
@@ -332,48 +413,111 @@ function detailsFor(key,x,y){
   const xi=stored?.[n]?.xi||old?.[n]?.xi||lineup(i,t)
   return {all,xi,i}
  })
- const area=document.createElement('details')
+ const area=document.createElement('details'),notice=document.createElement('div')
  area.className='match20'
- area.innerHTML='<summary>Alineaciones y acontecimientos de FIFA</summary><p>Lo que dejes sin completar se simula. En cada gol podés elegir al asistente. Para un cambio elegí primero al que sale.</p>'+sets.map(({i,all,xi},n)=>'<details><summary>'+place20(i)+'</summary><div class=xi20>'+positions.map((r,z)=>'<label>'+r+' <select class="sel'+n+'">'+(xi[z]===null?'<option value="">Vacante</option>':'')+pick20(all.filter(k=>(P()[k].pos==='POR')===(z===0)),xi[z])+'</select></label>').join('')+'</div><div id="ev'+n+'"></div><button type=button id="add'+n+'">+ Acontecimiento</button><p><label><input type=checkbox id="fix'+n+'" '+(stored?.[n]?.fixed?'checked':'')+'> Completé cambios, tarjetas y lesiones</label></p></details>').join('')
+ area.innerHTML='<summary>Alineaciones y acontecimientos de FIFA</summary>'+
+  '<p>El minuto es opcional. Si lo dejás vacío, ≈ indica el minuto estimado. Podés cargar los cambios al final. Los goles que falten se simulan.</p>'+
+  sets.map(({i,all,xi},n)=>'<details><summary>'+place20(i)+' <span id="sum'+n+'"></span></summary>'+
+   '<div class="xi20">'+positions.map((r,z)=>'<label>'+r+' <select class="sel'+n+'">'+(xi[z]===null?'<option value="">Vacante</option>':'')+pick20(all.filter(k=>(P()[k].pos==='POR')===(z===0)),xi[z])+'</select></label>').join('')+'</div>'+
+   '<div id="ev'+n+'"></div><p class="count21" id="count'+n+'"></p><button type="button" id="add'+n+'">+ Acontecimiento</button>'+
+   '<p><label><input type="checkbox" id="fix'+n+'" '+(stored?.[n]?.fixed?'checked':'')+'> Completé cambios, tarjetas y lesiones</label></p></details>').join('')
+ notice.className='issues21';notice.tabIndex=-1;notice.hidden=true
+ notice.setAttribute('aria-live','polite')
+ form.insertBefore(notice,form.querySelector('button.go').closest('p')||form.querySelector('button.go'))
  form.append(area)
- sets.forEach(({all},n)=>{
-  const add=([type,k,m,b]=['gol',sets[n].xi[10]??sets[n].xi[0],1,null])=>{
-   const line=document.createElement('div');line.className='entry20'
-   line.innerHTML='<select>'+['gol','penal','autogol','amarilla','roja','lesión','sub'].map(a=>op20(a,a==='sub'?'Cambio':a,a===type)).join('')+'</select><input aria-label="Minuto" type=number min=1 max=90 required value="'+m+'"><select>'+pick20(all,k)+'</select><select><option value="">Asistente / entra</option>'+pick20(all,b)+'</select><button type=button>×</button>'
-   line.lastChild.onclick=()=>line.remove();$('ev'+n).append(line)
+ sets.forEach(({all,xi},n)=>{
+  const add=([type,k,m,b]=['gol',xi[10]??xi.find(v=>v!=null),null,null])=>{
+   const line=document.createElement('div')
+   line.className='entry20'
+   line.innerHTML='<label>Jugada<select>'+['gol','penal','autogol','amarilla','roja','lesión','sub'].map(a=>op20(a,a==='sub'?'Cambio':a,a===type)).join('')+'</select></label>'+
+    '<label>Minuto<input aria-label="Minuto" type="number" inputmode="numeric" min="1" max="90" placeholder="Auto" value="'+(m??'')+'"></label>'+
+    '<label><span></span><select>'+pick20(all,k)+'</select></label>'+
+    '<label><span></span><select><option value="">Elegir</option>'+pick20(all,b)+'</select></label>'+
+    '<button type="button" aria-label="Quitar acontecimiento">×</button><small hidden></small>'
+   const [kind,actor,other]=line.querySelectorAll('select')
+   function labels(){
+    const sub=kind.value==='sub',goal=kind.value==='gol'
+    actor.parentElement.firstChild.textContent=sub?'Sale':goal?'Goleador':'Jugador'
+    other.parentElement.firstChild.textContent=sub?'Entra':'Asistencia'
+    other.options[0].textContent=sub?'Elegí suplente':'Sin asistencia'
+    other.parentElement.hidden=other.disabled=!sub&&!goal
+   }
+   labels()
+   kind.oninput=()=>{other.value='';labels()}
+   line.querySelector('button').onclick=()=>{line.remove();review()}
+   $('ev'+n).append(line)
   }
-  $('add'+n).onclick=()=>add()
+  $('add'+n).onclick=()=>{add();review()}
   for(const e of stored?.[n]?.events||[])add(e)
  })
+ function review(){
+  const errors=[],data=sets.map(({i},n)=>{
+   const xi=Array.from(form.querySelectorAll('.sel'+n),el=>el.value===''?null:+el.value)
+   const lines=[...$('ev'+n).children]
+   const entries=lines.map(line=>{
+    const [type,min,p,q]=line.querySelectorAll('select,input')
+    min.placeholder='Auto'
+    line.classList.remove('invalid21')
+    line.querySelector('small').hidden=true
+    return [type.value,+p.value,min.value===''?null:+min.value,q.disabled||q.value===''?null:+q.value]
+   })
+   let events=entries
+   try{
+    const resolved=sequenceFifa21(xi,entries)
+    events=resolved.events
+    lines.forEach((line,z)=>{if(entries[z][2]==null)line.querySelector('input').placeholder='≈'+resolved.minutes[z]})
+   }catch(err){
+    const line=lines[err.row]
+    const msg=nameOf(i)+(line?' · Jugada '+(err.row+1):'')+' · '+err.message
+    if(line){
+     line.classList.add('invalid21')
+     const hint=line.querySelector('small')
+     hint.textContent=msg;hint.hidden=false
+    }
+    errors.push({msg,target:line||$('ev'+n).previousElementSibling})
+   }
+   return {xi,events,fixed:$('fix'+n).checked,own:0}
+  })
+  for(const n of [0,1]){
+   const side=data[n],score=$('n'+n),name=nameOf(sets[n].i)
+   side.own=data[1-n].events.filter(e=>e[0]==='autogol').length
+   const goals=side.own+side.events.filter(e=>e[0]==='gol'||e[0]==='penal').length
+   const extra=score.value!==''&&goals>+score.value
+   const count=goals+(score.value===''?'':' de '+score.value)+' goles'
+   $('sum'+n).textContent=' · '+count
+   $('count'+n).textContent=name+' · '+count+(side.own?' · '+side.own+' en contra del rival':'')+(extra?' · Revisá el marcador':'')
+   for(const el of [$('count'+n),$('sum'+n)])el.classList.toggle('loss',extra)
+   if(extra)errors.push({msg:name+' · Sumaste '+goals+' goles y el marcador indica '+score.value+'. Revisá las jugadas o corregí el resultado.',target:score})
+  }
+  notice.hidden=!errors.length
+  notice.replaceChildren()
+  for(const {msg,target} of errors){
+   const link=document.createElement('button')
+   link.type='button';link.textContent=msg
+   link.onclick=()=>{
+    if(area.contains(target)){area.open=true;target.closest('details').open=true}
+    target.scrollIntoView({block:'center'})
+    if(target=== $('n0')||target===$('n1'))target.focus({preventScroll:true})
+   }
+   notice.append(link)
+  }
+  return errors.length?null:data
+ }
+ form.addEventListener('input',review)
+ form.addEventListener('invalid',e=>{
+  if(area.contains(e.target)){area.open=true;e.target.closest('details').open=true}
+ },true)
+ review()
  const submit=form.onsubmit
  form.onsubmit=e=>{
   e.preventDefault()
-  try{
-   const data=sets.map(({all},n)=>{
-    const xi=Array.from(form.querySelectorAll('.sel'+n),el=>el.value===''?null:+el.value)
-    const active=new Set(xi.filter(k=>k!==null)),used=new Set(active)
-    if(active.size!==xi.filter(k=>k!==null).length)throw Error('Hay titulares repetidos.')
-    const events=[...$('ev'+n).children].map(el=>{const [type,min,p,q]=el.children;return [type.value,+p.value,+min.value,q.value===''?null:+q.value]}).sort((a,b)=>a[2]-b[2])
-    let subs=0;const yellow=new Set()
-    for(const [type,k,m,b] of events){
-     if(!active.has(k))throw Error('Revisá quién estaba en cancha en el minuto '+m)
-     if(type==='sub'){
-      if(++subs>7||b==null||used.has(b)||(P()[k].pos==='POR')!==(P()[b].pos==='POR'))throw Error('Sustitución inválida o límite de siete superado.')
-      active.delete(k);active.add(b);used.add(b)
-     }else if(b!=null&&(type!=='gol'||k===b||!active.has(b)))throw Error('Revisá el asistente.')
-     if(type==='lesión'&&P()[k].pos==='POR')throw Error('Los arqueros no se lesionan.')
-     if(type==='roja')active.delete(k)
-     if(type==='amarilla'){if(yellow.has(k))active.delete(k);yellow.add(k)}
-    }
-    return {xi,events,fixed:$('fix'+n).checked,own:0}
-   })
-   for(const n of [0,1]){
-    data[n].own=data[1-n].events.filter(e=>e[0]==='autogol').length
-    if(data[n].own+data[n].events.filter(e=>['gol','penal'].includes(e[0])).length>+$('n'+n).value)throw Error('Los goles registrados superan el marcador.')
-   }
-   if($('pen')&&$('n0').value===$('n1').value&&!$('pen').value)return alert('Elegí el ganador por penales.')
-   pro().details[key]=data
-  }catch(err){return alert(err.message)}
+  const data=review()
+  if(!data){
+   notice.focus({preventScroll:true});notice.scrollIntoView({block:'center'})
+   return
+  }
+  if($('pen')&&+$('n0').value===+$('n1').value&&!$('pen').value)return alert('Elegí el ganador por penales.')
+  pro().details[key]=data
   submit.call(form,e)
  }
 }

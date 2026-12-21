@@ -126,5 +126,56 @@ const test=function(){
  C(buyer).buy=3
  assert.equal(lookup(x).chance,0)
  console.log('OK · fichajes, orden global, filtros por partido, plantel, sedes, migración y cuatro torneos')
+
+ // El usuario anota los goleadores antes que las sustituciones.
+ const hearts=ids.find(i=>nameOf(i)==='Hearts')
+ const player=name=>C(hearts).ids.find(k=>playerName(k)===name)
+ const eleven=['Zander Clark','Michael Smith','Stephen Kingsley','Christophe Berra','Frankie Kent',
+  'Cameron Devlin','Beni Baningime','Steven Naismith','Josh Ginnelly','Barrie McKay','Lawrence Shankland'].map(player)
+ const [craig,stuart,kyle]=['Craig Halkett','Stuart Findlay','Kyle Lafferty'].map(player)
+ assert.ok([...eleven,craig,stuart,kyle].every(Number.isInteger))
+ const [keeperH,smith,kingsley,,,devlin,beni,steven,,,lawrence]=eleven
+ const goals=[
+  ['sub',smith,null,craig],['sub',kingsley,null,stuart],
+  ['gol',steven,null,lawrence],['gol',steven,null,devlin],['gol',lawrence,null,steven],
+  ['gol',kyle,null,lawrence],['gol',devlin,null,lawrence],
+  ['sub',steven,null,kyle],['gol',kyle,null,beni]
+ ]
+ const order=entries=>sequenceFifa21(eleven,entries).events
+ for(const input of [goals,goals.map(([t,k,,o])=>[t,k,1,o])]){
+  const sorted=order(input),change=sorted.findIndex(e=>e[3]===kyle)
+  assert.equal(sorted.filter(e=>e[0]==='gol').length,6)
+  assert.ok(sorted.slice(0,change).every(e=>e[1]!==kyle))
+  assert.ok(sorted.slice(change+1).every(e=>e[1]!==steven&&e[3]!==steven))
+  assert.ok(sorted.every((e,n)=>e[2]>=1&&e[2]<=90&&(!n||e[2]>=sorted[n-1][2])))
+  assert.deepEqual(order(sorted),sorted)
+  if(input[0][2]===1)assert.ok(sorted.every(e=>e[2]===1))
+ }
+ const change=['sub',steven,60,kyle]
+ assert.throws(()=>order([['gol',kyle,30,null],change]),/Kyle Lafferty.*60.*30/)
+ assert.throws(()=>order([['gol',devlin,80,steven],change]),/Steven Naismith.*60.*80/)
+ assert.throws(()=>order([['gol',kyle,60,steven],change]),/cambios/)
+ assert.throws(()=>order([['gol',lawrence,30,kyle]]),/Kyle Lafferty.*suplente/)
+ assert.throws(()=>order([['gol',steven,5,steven]]),/asistencia/)
+ assert.throws(()=>order([['sub',keeperH,46,kyle]]),/arquero/)
+ assert.throws(()=>order([['sub',steven,1,null]]),/quién entra/)
+ assert.throws(()=>order([change,['sub',kyle,74,steven]]),/titular/)
+ assert.throws(()=>order([['roja',devlin,44,null],['gol',lawrence,53,devlin]]),/Cameron Devlin/)
+ assert.throws(()=>order([['amarilla',devlin,60,null],['amarilla',devlin,10,null],['gol',devlin,70,null]]),/Cameron Devlin/)
+ assert.throws(()=>order([['gol',steven,91,null]]),/90/)
+ const mixed=order([['gol',kyle,30,null],['sub',steven,null,kyle],['gol',beni,15,steven]])
+ assert.ok(mixed[1][2]>=15&&mixed[1][2]<=30)
+ const five=order(goals.filter(e=>e[1]!==devlin))
+ const act=events=>playTeam(hearts,'L',events.filter(e=>e[0]==='gol').length,3,0,null,{xi:eleven,events,fixed:true})
+ const log=act(five)
+ assert.equal(sum(log.map(r=>r[3])),5)
+ assert.equal(sum(log.map(r=>r[4])),5)
+ assert.equal(log.find(r=>r[0]===kyle)[3],2)
+ assert.equal(sum(log.map(r=>r[1])),990)
+ const late=act(order([change,['sub',kyle,90,craig],['gol',craig,90,lawrence]]))
+ assert.equal(late.find(r=>r[0]===kyle)[1],30)
+ assert.equal(late.find(r=>r[0]===craig)[3],1)
+ assert.equal(sum(late.map(r=>r[1])),990)
+ console.log('OK · Hearts, cambios, asistencias, minutos automáticos, expulsiones y gol en el 90')
 }
 new Function('assert','document','confirm',code.join('\n')+'\nreturn ('+test.toString()+')()')(assert,doc,()=>true)
