@@ -5,7 +5,7 @@ for(const i of ids){
  if(teams[i][3]!==fid)throw Error('ID de club incorrecto')
  teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
 }
-pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores')
+pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores','Objetivos y comparador')
 let rebuilding=false
 const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
 const randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[randomInt(0,a.length-1)]
@@ -26,6 +26,7 @@ function initializePro(){
  })
  state.pro={format:2,j:0,statCoverage:{prior:0,mixed:false},players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
  ensureVenues(pro())
+ upgradeRecord()
 }
 function validatePro(p){
  ensureVenues(p)
@@ -37,7 +38,11 @@ function validatePro(p){
   if(c.ids.length<18||c.ids.length>33||!Number.isFinite(c.cash))throw Error('Plantel')
   for(const k of c.ids){if(seen.has(k)||p.players[k].i!==i)throw Error('Vínculo');seen.add(k)}
  })
- p.players.forEach((x,k)=>{if(x.k!==k||x.pos!==fichas[k][4]||x.i!==-1&&!seen.has(k)||!Number.isFinite(x.o)||x.o<1||x.o>99||x.extra.some(r=>!positions.includes(r)))throw Error('Jugador')})
+ p.players.forEach((x,k)=>{
+  if([x.ideal,x.idealWindow,x.idealPremium,x.lastWindow].some(n=>n!=null&&(!Number.isSafeInteger(n)||n<0))||
+     x.priceIndex!=null&&(!Number.isFinite(x.priceIndex)||x.priceIndex<=0)||
+     x.honours!=null&&(!Array.isArray(x.honours)||x.honours.some(row=>!Array.isArray(row)||!Number.isInteger(row[0])||!/^(L([1-9]|1[0-3])|F|C|K)-[0-9]+$/.test(row[1])||!teams[row[2]])))throw Error('Historial individual inválido')
+  if(x.k!==k||x.pos!==fichas[k][4]||x.i!==-1&&!seen.has(k)||!Number.isFinite(x.o)||x.o<1||x.o>99||x.extra.some(r=>!positions.includes(r)))throw Error('Jugador')})
 }
 function note20(s){pro().news.unshift('T'+season()+' · J'+pro().j+' · '+s);pro().news.length=Math.min(150,pro().news.length)}
 function money(i,amount,label,j=pro().j,type="otros",gate=null){
@@ -80,6 +85,7 @@ function teamStrength(i){
 }
 function roundBegin(kind,d,games,scores){
  const cup=kind==='L'?dates[d].c:-1,t=cup>=0?'K':kind
+ const batches=beginSelections(t,d,games,scores)
  const ranks=Array.from({length:13},(_,i)=>rank(i+1)),book=valueSnapshot()
  games.forEach(([x,y],k)=>{
   const key=kind+'-'+d+'-'+k,r=scores[k]
@@ -101,10 +107,13 @@ function roundBegin(kind,d,games,scores){
    }
    if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
    if(diff>=4&&f>=a)c.big+=f>a?1:.5
-   playTeam(i,t,f,a,diff,frozen?.[n],detail?.[n],key,n)
+   const rows=playTeam(i,t,f,a,diff,frozen?.[n],detail?.[n],key,n)
+   registerSide(i,j,key,n,r,rows)
+   recordPerformance(batches.get(dayKey(t,d,i)),t,i,j,rows,a,diff)
   }
   delete pro().frozen[key]
  })
+ finishSelections(batches,t,d)
 }
 function playTeam(i,t,f,a,diff,frozen,manual,key,side){
  const pool=(frozen?.ids||C(i).ids).map(k=>P()[k]),xi=manual?.xi||frozen?.xi||lineup(i,t)
@@ -178,10 +187,9 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
    const l=p.learn[r]??=[0,0];l[0]+=min;l[1]+=min*mark
    if(l[0]>=900&&l[1]>=l[0]*6.5){p.extra.push(r);note20(fichas[k][1]+' aprendió a jugar de '+r+' en '+nameOf(i))}
   }
-  results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h])
+  results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h,positions.indexOf(r)])
  }
- if(manual||fav(i))pro().logs.unshift([key,side,i,results])
- if(pro().logs.length>300)pro().logs.pop()
+ return results
 }
 
 // Las actas recientes son parciales. Solo se puede separar el historial previo

@@ -34,6 +34,38 @@ with sync_playwright() as pw:
  p.wait_for_selector('main h1')
  assert p.evaluate('venue(focus20)')==72123
  assert p.evaluate('JSON.stringify(stats)')==a
+ # Comprobaciones sobre la copia de prueba creada por este navegador.
+ p.evaluate('go(4)')
+ assert p.locator('.best21 .club').count()==11
+ assert p.locator('.news21 article').count()>=5
+ p.select_option('#newsDiv','2')
+ assert p.locator('.best21 .club').count()==11
+ p.evaluate('go(28)')
+ p.get_by_text('Editar DT, estadio y rival',exact=True).click()
+ p.fill('#coach21','DT de prueba')
+ p.fill('#stadium21','Estadio de prueba')
+ p.locator('#identity21 .go').click()
+ assert 'Estadio de prueba' in p.locator('main').inner_text()
+ p.evaluate('openClub(focus20)')
+ assert 'DT de prueba' in p.locator('main').inner_text()
+ p.evaluate('go(32)')
+ p.select_option('#compareList0',index=1)
+ p.select_option('#compareList1',index=1)
+ assert p.locator('.compareTable21').is_visible()
+ p.set_viewport_size({'width':390,'height':844})
+ p.evaluate('go(26)')
+ assert p.locator('.pitch20 .global20').count()==11
+ p.evaluate('go(32)')
+ assert p.locator('.compareTable21').is_visible()
+ p.evaluate("profile20(P().find(p=>p.i>=0&&p.i!==focus20&&p.years===1).k)")
+ p.locator('dialog button').filter(has_text='Proponer para').click()
+ assert p.locator('#bonus21').is_visible()
+ assert p.locator('#quote21').is_visible()
+ p.locator('#offer21 button').filter(has_text='Cancelar').click()
+ p.wait_for_function('pendingSaves===0')
+ p.reload()
+ p.wait_for_selector('main h1')
+ assert p.evaluate("C(focus20).venueName==='Estadio de prueba' && C(focus20).coachName==='DT de prueba'")
  assert not errors,errors
- print('LUF 2.0 · Ficha FIFA, navegación y restauración verificadas')
+ print('LUF 2.1 · Ficha FIFA, navegación y restauración verificadas')
  b.close()

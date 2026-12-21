@@ -81,3 +81,36 @@ dialog:has(.match20){width:min(800px,95vw)}
  .pitch20 .global20{font-size:12px}
  .pitch20>div{gap:3px}
 }
+.form21,.form21 label{display:grid;gap:7px;min-width:0}
+.form21 input,.form21 select{max-width:100%;width:100%;font-size:14px;color:#f0f5ff}
+.form21 small,.form21 p{line-height:1.5}
+.news21{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.news21 article{background:#15283e;border:1px solid #2f465f;border-radius:12px}
+.news21 h3{margin:0 0 9px;color:#bde2ec;font-size:15px}
+.star21{display:grid;align-items:center;grid-template-columns:15px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid #30455a}
+.star21 small{display:block;margin-top:4px;line-height:1.5}
+.star21 strong{background:#174844;color:#86f4c9;border-radius:6px;padding:5px}
+.star21 .club{padding:0}
+.best21 span small{overflow-wrap:anywhere;font-size:11px}
+.archive21{border-color:#417666}
+.archive21>summary{color:#ffd384}
+.clubReturn20{color:#9df0da}
+.actions21{margin:13px 0}
+.compareTable21 table{white-space:normal;table-layout:fixed;min-width:320px}
+.compareTable21 :is(th,td){overflow-wrap:anywhere}
+.compareTable21 :is(td,th):first-child{text-align:left;background:#1b3048;color:#bdd4e8}
+.compareTable21 th button.club{color:white;font-size:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.compareTable21 tr:nth-child(even){background:#172b43}
+.compareTable21 .profit20{font-weight:700}
+.duo>.form21 select,.duo>.form21 input{min-width:0;width:100%}
+@media(max-width:600px){.compareTable21 table{min-width:270px;font-size:11px}.compareTable21 :is(th,td){padding:10px 4px}.compareTable21 th button.club{font-size:11px}}
+.form21 input[type=number]{width:100%;font-size:17px}
+.form21 [hidden]{display:none}
+.form21 .bar{margin:8px 0}
+.quote21{border:1px solid #326366;background:#113337;border-radius:10px;padding:10px 13px}
+.quote21 p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;line-height:1.45;margin:6px 0;font-size:13px}
+.quote21 b{color:#85e9cb}
+.early21{border-color:#376973}
+.early21 details{margin:9px}
+.early21 article button{margin-top:6px}
+button:disabled{opacity:.65;cursor:default}

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){},close(){}}}
 const test=function(){
  state.seed=1023

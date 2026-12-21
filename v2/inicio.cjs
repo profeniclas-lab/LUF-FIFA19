@@ -4,7 +4,7 @@ const old='luf19-season1-v1',source=JSON.stringify({days:[],fav:[1,78],colors:{1
 const context={assert,console,URL,Blob,old,source,mem,confirm:()=>true,document:{getElementById:id=>elements[id]??={showModal(){},close(){}},createElement:()=>({click(){}})},localStorage:{getItem:k=>mem[k],setItem:(k,v)=>mem[k]=v},setTimeout}
 const html=read('index.html')
 vm.createContext(context)
-for(const s of [read('base.js'),html.split('<script>')[1].split('</script>')[0],read('sedes.js'),read('motor.js'),read('mercado.js'),read('economia.js'),read('panel.js')])vm.runInContext(s,context)
+for(const s of [read('base.js'),html.split('<script>')[1].split('</script>')[0],read('sedes.js'),read('motor.js'),read('mercado.js'),read('economia.js'),read('panel.js'),read('registro.js'),read('direccion.js')])vm.runInContext(s,context)
 vm.runInContext(`(async()=>{
  mem[old]=source
  // El almacenamiento se sustituye por una copia en memoria para probar la migración.

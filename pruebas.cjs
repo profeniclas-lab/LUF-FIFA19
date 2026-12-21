@@ -300,6 +300,6 @@ console.log('Aplazados, recuperación, octavos, ánimo, rachas y Campeones OK')
 `,context)
 
 // Cada suite ejecuta los scripts de la versión publicada en un contexto nuevo.
-for(const file of ['inicio.cjs','economia.cjs','inversiones.cjs','jugadores.cjs','prueba.cjs']){
+for(const file of ['inicio.cjs','economia.cjs','inversiones.cjs','jugadores.cjs','temporada.cjs','prueba.cjs']){
  require('node:child_process').execFileSync(process.execPath,[__dirname+'/v2/'+file],{stdio:'inherit'})
 }

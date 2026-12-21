@@ -1,7 +1,21 @@
 const playerName=k=>fichas[k][1]
-function revalue(p){
+function intrinsicPrice(p){
  const age=Math.max(.1,1-.09*Math.max(0,p.age-27)),future=p.age<=24?1+.04*Math.min(15,p.cap-p.o):1
- p.v=Math.max(1,Math.round(120*2**((p.o-65)/3.8)*age*future*(p.pos==='POR'?.8:1)))*10000
+ return Math.max(1,Math.round(120*2**((p.o-65)/3.8)*age*future*(p.pos==='POR'?.8:1)))*10000
+}
+function revalue(p){
+ p.v=Math.max(1,Math.round(intrinsicPrice(p)*(p.priceIndex??1)*(100+(p.idealPremium||0))/100))
+}
+function openValuation(p){
+ p.lastWindow=p.idealWindow||0
+ p.idealPremium=Math.min(10,p.lastWindow)
+ p.idealWindow=0
+ revalue(p)
+}
+function entryPrice(p,value){
+ p.v=Math.max(1,Math.round(value))
+ p.priceIndex=p.v/intrinsicPrice(p)
+ p.idealPremium=0
 }
 function evolve(p,sector,j){
  let before=p.o
@@ -19,7 +33,7 @@ function evolve(p,sector,j){
  }
  if(p.o>=p.cap&&!p.peak)p.peak=season()*3+j/30
  if(p.i>=0&&p.peak&&season()*3+j/30-p.peak>6&&p.o>65)p.o=dec(Math.max(65,before-randomInt(1,3)*.25))
- p.change=dec(p.o-before);if(p.change&&pro().tracked.includes(p.k))note20(playerName(p.k)+" · Global "+before+" → "+p.o);p.moved=false;revalue(p)
+ p.change=dec(p.o-before);if(p.change&&pro().tracked.includes(p.k))note20(playerName(p.k)+" · Global "+before+" → "+p.o);p.moved=false;openValuation(p)
 }
 function marketStart(j){
  const u=pro()
@@ -39,6 +53,9 @@ function marketStart(j){
   c.cut=0;c.before=c.ids.length
  }
  for(const p of P())if(p.i<0)evolve(p,0,j)
+ u.offers=u.early
+ u.early=[]
+ settle()
  note20('Abrió el mercado. Se actualizaron los planteles y los valores.')
 }
 function updateStrength(i,old){
@@ -94,20 +111,55 @@ function eligible(i,out,inc,projected=false){
  }
  return true
 }
+// Las ofertas nuevas separan el dinero del vendedor y la prima del jugador.
+// Las propuestas de 2.0.2 conservan el importe y las condiciones originales.
+const feeRange=p=>p.i<0?[20,40]:[15,30]
+const fee=(p,percent=feeRange(p)[0])=>Math.round(p.v*percent/100)
+const signingCost=p=>(p.i<0?0:p.v)+fee(p)
+const bonusOf=o=>o.bonus??(o.from<0?o.cost:0)
+const purchaseOf=o=>o.from<0?0:o.cost
+const totalOf=o=>purchaseOf(o)+bonusOf(o)
+const sellerNet=o=>purchaseOf(o)-(o.otherBonus||0)
+const directPrice=(free,cost,bonus)=>Math.round(free?bonus*5:(cost+bonus*100/15)/2)
+// El pago positivo va del club que recibe al primer jugador al club que lo entrega.
+function swapPrices(first,other,cost){
+ const a=other>first?Math.max(first,Math.round((first+other+cost)/2)):first
+ const b=first>other?Math.max(other,Math.round((other+first-cost)/2)):other
+ return [a,b]
+}
+const nextWindow=()=>[30,60,90].find(j=>j>pro().j)
+const mayPlan=p=>!windowOpen()&&!!nextWindow()&&p.i>=0&&p.years===1
 function possible(o){
  const {to,from,k,swap,cost}=o,p=P()[k],q=P()[swap]
  return windowOpen()&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
-  (cost<=0||C(to).cash>=cost)&&(cost>=0||from>=0&&C(from).cash>=-cost)&&
+  (totalOf(o)<=0||C(to).cash>=totalOf(o))&&(sellerNet(o)>=0||from>=0&&C(from).cash>=-sellerNet(o))&&
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
-function offer(to,k,cost,swap=null){
- const p=P()[k],from=p.i
- if(from<0)cost=fee(p)
- const o={to,k,from,cost,swap,status:'Pendiente'}
- if(!Number.isSafeInteger(cost)||cost<0&&swap===null||!possible(o)||pro().offers.some(a=>a.k===k&&a.to===to))return false
- pro().offers.push(o);return true
+function offer(to,k,cost,swap=null,bonus=null){
+ const p=P()[k],from=p.i,early=!windowOpen()
+ if(from===to||early&&(!mayPlan(p)||swap!=null)||from<0&&swap!=null)return false
+ const [low,high]=feeRange(p)
+ if(swap!=null){
+  if(!P()[swap]||P()[swap].i!==to)return false
+  bonus=fee(p,20)
+ }
+ else{
+  bonus??=fee(p)
+  if(!Number.isSafeInteger(bonus)||bonus<fee(p,low)||bonus>fee(p,high))return false
+ }
+ if(from<0)cost=0
+ const o={to,k,from,cost,swap,bonus,reference:p.v,status:'Pendiente'}
+ if(swap!=null){o.otherReference=P()[swap].v;o.otherBonus=fee(P()[swap],20)}
+ const list=early?pro().early:pro().offers
+ if(!Number.isSafeInteger(cost)||!Number.isSafeInteger(totalOf(o))||cost<0&&swap===null||
+    list.some(a=>a.k===k&&a.to===to&&a.status!=='Cancelada'))return false
+ if(early){
+  if(C(to).cash<totalOf(o))return false
+  o.openAt=nextWindow()
+ }else if(!possible(o))return false
+ list.push(o)
+ return true
 }
-const fee=p=>Math.round(p.v*(.1+.15*clamp((p.o-60)/30,0,1)))
 function sellerRatio(to,p,starter,q){
  const from=p.i,c=C(from)
  let ratio=special()&&c.ids.length>24?.65:p.request?.8:starter?(p.o>stats[from].o+3?1.65:1.27):.95
@@ -135,42 +187,72 @@ function decide(o,accept,manual=false){
  function move(a,i,v){
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
   if(a.i>=0){let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
+  C(i).targets=C(i).targets.filter(k=>k!==a.k)
   C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;a.years=randomInt(1,3);a.request=false;a.idle=0;a.m=55
  }
- move(p,to,cost);if(q)move(q,from,-cost)
- money(to,-cost,(from<0?'Prima · ':'Pase · ')+playerName(k))
+ move(p,to,purchaseOf(o));if(q)move(q,from,-cost)
+ if(from>=0)money(to,-cost,'Pase · '+playerName(k),pro().j,'pases')
+ money(to,-bonusOf(o),'Prima · '+playerName(k),pro().j,'primas')
+ if(o.bonus!=null){
+  if(q){
+   money(from,-o.otherBonus,'Prima · '+playerName(q.k),pro().j,'primas')
+   const values=swapPrices(p.v,q.v,cost)
+   if(values[0]!==p.v)entryPrice(p,values[0])
+   if(values[1]!==q.v)entryPrice(q,values[1])
+   o.otherValue=q.v
+   pro().deals.at(-1).push(o.otherBonus,q.v)
+  }else entryPrice(p,directPrice(from<0,cost,o.bonus))
+ }
+ o.newValue=p.v
+ pro().deals[pro().deals.length-(q?2:1)].push(bonusOf(o),p.v)
  updateStrength(to,old)
- if(from>=0){money(from,cost,'Venta · '+playerName(k));updateStrength(from,prev)}
+ if(from>=0){money(from,cost,'Venta · '+playerName(k),pro().j,'pases');updateStrength(from,prev)}
  o.status='Aceptada'
+ for(const rival of pro().offers)if(rival.status==='Pendiente'&&(rival.k===k||rival.swap===k||q&&(rival.k===q.k||rival.swap===q.k)))rival.status='Rechazada'
  if(pro().tracked.includes(k)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))
 }
-function autoMarket(){
- const u=pro(),pool=P().filter(p=>!p.moved&&(p.i<0||p.request||special()&&C(p.i).ids.length>24||p.min<u.j*28||Math.random()<.07))
+function visibility(p){return (p.idealWindow||0)+(p.lastWindow||0)}
+function autoMarket(early=false){
+ const u=pro(),pool=P().filter(p=>early?mayPlan(p):!p.moved&&(p.i<0||p.request||special()&&C(p.i).ids.length>24||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const byRole={}
  for(const r of new Set(positions))byRole[r]=pool.filter(p=>natural(p,r))
  for(const i of ids){
   const c=C(i)
-  if(!c.auto||c.buy>=3||c.ids.length>24||special()&&c.before>24)continue
+  if(!c.auto||(early?c.ids.length>=24:c.buy>=3||c.ids.length>24||special()&&c.before>24))continue
   const r=need(i),list=byRole[r]
   let opts=[]
   for(let t=0;t<60;t++){
    const p=pick(list)
    if(!p||p.i===i||p.o<stats[i].o-6||p.o>stats[i].o+8)continue
-   const cost=p.i<0?fee(p):Math.round(p.v*(p.request?.95:1.1))
-   if(cost<=c.cash||p.request)opts.push([p,cost])
+   const cost=p.i<0?0:Math.round(p.v*(p.request?.95:1.1))
+   if(cost+fee(p)<=c.cash||p.request&&!early)opts.push([p,cost])
   }
-  for(const [p,cost] of opts.sort((a,b)=>b[0].o-a[0].o)){
-   if(p.request&&p.i>=0&&C(p.i).ids.length<=24){
+  const priority=p=>p.o+Math.log2(1+visibility(p))
+  for(const [p,cost] of opts.sort((a,b)=>priority(b[0])-priority(a[0]))){
+   if(!early&&p.request&&p.i>=0&&C(p.i).ids.length<=24){
     let target=need(p.i)
     const q=squad(i).filter(a=>!a.moved&&natural(a,target)&&a.o>=p.o-5).sort((a,b)=>a.min-b.min)[0]
     if(q&&offer(i,p.k,cost-q.v,q.k))break
    }
-   if(offer(i,p.k,cost))break
+   const [lo,hi]=feeRange(p)
+   const budget=Math.max(0,c.cash-cost)
+   const bonus=Math.min(budget,fee(p,randomInt(lo,hi)))
+   if(offer(i,p.k,cost,null,bonus))break
   }
  }
 }
 function settle(){
- for(const o of pro().offers)if(o.status==='Pendiente'&&(o.from<0||C(o.from).accept))decide(o,true)
+ // Un jugador evalúa primero la prima más alta entre las propuestas viables.
+ const list=pro().offers.filter(o=>o.status==='Pendiente'&&(o.from<0||C(o.from).accept||o.approved))
+ const bids=new Map()
+ for(const o of list){
+  if(!bids.has(o.k))bids.set(o.k,[])
+  bids.get(o.k).push(o)
+ }
+ for(const options of bids.values()){
+  options.sort((a,b)=>bonusOf(b)-bonusOf(a)||attraction(b.to,P()[b.k])-attraction(a.to,P()[a.k]))
+  for(const o of options)decide(o,true,!!o.approved)
+ }
 }
 function leagueEnd(j){
  const u=pro()
@@ -178,6 +260,7 @@ function leagueEnd(j){
  u.j=j
  progressVenues()
  if(j===32&&season()===1)regularize()
+ if([29,59,89].includes(j))autoMarket(true)
  if(opening(j))marketStart(j)
  if(windowOpen())autoMarket()
  else if([34,64,94].includes(j)){
@@ -204,7 +287,7 @@ function annual(){
   delete c.renewing;c.stage=c.big=0
  }
  for(const p of P()){
-  p.age++;p.energy=100;p.m=(p.m+50)/2;p.yellow={};Object.assign(p,emptySeason())
+  p.ideal=0;p.age++;p.energy=100;p.m=(p.m+50)/2;p.yellow={};Object.assign(p,emptySeason())
  }
  u.statCoverage={prior:0,mixed:false}
  u.j=0;u.offers=[];u.logs=[];u.adjust={};u.details={};u.frozen={}
@@ -223,7 +306,7 @@ function scoutingContext(to){
   if(from===to)return {chance:null,reason:'En tu plantel'}
   if(p.o>stats[to].o+10)return blocked('Global demasiado alto')
   if(!projected&&(p.moved||sent.has(p.k)))return blocked(p.moved?'Ya cambió de club':'Ya hay una oferta')
-  if(C(to).cash<(from<0?fee(p):p.v))return blocked('Falta presupuesto')
+  if(C(to).cash<signingCost(p))return blocked('Falta presupuesto')
   if(!eligible(to,null,p,projected))return blocked('Sin cupo de llegada')
   if(from>=0){
    if(!eligible(from,p,null,projected))return blocked('Salida protegida')
@@ -233,6 +316,6 @@ function scoutingContext(to){
   const margin=interestMargin(to,p,context)
   // El motor elige uno de los 22 enteros de -9 a +12 con la misma probabilidad.
   const chance=Math.round(100*clamp(13-Math.ceil(-margin),0,22)/22)
-  return {chance,reason:!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima':'Al valor de mercado'}
+  return {chance,reason:!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima mínima':'Pase y prima mínima'}
  }
 }

@@ -1,10 +1,16 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.0](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.1](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.0. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
-## Versión 2.0.2
+## Versión 2.1.0
+
+- Actas de los últimos 20 partidos por club e histórico de encuentros importantes.
+- Destacados individuales y once ideal por división y jornada en Noticias.
+- Entrenadores, estadios y rival principal editables.
+- Objetivos por club y comparador de jugadores.
+- Primas por fichaje, valoración de incorporaciones y ofertas anticipadas.
 
 - 651 clubes, 25.508 jugadores y 13 divisiones.
 - Estadios por ID FIFA, entrenadores disponibles y estadísticas individuales por torneo.

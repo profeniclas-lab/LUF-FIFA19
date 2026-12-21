@@ -1,8 +1,8 @@
-# LUF 2.0.2 · Liga Universal de Fútbol
+# LUF 2.1.0 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. La versión 2.0 usa la misma clave de guardado que la beta en el mismo navegador y origen.
+Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. La versión 2.1 abre las partidas de la versión 2.0 en el mismo navegador y origen. Las ofertas que ya se habían presentado respetan sus condiciones anteriores.
 
 ## Primera partida
 
@@ -29,13 +29,47 @@ Se registran goles, asistencias, partidos, minutos, nota media, amarillas, rojas
 
 Las partidas anteriores mantienen los acumulados generales. Si hasta la actualización solo se jugó Liga y no hubo cambios de plantel, se recupera el desglose de Liga. En los demás casos se separan por competición los partidos que cierres en adelante. Las vallas invictas comienzan a contarse desde la actualización. La pantalla muestra un aviso si la cobertura es parcial.
 
-**Actas recientes** muestra hasta diez actas de equipo por club entre las últimas 300 guardadas en conjunto. Se guardan para los favoritos y las fichas manuales de FIFA en las cuatro competiciones. Al cambiar de temporada se vacía esta lista. Las estadísticas se contabilizan para todos los clubes con independencia de las actas disponibles.
+### Actas, rival principal y nombres del club
+
+En **Planteles** se conservan los 20 últimos partidos cerrados de cada uno de los 651 clubes, contando todas las competiciones y temporadas. El histórico mantiene, por temporada, los partidos contra el rival principal y los que se jugaron contra los 15 clubes de mayor global inicial de la primera división. Esa lista queda fija durante la temporada, con desempate según el orden del catálogo. Un cruce que cumpla ambos criterios figura una sola vez en el histórico.
+
+En la ficha del club o en **Finanzas → Editar DT, estadio y rival** podés elegir tu rival principal y personalizar los nombres. Por defecto se toma el clásico de mayor intensidad, desempatado por el global inicial. Si no hay clásico registrado podés elegir otro club. Al editar el rival también se marcan los cruces recientes contra él. Se conservan los ya archivados. Dejá el nombre vacío para volver a la base original sin afectar el aforo.
+
+Se recuperan las actas disponibles en el guardado anterior. Los detalles descartados por la versión anterior no se pueden reconstruir a partir del marcador.
+
+### Noticias y once ideal
+
+El resumen presenta hasta tres jugadores por categoría y fecha. La Liga tiene un resumen por división y jornada. La Copa, Favoritos y Campeones tienen uno por fase o jornada. En Favoritos podés filtrar los destacados por grupo. Se entrega un único once de toda la competición en cada fecha de Favoritos.
+
+Se destacan figuras, goleadores, asistentes, arqueros invictos y revelaciones ante equipos con al menos cuatro puntos más de global. Cuando corresponda se muestran los primeros tripletes registrados, las rachas de cinco partidos marcando o manteniendo la valla invicta, lesiones de al menos cinco encuentros en favoritos y nuevos líderes de goleo. Las rachas se computan por competición y división en el orden de cierre.
+
+El once ideal usa el puesto jugado en el 4-2-3-1. Se priorizan actuaciones de al menos 45 minutos, luego la nota, los goles más asistencias y los minutos. Si falta un partido, la selección queda provisional hasta resolverlo. Una jornada anterior sin detalle completo no asigna distinciones retroactivas.
+
+Cada aparición figura en el historial del jugador y aumenta su visibilidad para los clubes automáticos. En cada apertura de mercado el valor calculado recibe un 1 % por aparición desde la apertura previa, hasta el 10 %. Se reinicia la cuenta para la próxima ventana. Este premio no modifica el global. La tabla de jugadores y las clasificaciones también permiten ordenar por apariciones en el once ideal.
 
 **Informes técnicos** recomienda un arquero si falta un suplente. En los demás casos busca el puesto de campo más débil del once ideal por global ajustado a la posición. También identifica vencimientos, solicitudes de salida y lesiones. El desarrollo juvenil es la suma de los cambios de global de los actuales jugadores de hasta 23 años en la última apertura de mercado.
 
 ## Mercado
 
-En **Jugadores** podés combinar la situación contractual, incluido el último año, con el filtro de posibilidad de fichaje. «Hasta 70 %» muestra porcentajes positivos de hasta el 70 % inclusive. «70 % o más» incluye desde el 70 %. El cálculo simula una compra por el valor del jugador o el pago de la prima si está libre. Las ofertas con otros importes o intercambios pueden obtener otra respuesta.
+**Objetivos y comparador** permite reunir candidatos por club y contrastar dos fichas. Desde la ficha de un jugador podés agregarlo a la lista del club seleccionado. Se conservan los objetivos al renovar temporada y se quitan al contratar al jugador. La lista es independiente del seguimiento de noticias. Marcar un nombre no envía una propuesta.
+
+### Primas y nuevo valor
+
+| Operación | Desembolso | Valor al incorporarse |
+|---|---|---|
+| Libre | Prima del 20 al 40 % | Cinco veces la prima |
+| Compra | Pase más prima del 15 al 30 % | Promedio entre el pase y la prima dividida por 0,15 |
+| Intercambio | Cada club paga al jugador que recibe el 20 % de su valor, además de la compensación pactada | El mayor valor se conserva. Solo puede aumentar el menor, según el promedio ajustado por el dinero |
+
+En un intercambio de €20 M por €40 M, si el primer club agrega €10 M, el jugador de menor valor pasa a (€20 M + €40 M − €10 M) / 2 = €25 M. El más caro conserva los €40 M. Los clubes pagan primas de €8 M y €4 M respectivamente. La valoración nueva se usa para el mantenimiento de los siguientes partidos y sirve de base para la evolución posterior. El vendedor cobra el pase y la prima corresponde al jugador. En Finanzas hay filtros separados para pases y primas.
+
+Al presentar propuestas simultáneas se evalúan primero las primas más altas entre las ofertas autorizadas. Se mantienen los requisitos deportivos, el presupuesto, los puestos protegidos y los cupos.
+
+### Ofertas anticipadas
+
+Fuera del mercado podés presentar una propuesta por un jugador en su último año si queda una apertura en esa temporada. Usá **Central de mercado → Buscar contratos por vencer**. Las propuestas se presentan con importes fijos y se revalidan al abrir J30, J60 o J90. La autorización manual del vendedor se puede dar antes de la apertura. Los clubes en modo automático también pueden anticipar propuestas en J29, J59 y J89. No se mueve dinero ni se cambia el plantel antes de que se concrete la operación. Sin vacante o sin saldo, la operación no se concreta.
+
+En **Jugadores** podés combinar la situación contractual, incluido el último año, con el filtro de posibilidad de fichaje. «Hasta 70 %» muestra porcentajes positivos de hasta el 70 % inclusive. «70 % o más» incluye desde el 70 %. El cálculo simula una compra al valor del jugador más la prima mínima, o solo la prima mínima si está libre. Las ofertas con otros importes o intercambios pueden obtener otra respuesta.
 
 La estimación usa las mismas reglas del mercado para la voluntad del jugador y la exigencia del vendedor automático. Tiene en cuenta el global, la división, la clasificación, el ascenso, la Copa, resultados contra rivales fuertes, solicitudes de salida, necesidad del puesto, rivalidades y presupuesto. Con vendedor manual queda sujeta a su aprobación. Durante el mercado comprueba los cupos reales. Fuera de la ventana supone una vacante y los límites de operaciones renovados.
 
@@ -130,6 +164,7 @@ La Copa Universal paga €200.000 por superar la preliminar e incrementa el prem
 - `node v2/economia.cjs` verifica fórmulas, premios, migración de aplazados y actualización de estadios.
 - `node v2/jugadores.cjs` verifica el orden, los filtros, las sedes, la compatibilidad y las estadísticas de los cuatro torneos.
 - `node v2/inversiones.cjs` prueba las tarifas, los límites, la restauración y las obras automáticas y manuales.
+- `node v2/temporada.cjs` verifica actas, aplazados, distinciones, editor, comparador, objetivos, primas, ofertas simultáneas y movimientos por intercambio.
 - `node v2/balance.cjs` simula cinco temporadas y coteja los movimientos de cada club con sus partidos y saldos.
 - `node v2/prueba.cjs` ejecuta dos temporadas con semilla fija, seis mercados, partidos aplazados, Favoritos, Copa y Campeones. Verifica la integridad de los planteles y que la restauración no aplique los cambios por segunda vez.
 - `python v2/browser.py` requiere Playwright y Chrome. Comprueba los formularios y la persistencia en un navegador de prueba.
