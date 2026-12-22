@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){},close(){}}}
 const test=function(){
  state.seed=1023
@@ -35,6 +35,7 @@ const test=function(){
  assert.ok(app.innerHTML.includes('Último año de contrato'))
  category20='Último año de contrato'
  assert.ok(search20().includes(number20(P().filter(p=>p.i>=0&&p.years===1).length)+' jugadores'))
+ pro().grace22=0
  const projected=scoutingContext(madrid)
  const free=P().find(p=>p.i<0&&p.pos!=='POR')
  assert.equal(projected(free).chance,100)

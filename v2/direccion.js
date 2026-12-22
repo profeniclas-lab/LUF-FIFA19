@@ -60,7 +60,7 @@ function compareTable(){
   }))
  }).join('')
  return '<section class="compareTable21"><table><thead><tr><th>Temporada '+season()+'</th><th>'+who(a.k)+'</th><th>'+who(b.k)+'</th></tr></thead><tbody>'+body+'</tbody></table></section>'+
- '<p>En verde, el valor más favorable. Para una compra se estima el pase al valor actual más la prima mínima. El vendedor puede exigir otro importe.</p>'
+ '<p>En verde, el valor más favorable. Para una compra se estima el pase al valor actual más la prima mínima. Se incluye un año de contrato al 5 %. El vendedor puede exigir otro importe.</p>'
 }
 function targetsPanel(i){
  const c=C(i),assess=scoutingContext(i)
@@ -89,6 +89,7 @@ function bid20(k){
  (free?'':'<label id="priceLabel21"><span id="caption21">Precio del pase · EUR</span><input required type="number" step="1" id="bid" min="0" value="'+p.v+'"></label>')+swap+
  '<div id="bonusGroup21"><label>Prima al jugador · EUR ('+lo+'–'+hi+' %)<input type="number" step="1" required id="bonus21" min="'+fee(p)+'" max="'+fee(p,hi)+'" value="'+fee(p)+'"></label>'+
  '<div class="bar">'+[lo,(lo+hi)/2,hi].map(rate=>'<button type="button" onclick="setBonus21('+k+','+rate+')">'+number20(rate)+' %</button>').join('')+'</div></div>'+
+ '<label>Contrato · 5 % por año<select id="years22"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option></select></label>'+
  '<div class="quote21" id="quote21" aria-live="polite"></div><div class="bar"><button id="confirmBid21" class="go">Enviar propuesta</button><button type="button" onclick="box.close()">Cancelar</button></div></form>'
  const form=$('offer21')
  form.oninput=()=>quote21(k)
@@ -121,21 +122,22 @@ function quote21(k){
  const valid=Number.isSafeInteger(cost)&&Number.isSafeInteger(bonus)&&
   (q||cost>=0&&bonus>=fee(p)&&bonus<=fee(p,feeRange(p)[1]))
  const values=q?swapPrices(p.v,q.v,cost):[directPrice(p.i<0,cost,bonus)]
- const total=cost+bonus,other=q?fee(q,20)-cost:0
+ const years=+$('years22').value,contract=annualFee22(p.v,years)
+ const total=cost+bonus+contract,other=q?fee(q,20)+annualFee22(q.v,years)-cost:0
  const issue=!valid?'Revisá los importes y el rango de la prima.':
   total>0&&total>C(focus20).cash?'Saldo insuficiente.':
   q&&other>0&&other>C(p.i).cash?'El otro club no tiene saldo para su prima y compensación.':''
  const line=(label,value)=>'<p>'+label+' <b>'+cash20(value)+'</b></p>'
  $('quote21').innerHTML=(valid?
-  line('Prima para '+esc(playerName(k))+(q?' · 20 %':''),bonus)+line(total<0?'Ingreso neto':'Costo total',Math.abs(total))+line('Nuevo valor del jugador',values[0])+
-  (q?line('Prima a cargo del otro club · 20 %',fee(q,20))+line('Nuevo valor de '+esc(playerName(q.k)),values[1]):''):'')+
+  line('Prima para '+esc(playerName(k))+(q?' · 20 %':''),bonus)+line('Contrato · '+years+' año(s)',contract)+line(total<0?'Ingreso neto':'Costo total',Math.abs(total))+line('Nuevo valor del jugador',values[0])+
+  (q?line('Prima a cargo del otro club · 20 %',fee(q,20))+line('Contrato a cargo del otro club',annualFee22(q.v,years))+line('Nuevo valor de '+esc(playerName(q.k)),values[1]):''):'')+
   (issue?'<p class="loss">'+issue+'</p>':'')+
   (mayPlan(p)&&C(focus20).ids.length>=24?'<small>Tu plantel está completo. Sin vacante al abrir el mercado, la oferta será rechazada.</small>':'')
  $('confirmBid21').disabled=!!issue
 }
 function send20(k){
  const {q,cost,bonus}=bidFields21(k)
- if(!offer(focus20,k,cost,q?.k??null,bonus))return alert('Revisá importes, saldo, cupos, puestos protegidos o una propuesta ya realizada.')
+ if(!offer(focus20,k,cost,q?.k??null,bonus,+$('years22').value))return alert('Revisá importes, saldo, cupos, puestos protegidos o una propuesta ya realizada.')
  box.close();save();go(27)
 }
 function preAnswer21(n,accept){
@@ -152,11 +154,11 @@ function offersTable21(clubs,incoming,early){
   const name=early?'preAnswer21':'answer20'
   const action=incoming&&o.status==='Pendiente'&&!o.approved?
    tag20(early?'Autorizar':'Aceptar',name+'('+n+',true)','go')+tag20('Rechazar',name+'('+n+',false)'):
-   o.status==='Pendiente'&&o.approved?'Autorizada · J'+o.openAt:esc(o.status)
+   o.status==='Pendiente'&&o.approved?'Autorizada · '+(o.openAt?'J'+o.openAt:'al cierre'):esc(o.status)
   return row20(place20(o.to),place20(o.from),who(o.k),o.swap==null?'—':who(o.swap),
-   cash20(purchaseOf(o)),cash20(bonusOf(o)),o.swap==null?'—':cash20(o.otherBonus||0),cash20(totalOf(o)),action)
+   cash20(purchaseOf(o)),cash20(bonusOf(o)),o.swap==null?'—':cash20(o.otherBonus||0),cash20(o.contract22||0),cash20(totalOf(o)),action)
  }).join('')
- return rows?table('Comprador|Vendedor|Jugador|Intercambio|Pase o ajuste|Prima comprador|Prima vendedor|Costo comprador|Estado',rows):'<p>Sin propuestas para mostrar.</p>'
+ return rows?table('Comprador|Vendedor|Jugador|Intercambio|Pase o ajuste|Prima comprador|Prima vendedor|Contrato|Costo comprador|Estado',rows):'<p>Sin propuestas para mostrar.</p>'
 }
 function earlyPanel21(clubs){
  if(!nextWindow()||windowOpen())return ''

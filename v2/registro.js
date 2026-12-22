@@ -176,7 +176,7 @@ function editIdentity(i){
  const c=C(i),[capacity,name,year,coach]=venueData(i)
  const options=ids.filter(j=>j!==i).sort((a,b)=>level(i,b,state.days.length)-level(i,a,state.days.length)||collator20.compare(nameOf(a),nameOf(b)))
  box.innerHTML='<form id="identity21" class="form21"><small>'+place20(i)+'</small><h2>Datos del club</h2>'+
- '<label>Entrenador<input maxlength="90" id="coach21" value="'+esc(c.coachName||'')+'" placeholder="'+esc(coach||'Sin dato en las bases')+'"></label>'+
+ '<label>Entrenador<input maxlength="90" id="coach21" value="'+esc(c.coachName||'')+'" placeholder="'+esc(staff22[c.dt.k][0])+'"></label>'+
  '<label>Estadio<input maxlength="90" id="stadium21" value="'+esc(c.venueName||'')+'" placeholder="'+esc(name.replace(/^_/,''))+'"></label>'+
  '<p>Dejá un nombre en blanco para recuperar el original. El aforo y las obras se conservan.</p>'+
  '<label>Rival principal<select id="rival21">'+op20(-1,'Automático · clásico de mayor intensidad',c.principal==null)+options.map(j=>op20(j,(level(i,j,state.days.length)?'★ ':'')+nameOf(j),c.principal===j)).join('')+'</select></label>'+
@@ -191,7 +191,7 @@ function editIdentity(i){
 }
 function saveIdentity(i,coach,stadium,rival){
  const c=C(i)
- c.coachName=coach.trim().slice(0,90);c.venueName=stadium.trim().slice(0,90)
+ c.coachName=coach.trim().slice(0,90);bench22().alias[c.dt.k]=c.coachName;c.venueName=stadium.trim().slice(0,90)
  if(rival===-1)delete c.principal
  else if(ids.includes(rival)&&rival!==i)c.principal=rival
  c.archRival=principalRival(i)

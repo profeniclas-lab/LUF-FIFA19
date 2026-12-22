@@ -28,6 +28,8 @@ function evolve(p,sector,j){
   const youth=p.age<=19?1.6:p.age<=23?1.35:p.age<=27?1.15:p.age<=30?1:p.age<=33?.8:p.age<=36?.6:p.age<=40?.4:.25
   const difficulty=p.o<70?1:p.o<80?.85:p.o<85?.65:p.o<90?.45:p.o<95?.25:.1
   if(!p.peak)p.o=dec(clamp(p.o+(change>0?change*difficulty*youth*(.15+.85*usage):change)*Number(min>0),1,p.cap))
+  if(p.merit22&&!p.peak)p.o=dec(Math.min(p.cap,p.o+p.merit22))
+  delete p.merit22
   p.request=p.min<j*10&&p.o>=stats[p.i].o-3||p.m<24
   p.period=[0,0,0,0]
  }
@@ -61,31 +63,16 @@ function marketStart(j){
 function updateStrength(i,old){
  let change=dec(teamStrength(i)-old),before=stats[i].o
  award(i,change,0);C(i).base+=stats[i].o-before
- ;(pro().adjust[journal.length]??=[]).push([i,change])
+ ;(pro().adjust[journal.length+Number(!!lateKey)]??=[]).push([i,change])
  if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
 function discard(p){
+ unpin22(p.i,p.k);delete p.review22;delete p.cut22;delete p.renew;delete p.interest22
  const c=C(p.i);c.ids.splice(c.ids.indexOf(p.k),1)
  pro().deals.push([season(),pro().j,p.k,p.i,-1,0])
  p.i=-1;p.years=0;p.idle=0;p.request=false
 }
-function regularize(){
- let count=0
- for(const i of ids){
-  const old=teamStrength(i),c=C(i),compare=(a,b)=>a.min-b.min||a.o-b.o||a.cap-b.cap
-  const keepers=squad(i).filter(p=>p.pos==='POR').sort(compare)
-  const target=c.ids.length>24?21:c.ids.length
-  while(keepers.length>2&&c.ids.length>18){discard(keepers.shift());count++}
-  while(c.ids.length>target){
-   const xi=lineup(i,'L',true),lost=squad(i).filter(p=>!xi.includes(p.k)&&p.pos!=='POR').sort(compare)[0]
-   if(!lost)break
-   discard(lost);count++
-  }
-  if(c.ids.length<c.before-c.sell+c.buy){c.cut=c.before-c.sell+c.buy-c.ids.length;updateStrength(i,old)}
- }
- note20('Regularización concluida · '+count+' jugadores liberados')
-}
-const special=()=>season()===1&&pro().j<32
+const special=()=>!!pro()?.grace22&&season()===1&&(pro().j<pro().grace22||pro().closing22&&pro().j===pro().grace22)
 function need(i){
  const xi=lineup(i,'L',true),s=squad(i)
  if(s.filter(p=>p.pos==='POR').length===1)return 'POR'
@@ -100,11 +87,11 @@ function attraction(i,p,context){
 }
 function eligible(i,out,inc,projected=false){
  const c=C(i),n=c.ids.length+Number(!!inc)-Number(!!out)
- if(n<18||!projected&&(inc&&n>24||inc&&c.buy>=3||out&&c.sell>=3&&!c.renewing))return false
+ if(n<18||!projected&&(inc&&n>24||inc&&c.buy>=3&&!special()||out&&c.sell>=3&&!c.renewing&&!(special()&&excess22(i))))return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
  const g=a.filter(p=>p.pos==='POR').length
- if(!g||!projected&&!out&&inc&&special()&&c.before>24||inc?.pos==='POR'&&g>2)return false
+ if(g<Math.min(2,squad(i).filter(a=>a.pos==='POR').length)||inc?.pos==='POR'&&g>2)return false
  if(out)for(const r of new Set(positions)){
   const min=r==='DFC'||r==='MC'?2:1
   if(natural(out,r)&&a.filter(p=>natural(p,r)).length<min&&!(special()&&c.ids.length>24&&a.some(p=>natural(p,r))))return false
@@ -115,11 +102,11 @@ function eligible(i,out,inc,projected=false){
 // Las propuestas de 2.0.2 conservan el importe y las condiciones originales.
 const feeRange=p=>p.i<0?[20,40]:[15,30]
 const fee=(p,percent=feeRange(p)[0])=>Math.round(p.v*percent/100)
-const signingCost=p=>(p.i<0?0:p.v)+fee(p)
+const signingCost=p=>(p.i<0?0:p.v)+fee(p)+annualFee22(p.v)
 const bonusOf=o=>o.bonus??(o.from<0?o.cost:0)
 const purchaseOf=o=>o.from<0?0:o.cost
-const totalOf=o=>purchaseOf(o)+bonusOf(o)
-const sellerNet=o=>purchaseOf(o)-(o.otherBonus||0)
+const totalOf=o=>purchaseOf(o)+bonusOf(o)+(o.contract22||0)
+const sellerNet=o=>purchaseOf(o)-(o.otherBonus||0)-(o.otherContract22||0)
 const directPrice=(free,cost,bonus)=>Math.round(free?bonus*5:(cost+bonus*100/15)/2)
 // El pago positivo va del club que recibe al primer jugador al club que lo entrega.
 function swapPrices(first,other,cost){
@@ -135,7 +122,8 @@ function possible(o){
   (totalOf(o)<=0||C(to).cash>=totalOf(o))&&(sellerNet(o)>=0||from>=0&&C(from).cash>=-sellerNet(o))&&
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
-function offer(to,k,cost,swap=null,bonus=null){
+function offer(to,k,cost,swap=null,bonus=null,years=1){
+ if(![1,2,3].includes(years))return false
  const p=P()[k],from=p.i,early=!windowOpen()
  if(from===to||early&&(!mayPlan(p)||swap!=null)||from<0&&swap!=null)return false
  const [low,high]=feeRange(p)
@@ -148,8 +136,8 @@ function offer(to,k,cost,swap=null,bonus=null){
   if(!Number.isSafeInteger(bonus)||bonus<fee(p,low)||bonus>fee(p,high))return false
  }
  if(from<0)cost=0
- const o={to,k,from,cost,swap,bonus,reference:p.v,status:'Pendiente'}
- if(swap!=null){o.otherReference=P()[swap].v;o.otherBonus=fee(P()[swap],20)}
+ const o={to,k,from,cost,swap,bonus,reference:p.v,years22:years,contract22:annualFee22(p.v,years),status:'Pendiente'}
+ if(swap!=null){o.otherReference=P()[swap].v;o.otherBonus=fee(P()[swap],20);o.otherContract22=annualFee22(P()[swap].v,years)}
  const list=early?pro().early:pro().offers
  if(!Number.isSafeInteger(cost)||!Number.isSafeInteger(totalOf(o))||cost<0&&swap===null||
     list.some(a=>a.k===k&&a.to===to&&a.status!=='Cancelada'))return false
@@ -186,9 +174,12 @@ function decide(o,accept,manual=false){
  const old=teamStrength(to),prev=from>=0?teamStrength(from):0
  function move(a,i,v){
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
-  if(a.i>=0){let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
+  if(a.i>=0){unpin22(a.i,a.k);let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
-  C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;a.years=randomInt(1,3);a.request=false;a.idle=0;a.m=55
+  C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;a.years=o.years22||1;a.request=false;a.idle=0;a.m=55
+  a.window22=Math.max(1,Math.floor(pro().j/30));a.next22=season()+1;a.idleGames22=0
+  delete a.renew;delete a.cut22;delete a.review22;delete a.interest22
+  money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
  }
  move(p,to,purchaseOf(o));if(q)move(q,from,-cost)
  if(from>=0)money(to,-cost,'Pase · '+playerName(k),pro().j,'pases')
@@ -218,12 +209,13 @@ function autoMarket(early=false){
  for(const r of new Set(positions))byRole[r]=pool.filter(p=>natural(p,r))
  for(const i of ids){
   const c=C(i)
-  if(!c.auto||(early?c.ids.length>=24:c.buy>=3||c.ids.length>24||special()&&c.before>24))continue
+  if(!c.auto||(early?c.ids.length>=24:c.buy>=3&&!special()||c.ids.length>=24))continue
   const r=need(i),list=byRole[r]
   let opts=[]
   for(let t=0;t<60;t++){
    const p=pick(list)
    if(!p||p.i===i||p.o<stats[i].o-6||p.o>stats[i].o+8)continue
+   if(p.years===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
    const cost=p.i<0?0:Math.round(p.v*(p.request?.95:1.1))
    if(cost+fee(p)<=c.cash||p.request&&!early)opts.push([p,cost])
   }
@@ -235,9 +227,9 @@ function autoMarket(early=false){
     if(q&&offer(i,p.k,cost-q.v,q.k))break
    }
    const [lo,hi]=feeRange(p)
-   const budget=Math.max(0,c.cash-cost)
+   const budget=Math.max(0,c.cash-cost-annualFee22(p.v))
    const bonus=Math.min(budget,fee(p,randomInt(lo,hi)))
-   if(offer(i,p.k,cost,null,bonus))break
+   if(offer(i,p.k,cost,null,bonus,randomInt(1,3)))break
   }
  }
 }
@@ -256,13 +248,26 @@ function settle(){
 }
 function leagueEnd(j){
  const u=pro()
- if(windowOpen())settle()
+ const wasOpen=windowOpen(),openingPeriod=special()
  u.j=j
+ if(wasOpen){
+  u.closing22=true
+  try{
+   if(openingPeriod){for(let pass=0;pass<3;pass++){autoMarket();settle()}}
+   else settle()
+  }finally{delete u.closing22}
+ }
  progressVenues()
- if(j===32&&season()===1)regularize()
+ if(j===32&&u.legacyCut22){for(const i of ids)trim22(i);u.legacyCut22=false}
+ if(openingPeriod&&j===u.grace22){
+  for(const o of u.offers)if(o.status==='Pendiente')o.status='Vencida'
+  for(const i of ids)trim22(i)
+  note20('Regularización inicial cerrada · Consultá Liberados en Dirección deportiva.')
+ }
+ if([34,64,94].includes(j))expire22((j-4)/30)
  if([29,59,89].includes(j))autoMarket(true)
  if(opening(j))marketStart(j)
- if(windowOpen())autoMarket()
+ if(windowOpen()&&!special())autoMarket()
  else if([34,64,94].includes(j)){
   for(const o of u.offers)if(o.status==='Pendiente')o.status='Vencida'
   note20('Cerró el mercado · '+u.offers.filter(o=>o.status==='Aceptada').length+' operaciones')
@@ -271,23 +276,14 @@ function leagueEnd(j){
 function annual(){
  const u=pro()
  u.archives.push(P().map(p=>[p.i,p.o,p.apps,p.min,p.g,p.a,p.apps?dec(p.marks/p.apps):0]))
+ coachRenew22()
  for(const i of ids){
-  const c=C(i),old=teamStrength(i)
-  c.renewing=true
-  for(const p of squad(i)){
-   p.years--
-   if(!p.years){
-    const renew=p.renew??(!p.request&&(p.m>=35||p.min>1500))
-    if(renew||!eligible(i,p,null))p.years=randomInt(1,3)
-    else discard(p)
-   }
-   delete p.renew
-  }
-  updateStrength(i,old)
-  delete c.renewing;c.stage=c.big=0
+  const c=C(i)
+  c.stage=c.big=0
+  compress22(i)
  }
  for(const p of P()){
-  p.ideal=0;p.age++;p.energy=100;p.m=(p.m+50)/2;p.yellow={};Object.assign(p,emptySeason())
+  p.ideal=0;p.age++;p.energy=100;p.m=dec((p.m+50)/2);p.idleGames22=0;delete p.interest22;p.yellow={};Object.assign(p,emptySeason())
  }
  u.statCoverage={prior:0,mixed:false}
  u.j=0;u.offers=[];u.logs=[];u.adjust={};u.details={};u.frozen={}

@@ -1,7 +1,7 @@
 // Las capacidades pertenecen al club y se guardan por ID FIFA. La simulación se conserva
 // para identificar los aforos de partidas anteriores y respetar importaciones y obras.
 const stadiumRanges=[[40,95],[30,65],[25,55],[20,45],[18,38],[15,32],[12,28],[10,24],[8,20],[7,17],[5,14],[4,11],[3,9]]
-const ticketRates=[55,45,35,28,24,20,17,15,13,11,7,5]
+const ticketRates=[68,52,41,33,28,24,20,17,15,12,9,6,4]
 const fifaIndex=new Map(teams.map((t,i)=>[String(t[3]),i]))
 const venue=i=>pro().stadiums[teams[i][3]]
 const validSeats=x=>Number.isSafeInteger(x)&&x>0&&x<=1000000
@@ -118,14 +118,26 @@ function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
  if(!charged)money(i,-expense,'Plantel · 0,5 % · '+event,date,'plantel')
  if(gate.receipts[n])money(i,gate.receipts[n],'Entradas · '+event,date,'entradas',[gate.crowd,gate.cap,gate.price,gate.percent])
 }
+// Todos los premios del patrocinador deportivo cuentan para el límite.
+const sportsLimit22=80000000
+function sports22(i,value,label,date){
+ const c=C(i),paid=Math.min(Math.max(0,sportsLimit22-c.sport22),Math.round(value))
+ if(paid>0){money(i,paid,label,date,'deportivo');c.sport22+=paid}
+}
+function surprise22(i,j,gap,f,a,date){
+ if(gap<12)return
+ const scale=gap>30?2:gap>20?1.5:1
+ const part=(f>a?1:f===a?.50:0)+(f>0?.25:0)+(a<=2?.25:0)
+ if(part)sports22(i,basePay(div(i))*part*scale,'Mérito ante '+nameOf(j)+' · '+f+'–'+a,date)
+}
 function cupSponsor(i,phase,world,date){
- const rate=({6:.5,7:.75,8:1,9:2})[phase]
- if(rate)money(i,world*rate/100,'Patrocinio deportivo · '+['Cuartos','Semifinal','Final','Campeón de Copa'][phase-6]+' · '+rate+' %',date,'deportivo')
+ const rate=({6:.10,7:.15,8:.20,9:.40})[phase]
+ if(rate)sports22(i,world*rate/100,'Patrocinio deportivo · '+['Cuartos','Semifinal','Final','Campeón de Copa'][phase-6]+' · '+rate+' %',date,'deportivo')
 }
 function awardRate(pos,canRise,champion,cut=20){
- if(champion)return 60
- if(canRise&&pos<=cut)return pos<=5?40:30
- return pos<=5?10:0
+ if(champion)return 6
+ if(canRise&&pos<=cut)return pos<=5?4:3
+ return pos<=5?1:0
 }
 // Liquidación antes de vencimientos, movimientos de división y reinicio de j.
 function closeSportContracts(){
@@ -133,8 +145,8 @@ function closeSportContracts(){
  function pay(i,standings,pos,label,rate,scale){
   const goal=sportTarget(i,standings).goal
   const base=books.max[div(i)]
-  if(rate)money(i,base*rate*scale/100,'Patrocinio deportivo · '+label+' · '+rate*scale+' %',pro().j,'deportivo')
-  if(goal&&pos<=goal)money(i,base*20*scale/100,'Objetivo superado · '+label+' · '+20*scale+' %',pro().j,'deportivo')
+  if(rate)sports22(i,base*rate*scale/100,'Patrocinio deportivo · '+label+' · '+rate*scale+' %',pro().j,'deportivo')
+  if(goal&&pos<=goal)sports22(i,base*2*scale/100,'Objetivo superado · '+label+' · '+20*scale+' %',pro().j,'deportivo')
  }
  for(let d=1;d<=13;d++){
   const a=rank(d)
@@ -163,15 +175,19 @@ const constructionPlans=[
 const maxVenue=120000
 const openSeats=i=>C(i).work?Math.floor(venue(i)*.9):venue(i)
 const managedVenue=i=>C(i).venueMode?C(i).venueMode==='auto':!fav(i)
+function plan22(i,plan){
+ const factor=(.60+.40*(13-div(i))/12)*(.7+stats[i].o/200)*(.35+1.75*(venue(i)/80000)**1.55)
+ return {...plan,cost:Math.round(plan.cost*factor/1000)*1000}
+}
 function mayBuild(i,plan){
- return !!plan&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan.cost
+ return !!plan&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan22(i,plan).cost
 }
 function beginWork(i,index){
- const plan=constructionPlans[index]
- if(!mayBuild(i,plan))return false
+ if(!mayBuild(i,constructionPlans[index]))return false
+ const plan=plan22(i,constructionPlans[index])
  const c=C(i)
  money(i,-plan.cost,'Obra · +'+plan.seats+' localidades',pro().j,'obra')
- c.work={index,left:plan.days}
+ c.work={index,left:plan.days,cost:plan.cost}
  c.homeCrowds=[]
  note20(nameOf(i)+' amplía su estadio en '+plan.seats+' localidades. Durante las obras usará el 90 % del aforo.')
  return true
@@ -191,7 +207,7 @@ function progressVenues(){
   if(!managedVenue(i)||c.homeCrowds?.length!==5||avg(c.homeCrowds)<85)continue
   // Conservar margen para fichajes y mantenimiento tras una ampliación.
   const reserve=Math.max(c.cash*.75,teamValue(i)*.005*10)
-  const index=constructionPlans.findLastIndex(p=>mayBuild(i,p)&&c.cash-p.cost>=reserve)
+  const index=constructionPlans.findLastIndex(p=>mayBuild(i,p)&&c.cash-plan22(i,p).cost>=reserve)
   if(index>=0)beginWork(i,index)
  }
 }
@@ -203,10 +219,11 @@ function validateInvestment(c,stadium){
   if(!Number.isInteger(index)||!plan||!Number.isInteger(left)||left<1||left>plan.days||stadium+plan.seats>maxVenue)throw Error('Obra incompatible con la capacidad del estadio')
  }
 }
-const priceOfTraining=target=>target>=90?1000000:target>=80?750000:target>=70?500000:250000
+const trainingSteps22=[[50,25000],[55,75000],[60,125000],[65,200000],[70,500000],[75,750000],[80,1000000],[85,1500000],[90,2250000],[95,3500000],[99,5000000]]
+const priceOfTraining=target=>(trainingSteps22.find(a=>target<=a[0])||trainingSteps22.at(-1))[1]
 function trainingQuote(p){
  const target=dec(p.o+1),price=priceOfTraining(target)
- const blocked=p.i<0?'Necesita un club':target>p.cap||target>99?'El punto completo superaría su potencial':C(p.i).cash<price?'Saldo insuficiente':''
+ const blocked=pro().training22.some(a=>a[0]===p.k)?'Programado para el próximo cierre':p.i<0?'Necesita un club':target>p.cap||target>99?'El punto completo superaría su potencial':C(p.i).cash<price?'Saldo insuficiente':''
  return {target,price,blocked}
 }
 function trainPlayer(k){

@@ -1,17 +1,17 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){this.open=true},close(){this.open=false}}}
 const test=function(){
  init();initializePro();save=()=>persist13()
  const i=seedOrder[0],fid=teams[i][3],k=lineup(i,'L',true)[10],p=P()[k],start=p.o,initial=stats[i].o
  state.fav=[i]
- assert.equal(priceOfTraining(69.99),250000)
+ assert.equal(priceOfTraining(69.99),500000)
  assert.equal(priceOfTraining(70),500000)
- assert.equal(priceOfTraining(79.99),500000)
- assert.equal(priceOfTraining(80),750000)
- assert.equal(priceOfTraining(89.99),750000)
- assert.equal(priceOfTraining(90),1000000)
+ assert.equal(priceOfTraining(79.99),1000000)
+ assert.equal(priceOfTraining(80),1000000)
+ assert.equal(priceOfTraining(89.99),2250000)
+ assert.equal(priceOfTraining(90),2250000)
  assert.equal(trainPlayer(P().find(a=>a.i===-1).k),false)
  const balance=C(i).cash,quote=trainingQuote(p)
  C(i).cash=quote.price-1
@@ -45,7 +45,7 @@ const test=function(){
  assert.equal(C(i).work,undefined)
  assert.equal(beginWork(i,0),true)
  assert.equal(beginWork(i,1),false)
- assert.equal(C(i).cash,cost-3000000)
+ assert.equal(C(i).cash,cost-plan22(i,constructionPlans[0]).cost)
  assert.equal(openSeats(i),76500)
  assert.equal(venue(i),85000)
  assert.equal(gateFor(i,seedOrder[1],'L',0,ticketRates.map((_,d)=>rank(d+1))).cap,76500)
@@ -67,7 +67,7 @@ const test=function(){
  pro().stadiums[fid]=120000
  assert.equal(beginWork(i,0),false)
  pro().stadiums[fid]=50000
- C(i).cash=2999999
+ C(i).cash=plan22(i,constructionPlans[0]).cost-1
  assert.equal(beginWork(i,0),false)
  C(i).cash=300000000
  C(i).venueMode='auto'

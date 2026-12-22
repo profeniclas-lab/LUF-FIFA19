@@ -5,13 +5,13 @@ for(const i of ids){
  if(teams[i][3]!==fid)throw Error('ID de club incorrecto')
  teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
 }
-pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores','Objetivos y comparador')
+pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores','Objetivos y comparador','Entrenadores','Liberados')
 let rebuilding=false
 const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
 const randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[randomInt(0,a.length-1)]
-const sum=a=>a.reduce((t,x)=>t+x,0),avg=a=>sum(a)/(a.length||1),dec=x=>Math.round(x*1000)/1000
+const sum=a=>a.reduce((t,x)=>t+x,0),avg=a=>sum(a)/(a.length||1),dec=x=>cents22(x)
 const basePay=d=>Math.round(200000/.9**(13-d)),cupPay=c=>200000*(c+1)
-const opening=j=>[30,60,90].includes(j),windowOpen=()=>!!pro()&&pro().j>=30&&pro().j<=93&&pro().j%30<4,marketDay=()=>pro().j%30+1
+const opening=j=>[30,60,90].includes(j),windowOpen=()=>!!pro()&&(pro().closing22||special()||pro().j>=30&&pro().j<=93&&pro().j%30<4),marketDay=()=>special()?pro().j-pro().grace22+4:pro().j%30+1
 const positions=['POR','LD','LI','DFC','DFC','MC','MC','MCO','MD','MI','DC']
 const options20={POR:['POR'],LD:['LD','LI','DFC','MCD MC'],LI:['LI','LD','DFC','MCD MC'],DFC:['DFC','MC','LD LI'],MC:['MC MCD','MCO','MD MI','DFC'],MCO:['MCO','MC','DC','MD MI','ED EI'],MD:['MD ED MCO','MI EI','MC','DC'],MI:['MI EI MCO','MD ED','MC','DC'],DC:['DC','EI ED','MCO']}
 const attack={POR:0,DFC:.05,LD:.25,LI:.25,MCD:.2,MC:.5,MCO:.8,ED:.85,MD:.85,MI:.85,EI:.85,DC:.95}
@@ -27,6 +27,7 @@ function initializePro(){
  state.pro={format:2,j:0,statCoverage:{prior:0,mixed:false},players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
  ensureVenues(pro())
  upgradeRecord()
+ init22(true)
 }
 function validatePro(p){
  ensureVenues(p)
@@ -35,7 +36,7 @@ function validatePro(p){
  const seen=new Set()
  p.clubs.forEach((c,i)=>{
   validateInvestment(c,p.stadiums[teams[i][3]])
-  if(c.ids.length<18||c.ids.length>33||!Number.isFinite(c.cash))throw Error('Plantel')
+  if(c.ids.length<18||c.ids.length>(c.ids.includes(c.extraKeeper22)?34:33)||!Number.isFinite(c.cash))throw Error('Plantel')
   for(const k of c.ids){if(seen.has(k)||p.players[k].i!==i)throw Error('Vínculo');seen.add(k)}
  })
  p.players.forEach((x,k)=>{
@@ -51,17 +52,22 @@ function money(i,amount,label,j=pro().j,type="otros",gate=null){
 }
 const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*p.energy
 function lineup(i,t,ideal=false){
+ if(ideal)return bestEleven22(i,false)
  const list=squad(i).filter(p=>ideal||(!p.hurt&&!p.ban[t]))
  const slots=Array(11).fill(null)
+ for(const [n,k] of Object.entries(C(i).pins22||{})){
+  const j=list.findIndex(p=>p.k===k&&p.energy>=55)
+  if(j>=0)slots[n]=list.splice(j,1)[0].k
+ }
  // Cubrir primero puestos naturales, después recurrir a los suplentes.
  for(let step=0;step<=5;step++)for(const n of [0,1,2,3,4,5,6,10,7,8,9]){
-  if(slots[n])continue
+  if(slots[n]!==null)continue
   let best=-1,value=-Infinity,r=positions[n]
   for(let z=0;z<list.length;z++){
    let p=list[z]
-   if((p.pos==='POR')!==(n===0))continue
+   if((p.pos==='POR')!==(n===0)&&!(n===0&&step===5))continue
    if(step===0?!natural(p,r):step<5&&!options20[r][step]?.split(' ').includes(p.pos))continue
-   let score=ideal?p.o:fitScore(p)
+   let score=fitScore(p)-Math.max(0,70-p.energy)*.40
    if(score>value){best=z;value=score}
   }
   if(best>=0)slots[n]=list.splice(best,1)[0].k
@@ -85,16 +91,17 @@ function teamStrength(i){
 }
 function roundBegin(kind,d,games,scores){
  const cup=kind==='L'?dates[d].c:-1,t=cup>=0?'K':kind
+ advance22(t,d,games)
  const batches=beginSelections(t,d,games,scores)
  const ranks=Array.from({length:13},(_,i)=>rank(i+1)),book=valueSnapshot()
  games.forEach(([x,y],k)=>{
   const key=kind+'-'+d+'-'+k,r=scores[k]
   if(lateKey&&lateKey!==key)return
-  if(!r){pro().frozen[key]=[x,y].map(i=>({xi:lineup(i,t),ids:C(i).ids.slice(),o:stats[i].o}));return}
+  if(!r){pro().frozen[key]=[{},{}];return}
   const gate=gateFor(x,y,t,d,ranks)
   const frozen=pro().frozen[key],detail=r[2]?pro().details[key]:null
   for(const [n,i,j] of [[0,x,y],[1,y,x]]){
-   const f=r[n],a=r[1-n],diff=frozen?frozen[1-n].o-frozen[n].o:stats[j].o-stats[i].o,c=C(i)
+   const f=r[n],a=r[1-n],diff=gap22(i,j),c=C(i)
    const win=f>a||f===a&&r[3]===i
    const date=t==='L'&&!lateKey?dates[d].j:pro().j
    payMatch(i,n,j,t,d,date,book,gate,frozen?.[0]?.charged)
@@ -107,7 +114,10 @@ function roundBegin(kind,d,games,scores){
    }
    if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
    if(diff>=4&&f>=a)c.big+=f>a?1:.5
-   const rows=playTeam(i,t,f,a,diff,frozen?.[n],detail?.[n],key,n)
+   surprise22(i,j,diff,f,a,date)
+   money(i,-Math.round(coachValue22(c.dt.k)*.005),'DT · '+coachName22(c.dt.k),date,'tecnicos')
+   coachGame22(i,j,f-a,diff,state.days.length)
+   const rows=playTeam(i,t,f,a,diff,null,detail?.[n],key,n)
    registerSide(i,j,key,n,r,rows)
    recordPerformance(batches.get(dayKey(t,d,i)),t,i,j,rows,a,diff)
   }
@@ -116,14 +126,13 @@ function roundBegin(kind,d,games,scores){
  finishSelections(batches,t,d)
 }
 function playTeam(i,t,f,a,diff,frozen,manual,key,side){
- const pool=(frozen?.ids||C(i).ids).map(k=>P()[k]),xi=manual?.xi||frozen?.xi||lineup(i,t)
- const available=pool.filter(p=>frozen||!p.hurt&&!p.ban[t])
+ const pool=squad(i),xi=manual?.xi||lineup(i,t)
+ const available=pool.filter(p=>!p.hurt&&!p.ban[t])
  const events=manual?.events||[],minutes=new Map(),role=new Map()
  for(const p of pool){
-  p.energy=Math.min(100,p.energy+19)
   if(p.hurt)p.hurt--
   if(p.ban[t])p.ban[t]--
-  p.m=dec(50+(p.m-50)*.9)
+  if(xi.includes(p.k))p.m=dec(50+(p.m-50)*.9)
  }
  xi.forEach((k,n)=>{if(k!==null){minutes.set(k,90);role.set(k,positions[n])}})
  let changes=0
@@ -141,6 +150,14 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   if(Math.random()>(p.pos==='POR'?(avg(p.last)<5&&p.last.length?.12:.007):.45+(100-p.energy)/140))continue
   const bench=available.filter(b=>!minutes.has(b.k)&&natural(b,r)).sort((a,b)=>b.energy-a.energy||b.o-a.o)
   if(bench.length)replace(k,bench[0].k,randomInt(50,84))
+ }
+ for(const p of available){
+  if(minutes.has(p.k)){p.idleGames22=0;if(!xi.includes(p.k))p.m=dec(50+(p.m-50)*.9)}
+  else{
+   p.idleGames22=(p.idleGames22||0)+1
+   const drop=(p.idleGames22>=3?2:1)*(p.pos==='POR'?.2:1)
+   if(p.m>30)p.m=dec(Math.max(30,p.m-drop))
+  }
  }
  const rows=[...minutes.keys()].map(k=>({p:P()[k],k,g:0,a:0,y:0,r:0,h:0}))
  const get=k=>rows.find(b=>b.k===k)
@@ -185,8 +202,9 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   const line=p.splits[t==='L'?'L'+div(i):t]??=[0,0,0,0,0,0,0,0]
   line[0]++;line[1]+=min;line[2]+=b.g;line[3]+=b.a;line[4]+=Math.round(mark*10)
   line[5]+=b.y;line[6]+=b.r;line[7]+=clean
-  p.m=dec(clamp(p.m+Math.sign(f-a)*3+impact*6+(mark-6.5)*1.5,0,100))
-  p.energy=clamp(p.energy-Math.round(min*(r==='POR'?.12:.29)),0,100)
+  p.m=dec(clamp(p.m+(brave22(f,a,diff)??Math.sign(f-a))*3+impact*6+(mark-6.5)*1.5,0,100))
+  credit22(p,f,a,diff,min,mark,r)
+  p.energy=clamp(p.energy-Math.round(min*(r==='POR'?.09:.20)),0,100)
   const q=p.period;q[0]+=min;q[1]+=mark*min;q[2]++
   if(mark>=7.5&&diff>=4){q[3]+=diff>=20?2:diff>=12?1.75:diff>=8?1.5:1.25;p.giant++}
   if(!natural(p,r)){

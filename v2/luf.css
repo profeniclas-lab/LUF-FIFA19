@@ -133,3 +133,11 @@ dialog:has(.match20){width:min(800px,95vw)}
 .early21 details{margin:9px}
 .early21 article button{margin-top:6px}
 button:disabled{opacity:.65;cursor:default}
+/* Calendario de cierres y dirección deportiva */
+.agenda22 .days22{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.days22>div{border:1px solid #34566d;border-radius:8px;display:grid;gap:7px;align-content:start;background:#102439;padding:12px;overflow-wrap:anywhere}
+.days22 .rest22{background:#113d3e;border-color:#247169;color:#9bf3d9}
+.days22 .current22{border-color:#f2c35c}
+.days22 small{font-size:12px;line-height:1.45}
+.dt22 .parts20 strong{display:block;margin-top:6px;font-size:16px;color:#9af2db}
+@media(max-width:610px){.agenda22 .days22{grid-template-columns:repeat(2,minmax(0,1fr))}.days22 .rest22{grid-column:1/-1}.days22>div{padding:9px}}

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){this.open=true},close(){this.open=false}}}
 const test=function(){
  let seed=89339
@@ -68,6 +68,7 @@ const test=function(){
  assert.equal(probe.idealWindow,0)
  openValuation(probe)
  assert.equal(probe.v,intrinsicPrice(probe))
+ pro().grace22=0;pro().offers=[]
  const candidates=ids.filter(i=>C(i).ids.length<24&&C(i).ids.length>18)
  const [a,b,c,d]=candidates
  for(const i of ids){C(i).auto=false;C(i).accept=false}
@@ -81,7 +82,7 @@ const test=function(){
  assert.equal(C(a).cash,start)
  assert.equal(pro().early.length,1)
  pro().early[0].approved=true
- const feeEarly=bonusOf(pro().early[0])
+ const feeEarly=bonusOf(pro().early[0])+annualFee22(early.v)
  Math.random=()=>.999
  leagueEnd(30)
  assert.equal(early.i,a)
@@ -99,7 +100,7 @@ const test=function(){
  assert.equal(free.i,c)
  assert.equal(free.v,70000000)
  assert.equal(C(b).cash,200000000)
- assert.equal(C(c).cash,186000000)
+ assert.equal(C(c).cash,184250000)
  assert.equal(pro().offers.at(-2).status,'Rechazada')
  const player=squad(seedOrder.at(-2)).find(p=>p.pos!=='POR'&&eligible(p.i,p,null))
  player.v=35000000;player.request=true
@@ -113,7 +114,7 @@ const test=function(){
  decide(pro().offers.at(-1),true,true)
  assert.equal(player.v,52500000)
  assert.equal(player.i,d)
- assert.equal(C(d).cash,4500000)
+ assert.equal(C(d).cash,2750000)
  assert.equal(C(origin).cash,prev+35000000)
  assert.equal(C(d).ledger.at(-1)[5],'primas')
  assert.deepEqual(swapPrices(40000000,20000000,10000000),[40000000,25000000])
@@ -130,11 +131,11 @@ const test=function(){
  decide(pro().offers.at(-1),true,true)
  assert.equal(big.i,two)
  assert.equal(small.i,one)
- assert.equal(C(two).cash,182000000)
- assert.equal(C(one).cash,206000000)
+ assert.equal(C(two).cash,180000000)
+ assert.equal(C(one).cash,205000000)
  assert.equal(big.v,40000000);assert.equal(small.v,25000000)
- assert.equal(C(two).ledger.find(m=>m[5]==='primas')[3],-8000000)
- assert.equal(C(one).ledger.find(m=>m[5]==='primas')[3],-4000000)
+ assert.equal(C(two).ledger.findLast(m=>m[5]==='primas')[3],-8000000)
+ assert.equal(C(one).ledger.findLast(m=>m[5]==='primas')[3],-4000000)
  console.log('OK · historial, aplazados, distinciones, edición, objetivos, comparador, preofertas, primas, competencia por libres e intercambios')
 }
 new Function('assert','document','confirm',code.join('\n')+'\nreturn ('+test.toString()+')()')(assert,doc,()=>true)

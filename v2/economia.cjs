@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){},close(){}}}
 const tests=async function(){
  state.seed=1724
@@ -18,10 +18,10 @@ const tests=async function(){
  award(a,-.5,17)
  assert.equal(contract(a,books).pct,39.5)
  award(a,.5,-17)
- assert.deepEqual(ticketRates,[55,45,35,28,24,20,17,15,13,11,7,5])
+ assert.deepEqual(ticketRates,[68,52,41,33,28,24,20,17,15,12,9,6,4])
  const ranks=ticketRates.map((_,d)=>rank(d+1))
  pro().stadiums[fid]=85000
- assert.equal(gateFor(a,b,'L',0,ranks).total,3272500)
+ assert.equal(gateFor(a,b,'L',0,ranks).total,4046000)
  const projection=gateFor(a,b,'K',dates.findIndex(v=>v.c===7),ranks)
  assert.equal(projection.percent,90)
  assert.equal(projection.receipts[0],Math.round(projection.total*.6))
@@ -68,18 +68,18 @@ const tests=async function(){
  assert.equal(C(first).ledger.filter(m=>m[2].startsWith('Plantel')).length,1)
  assert.equal(C(first).ledger.filter(m=>m[5]==='principal').length,1)
  console.log('OK · importación parcial, historial, aplazados anteriores y pagos por partido')
- assert.equal(awardRate(1,true,true),60)
- assert.equal(awardRate(5,true,false),40)
- assert.equal(awardRate(6,true,false),30)
- assert.equal(awardRate(20,true,false),30)
+ assert.equal(awardRate(1,true,true),6)
+ assert.equal(awardRate(5,true,false),4)
+ assert.equal(awardRate(6,true,false),3)
+ assert.equal(awardRate(20,true,false),3)
  assert.equal(awardRate(21,true,false),0)
- assert.equal(awardRate(2,false,false),10)
+ assert.equal(awardRate(2,false,false),1)
  assert.equal(sportTarget(a).goal,null)
  assert.equal(sportTarget(seedOrder[1]).goal,1)
  assert.equal(sportTarget(seedOrder[9]).goal,7)
  const before=C(a).cash
  for(let cup=0;cup<10;cup++)cupSponsor(a,cup,books.world,50)
- assert.equal(C(a).cash-before,44874475)
+ assert.equal(C(a).cash-before,8974895)
  const compare=kind=>{const start=C(a).ledger.length
   roundBegin(kind,0,[[a,b]],[[1,0,0,null]])
   const matches=C(a).ledger.slice(start)
