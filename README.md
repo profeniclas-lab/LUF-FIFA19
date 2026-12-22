@@ -4,6 +4,11 @@
 
 La dirección principal abre la versión 2.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
+## Versión 2.1.2
+
+- Si otra pestaña ya guardó una versión más reciente de la partida, LUF bloquea el guardado desactualizado y permite descargar esa copia o recargar.
+- Para actualizar, exportá desde la pestaña con más progreso, cerrá las pestañas anteriores y abrí LUF desde el mismo navegador. La partida local se conserva.
+
 ## Versión 2.1.1
 
 - En el acta de FIFA podés cargar los cambios al final y dejar los minutos en blanco para estimarlos.

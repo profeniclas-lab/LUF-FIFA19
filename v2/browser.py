@@ -1,7 +1,9 @@
 from pathlib import Path
+from shutil import which
+import json
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=which('google-chrome') or which('chromium'),args=['--no-sandbox'])
  p=b.new_page()
  errors=[]
  p.on('pageerror',lambda e:(print(e),errors.append(str(e))))
@@ -103,4 +105,66 @@ with sync_playwright() as pw:
  assert p.evaluate("C(focus20).venueName==='Estadio de prueba' && C(focus20).coachName==='DT de prueba'")
  assert not errors,errors
  print('LUF 2.1 · Ficha FIFA, navegación y restauración verificadas')
+ # Aislar estas pruebas. Las tres pestañas comparten un origen y un IndexedDB.
+ ctx=b.new_context(viewport={'width':390,'height':844})
+ root=Path(__file__).parent
+ def serve(route):
+  name=route.request.url.split('?')[0].split('/')[-1]
+  if name and (root/name).is_file():route.fulfill(path=root/name)
+  else:route.abort()
+ ctx.route('**/*',lambda r:serve(r) if r.request.url.startswith('https://luf.test/') else r.abort())
+ def tab():
+  x=ctx.new_page()
+  x.on('pageerror',lambda e:errors.append(str(e)))
+  x.on('dialog',lambda d:d.accept())
+  x.goto('https://luf.test/index.html')
+  x.wait_for_selector('main h1')
+  x.wait_for_function('storageReady && !pendingSaves')
+  return x
+ a=tab()
+ # Recrear el formato 2.1.1 con una fecha y un escudo local.
+ a.evaluate("""async()=>{
+  closeDay();await writeQueue
+  const db=await database()
+  const tx=db.transaction('partidas','readwrite'),s=tx.objectStore('partidas')
+  const {badges,...data}=state
+  s.put({data:JSON.stringify(data),ids:['1']},key)
+  s.put('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',key+'/badge/1')
+  s.delete(slot212);s.delete(revisionKey)
+  await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject})
+  localStorage.setItem(key,'LUF-DB')
+ }""")
+ a.reload()
+ a.wait_for_selector('main h1')
+ assert a.evaluate("state.days.length===1 && !!state.badges[1] && !!revision")
+ old=tab()
+ quiet=tab()
+ # Sin avisos entre pestañas debe funcionar el control atómico igualmente.
+ quiet.evaluate('checkRevision=()=>{}')
+ a.evaluate('closeDay()')
+ a.wait_for_function('!pendingSaves')
+ old.wait_for_selector('#conflict212[open]')
+ old.keyboard.press('Escape')
+ assert old.is_visible('#conflict212')
+ assert old.evaluate('state.days.length===1 && save()===false')
+ with old.expect_download() as dl:
+  old.get_by_text('Exportar esta pestaña',exact=True).click()
+ assert len(json.loads(dl.value.path().read_text())['days'])==1
+ assert quiet.evaluate('!stale && state.days.length===1')
+ quiet.evaluate('toggle(5); delete state.badges[1]; toggle(6)')
+ quiet.wait_for_selector('#conflict212[open]')
+ quiet.wait_for_function('pendingSaves===0')
+ assert 'bloqueado' in quiet.locator('#status').text_content()
+ old.get_by_text('Cargar partida actualizada',exact=True).click()
+ old.wait_for_function('storageReady && !stale && state.days.length===2')
+ assert old.evaluate("!fav(5) && !fav(6) && !!state.badges[1]")
+ old.evaluate('toggle(7);toggle(8);toggle(9)')
+ old.wait_for_function('!pendingSaves')
+ a.wait_for_selector('#conflict212[open]')
+ old.reload()
+ old.wait_for_selector('main h1')
+ assert old.evaluate("fav(7) && fav(8) && fav(9) && state.days.length===2 && !!state.badges[1]")
+ assert not errors,errors
+ ctx.close()
+ print('LUF 2.1.2 · Migración, escudos, avisos, conflictos sin notificación, copia y recarga verificados')
  b.close()

@@ -1,8 +1,16 @@
-# LUF 2.1.1 · Liga Universal de Fútbol
+# LUF 2.1.2 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
 Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. La versión 2.1 abre las partidas de la versión 2.0 en el mismo navegador y origen. Las ofertas que ya se habían presentado respetan sus condiciones anteriores.
+
+## Guardado con varias pestañas
+
+Al pasar a 2.1.2, guardá una copia desde la pestaña más avanzada y cerrá las pestañas viejas. Abrí de nuevo LUF en el mismo navegador y dirección. La primera carga toma la partida anterior del navegador y la guarda por separado. No se importa automáticamente una segunda vez. Una pestaña que siga en la versión antigua escribirá únicamente en el guardado anterior.
+
+Dos o más pestañas pueden consultar la misma partida. Una vez que una guarda, las que quedaron atrás muestran un aviso. **Exportar esta pestaña** descarga el estado de esa pestaña a un JSON independiente. Los datos que todavía estás escribiendo en un formulario sin confirmar quedan fuera. **Cargar partida actualizada** descarta los cambios locales sin guardar y lee la última partida confirmada en ese navegador. Las partidas no se combinan.
+
+La aplicación comprueba la revisión de la partida en la misma transacción de IndexedDB que guarda los cambios y los escudos. El control funciona aunque se retrase el aviso entre pestañas. La revisión es local y se mantiene fuera de los archivos JSON. Esta protección no sincroniza distintos dispositivos, perfiles de navegador ni copias de Google Drive.
 
 ## Primera partida
 
