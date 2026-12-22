@@ -155,8 +155,10 @@ with sync_playwright() as pw:
  quiet.wait_for_selector('#conflict212[open]')
  quiet.wait_for_function('pendingSaves===0')
  assert 'bloqueado' in quiet.locator('#status').text_content()
- old.get_by_text('Cargar partida actualizada',exact=True).click()
- old.wait_for_function('storageReady && !stale && state.days.length===2')
+ with old.expect_navigation(wait_until='domcontentloaded'):
+  old.get_by_text('Cargar partida actualizada',exact=True).click()
+ old.wait_for_selector('main h1')
+ assert old.evaluate('storageReady && !stale && state.days.length===2')
  assert old.evaluate("!fav(5) && !fav(6) && !!state.badges[1]")
  old.evaluate('toggle(7);toggle(8);toggle(9)')
  old.wait_for_function('!pendingSaves')
