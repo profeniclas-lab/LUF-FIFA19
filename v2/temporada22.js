@@ -67,7 +67,7 @@ function calendar22(){
   const day=d-4+k,labels=allReports.filter((a,j)=>u.dates22[j]===day).map(a=>a.label.split(' · Recuperado')[0])
   return '<div class="'+(day===n?'current22 ': '')+(k===4?'rest22':'')+'"><b>'+date22(day)+'</b><small>'+(labels.length?labels.join(' · '):k===4?'Descanso':'Jornada')+'</small></div>'
  }).join('')+'</div><p>Próxima jornada · '+date22(nextDay22())+' · Descanso '+date22(d)+'. Cada cierre ocupa una fecha. Simular no avanza el día. Los aplazados de clubes distintos pueden compartir el descanso. Si los cerrás antes, ocupan el día siguiente.</p>'+
- (pending13.length?tag20('Recuperar aplazados · '+pending13.length,'go(23)','go'):'')+
+ (pending13.length&&view!==23?tag20('Recuperar aplazados · '+pending13.length,'go(23)','go'):'')+
  '<details><summary>Fechas disputadas · '+allReports.length+'</summary>'+allReports.map((a,n)=>'<p>'+date22(u.dates22[n])+' · '+a.label+'</p>').reverse().join('')+'</details></article>'
 }
 function init22(fresh){
@@ -112,6 +112,10 @@ function init22(fresh){
   if(u.grace22)reviewList22(i)
  }
  initStaff22()
+ if(!fresh)for(const [year,j,k,,i] of u.deals){
+  const p=P()[k]
+  if(i>=0&&p?.i===i&&[1,2,3].includes(Math.floor(j/30)))p.window22=Math.floor(j/30)
+ }
  if(u.legacyCut22)for(const i of ids)reviewList22(i)
  if(u.grace22){
   u.standings=ids.map(i=>group(div(i)).indexOf(i)+1)
@@ -160,7 +164,7 @@ function pin22(i,n,v){
  const c=C(i)
  if(n<0)c.pins22={}
  else{
-  for(const z in c.pins22)if(c.pins22[z]===+v)delete c.pins22[z]
+  for(const z in c.pins22)if(v!==''&&c.pins22[z]===+v)delete c.pins22[z]
   if(v==='')delete c.pins22[n];else c.pins22[n]=+v
  }
  change20()
@@ -225,7 +229,7 @@ function trim22(i){
   discard(p)
  }
  for(const p of squad(i))if(p.review22){
-  if(p.renew===true)renewContract22(p,1)
+  if(p.renew===true)renewContract22(p,p.yearsWanted22||1)
   delete p.renew;delete p.review22
  }
  if(c.ids.length<=24)delete c.extraKeeper22
@@ -242,9 +246,9 @@ function penalty22(){
 }
 function renewContract22(p,y){
  const bill=annualFee22(p.v,y)
- if(C(p.i).cash<bill&&y>1)y=1
+ if(C(p.i).cash<bill&&y>1){if(p.yearsWanted22)note20(playerName(p.k)+' · Renovación reducida a un año por falta de saldo');y=1}
  money(p.i,-annualFee22(p.v,y),'Renovación · '+playerName(p.k)+' · '+y+' año(s)',pro().j,'contrato')
- p.years=y;p.next22=season()+1
+ p.years=y;p.next22=season()+1;delete p.yearsWanted22
  for(const o of pro().early)if(o.k===p.k&&o.status==='Pendiente')o.status='Vencida'
 }
 function expire22(win){
@@ -257,7 +261,7 @@ function expire22(win){
    p.next22=season()+1
    if(--p.years>0)continue
    const renew=p.renew??(!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
-   if(renew||!eligible(i,p,null))renewContract22(p,randomInt(1,3))
+   if(renew||!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
    else discard(p)
    delete p.renew
   }
@@ -289,8 +293,22 @@ function finish22(league=false){
  }
 }
 function compress22(i){
- const c=C(i),items=c.ledger.filter(r=>r[0]===season())
- if(!items.length)return
+ const c=C(i)
+ const groups=new Map()
+ for(const r of c.ledger){
+  if(!groups.has(r[0]))groups.set(r[0],[])
+  groups.get(r[0]).push(r)
+ }
+ const ledger=[]
+ for(const [year,items] of groups){
+  if(items[0][5]==='saldo'||year>season()){ledger.push(...items);continue}
+  const closing=year===season()?c.cash:items.at(-1)[4]
+  const rows=compactLedger22(year,items,closing)
+  ledger.push(...rows)
+ }
+ c.ledger=ledger
+}
+function compactLedger22(year,items,closing){
  const opening=items[0][4]-items[0][3],types=new Map()
  for(const r of items){
   const type=r[5]||'otros',name=type+(r[3]<0?'-':'+')
@@ -299,14 +317,14 @@ function compress22(i){
   obj.amount+=r[3];obj.count++
  }
  let balance=opening
- const rows=[[season(),0,'Saldo de apertura',0,opening,'saldo']]
+ const rows=[[year,0,'Saldo de apertura',0,opening,'saldo']]
  for(const {type,amount,count} of types.values()){
   balance+=amount
-  rows.push([season(),102,(financeTypes[type]||'Otros')+(type==='pases'?(amount>0?' · ventas':' · compras'):'')+' · '+count+' movimientos',amount,balance,type,null,count])
+  rows.push([year,102,(financeTypes[type]||'Otros')+(type==='pases'?(amount>0?' · ventas':' · compras'):'')+' · '+count+' movimientos',amount,balance,type,null,count])
  }
- if(balance!==c.cash)return
- rows.push([season(),102,'Saldo al cierre',0,balance,'saldo'])
- c.ledger=c.ledger.filter(r=>r[0]!==season()).concat(rows)
+ if(balance!==closing)return items
+ rows.push([year,102,'Saldo al cierre',0,balance,'saldo'])
+ return rows
 }
 function released22(i){
  const a=pro().deals.filter(r=>r[4]===-1&&(releasedView22==='all'||(releasedView22==='fav'?fav(r[3]):r[3]===i))).reverse()

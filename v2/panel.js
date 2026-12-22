@@ -60,7 +60,7 @@ function contractCell20(p){
  if(p.i<0)return 'Libre'
  const window=' · M'+(p.window22||1)+' / T'+((p.next22||season()+1)+p.years-1)
  if((p.years!==1&&!p.review22)||view!==26)return (p.years===1?'Último año':p.years+' temporadas')+window
- return (p.review22?'Ajuste inicial':('Último año'+window))+' <select aria-label="Renovación de '+esc(playerName(p.k))+'" onchange="renew20('+p.k+',this.value)">'+['Auto','Renovar','Liberar'].map((s,n)=>op20(n,s,p.renew===[undefined,true,false][n])).join('')+'</select>'
+ return (p.review22?'Ajuste inicial':('Último año'+window))+' <select aria-label="Renovación de '+esc(playerName(p.k))+'" onchange="renew20('+p.k+',this.value)">'+['Auto','1 año · '+cash20(annualFee22(p.v,1)),'2 años · '+cash20(annualFee22(p.v,2)),'3 años · '+cash20(annualFee22(p.v,3)),'Liberar'].map((s,n)=>op20(n,s,n===(p.renew===false?4:p.renew===true?p.yearsWanted22||1:0))).join('')+'</select>'
 }
 function playerColumns20(scout){
  return [['Pos.',positions20,null,1],nameColumn20,...(scout?[
@@ -117,7 +117,14 @@ function pager20(total,leaders=false){
  return '<div class="bar pager20"><span>'+number20(total)+' jugadores · Página '+(page+1)+' de '+count+'</span>'+
  '<button '+(!page?'disabled':'')+' onclick="'+name+'--;render()">← Anterior</button><button '+(page+1>=count?'disabled':'')+' onclick="'+name+'++;render()">Siguiente →</button></div>'
 }
-function renew20(k,v){P()[k].renew=[undefined,true,false][+v];save()}
+function renew20(k,v){
+ const p=P()[k],n=+v
+ if(n>=1&&n<=3&&C(p.i).cash<annualFee22(p.v,n)){alert('Saldo insuficiente para esa duración.');render();return}
+ p.renew=n===0?undefined:n!==4
+ if(p.renew)p.yearsWanted22=n
+ else delete p.yearsWanted22
+ save()
+}
 function settings20(i){
  return row20(club(i),cash20(C(i).cash),need(i),...['auto','accept'].map(a=>'<select onchange="C('+i+').'+a+'=this.value===\'1\';save()">'+op20(1,'Automático',C(i)[a])+op20(0,'Manual',!C(i)[a])+'</select>'))
 }
@@ -417,7 +424,13 @@ function sequenceFifa21(xi,entries){
 // El detalle solo se abre al registrar un partido manual de FIFA.
 function detailsFor(key,x,y){
  const form=$('form'),t=key[0]==='L'&&dates[+key.split('-')[1]].c>=0?'K':key[0]
- const stored=keepDetail22(key,x,y,t)?pro().details[key]:null
+ const former=pro().details[key]
+ const stored=former?.map((side,n)=>{
+  if(!side)return null
+  const i=n?y:x
+  const eligible=k=>k==null||P()[k]?.i===i&&!P()[k].hurt&&!P()[k].ban[t]
+  return side.xi.every(eligible)&&side.events.every(e=>eligible(e[1])&&eligible(e[3]))?side:null
+ })
  const sets=[x,y].map((i,n)=>{
   const all=C(i).ids.filter(k=>!P()[k].hurt&&!P()[k].ban[t])
   const xi=stored?.[n]?.xi||lineup(i,t)
@@ -426,6 +439,7 @@ function detailsFor(key,x,y){
  const area=document.createElement('details'),notice=document.createElement('div')
  area.className='match20'
  area.innerHTML='<summary>Alineaciones y acontecimientos de FIFA</summary>'+
+  (stored?.some((a,n)=>!a&&former[n])?'<p class="loss">Cambió la convocatoria. Revisá la alineación y las jugadas del equipo afectado antes de guardar.</p>':'')+
   '<p>El minuto es opcional. Si lo dejás vacío, ≈ indica el minuto estimado. Podés cargar los cambios al final. Los goles que falten se simulan.</p>'+
   sets.map(({i,all,xi},n)=>'<details><summary>'+place20(i)+' <span id="sum'+n+'"></span></summary>'+
    '<div class="xi20">'+positions.map((r,z)=>'<label>'+r+' <select class="sel'+n+'">'+(xi[z]===null?'<option value="">Vacante</option>':'')+pick20(all.filter(k=>(P()[k].pos==='POR')===(z===0)||z===0&&!all.some(q=>P()[q].pos==='POR')),xi[z])+'</select></label>').join('')+'</div>'+
@@ -538,8 +552,12 @@ function trainingCard(p){
  return '<div class="investment20"><small>ENTRENAMIENTO INDIVIDUAL · '+place20(p.i)+'</small>'+
   '<h3>Global '+number20(p.o)+(q.target<=p.cap?' → '+number20(q.target):'')+' · Potencial '+p.cap+'</h3>'+
   '<p>Saldo del club <b>'+cash20(C(p.i).cash)+'</b></p>'+
-  (q.blocked?'<p>'+q.blocked+'.</p>':tag20('Programar +1 · '+cash20(q.price),'buyTraining('+p.k+')','go'))+
+  (pro().training22.some(a=>a[0]===p.k)?'<p>Programado al cierre · '+cash20(q.price)+'</p>'+tag20('Cancelar entrenamiento','cancelTraining22('+p.k+')'):q.blocked?'<p>'+q.blocked+'.</p>':tag20('Programar +1 · '+cash20(q.price),'buyTraining('+p.k+')','go'))+
   '<details><summary>Tarifas por global alcanzado</summary><p>'+trainingSteps22.map(([n,v])=>'Hasta '+n+' · '+cash20(v)).join('<br>')+'</p>Se aplica un punto al próximo cierre, si todavía hay saldo y no se supera el potencial. El costo queda registrado en Finanzas.</details></div>'
+}
+function cancelTraining22(k){
+ pro().training22=pro().training22.filter(a=>a[0]!==k)
+ change20();profile20(k)
 }
 function buyTraining(k){
  const p=P()[k],q=trainingQuote(p)

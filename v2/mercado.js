@@ -67,7 +67,7 @@ function updateStrength(i,old){
  if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
 function discard(p){
- unpin22(p.i,p.k);delete p.review22;delete p.cut22;delete p.renew;delete p.interest22
+ unpin22(p.i,p.k);delete p.review22;delete p.cut22;delete p.yearsWanted22;delete p.renew;delete p.interest22
  const c=C(p.i);c.ids.splice(c.ids.indexOf(p.k),1)
  pro().deals.push([season(),pro().j,p.k,p.i,-1,0])
  p.i=-1;p.years=0;p.idle=0;p.request=false
@@ -178,7 +178,7 @@ function decide(o,accept,manual=false){
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
   C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;a.years=o.years22||1;a.request=false;a.idle=0;a.m=55
   a.window22=Math.max(1,Math.floor(pro().j/30));a.next22=season()+1;a.idleGames22=0
-  delete a.renew;delete a.cut22;delete a.review22;delete a.interest22
+  delete a.renew;delete a.yearsWanted22;delete a.cut22;delete a.review22;delete a.interest22
   money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
  }
  move(p,to,purchaseOf(o));if(q)move(q,from,-cost)

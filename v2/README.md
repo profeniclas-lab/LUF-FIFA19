@@ -1,12 +1,12 @@
-# LUF 2.1.2 · Liga Universal de Fútbol
+# LUF 2.2.0 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. La versión 2.1 abre las partidas de la versión 2.0 en el mismo navegador y origen. Las ofertas que ya se habían presentado respetan sus condiciones anteriores.
+Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. La versión 2.2 abre las partidas de las versiones 2.0 y 2.1 en el mismo navegador y origen. Las ofertas que ya se habían presentado respetan sus condiciones anteriores.
 
 ## Guardado con varias pestañas
 
-Al pasar a 2.1.2, guardá una copia desde la pestaña más avanzada y cerrá las pestañas viejas. Abrí de nuevo LUF en el mismo navegador y dirección. La primera carga toma la partida anterior del navegador y la guarda por separado. No se importa automáticamente una segunda vez. Una pestaña que siga en la versión antigua escribirá únicamente en el guardado anterior.
+Al pasar a 2.2, guardá una copia desde la pestaña más avanzada y cerrá las pestañas viejas. Abrí de nuevo LUF en el mismo navegador y dirección. La primera carga toma la partida anterior del navegador y la guarda por separado. No se importa automáticamente una segunda vez. Una pestaña que siga en la versión antigua escribirá únicamente en el guardado anterior.
 
 Dos o más pestañas pueden consultar la misma partida. Una vez que una guarda, las que quedaron atrás muestran un aviso. **Exportar esta pestaña** descarga el estado de esa pestaña a un JSON independiente. Los datos que todavía estás escribiendo en un formulario sin confirmar quedan fuera. **Cargar partida actualizada** descarta los cambios locales sin guardar y lee la última partida confirmada en ese navegador. Las partidas no se combinan.
 
@@ -18,13 +18,40 @@ Al detectar una partida 1.4 en el mismo navegador y origen, la aplicación ofrec
 
 Las dos versiones usan claves separadas en el navegador y nombres distintos para las copias de Drive. Para usar Drive hace falta un origen web autorizado. Guardá una copia JSON antes de cambiar de navegador o ubicación.
 
+## Calendario y efectos deportivos
+
+**Mi calendario** muestra el día y mes de cada cierre. Las cuatro primeras jornadas ocupan del 1 al 4 de enero y el 5 es descanso. Luego se repite el ciclo mientras haya torneos. Simular no consume días. En **Pendientes** se pueden disputar varios aplazados en el descanso si no comparten clubes. Si se resuelve uno antes del descanso, ocupa el día siguiente. Las sanciones se cumplen según el orden real dentro del torneo. Una lesión cuenta partidos disputados de todas las competiciones. Si cambió la disponibilidad de un jugador de un acta manual, revisala antes de cerrar.
+
+La energía se mide sobre 100. Jugar 90 minutos cuesta 18 puntos de campo u 8 para el arquero. Se recuperan 13 por día normal y 30 por el descanso. Los jugadores disponibles que no participan pierden 1 de ánimo en cada uno de los dos primeros partidos consecutivos y 2 a partir del tercero, con piso de 30 por esta causa. Un arquero suplente pierde 0,20 o 0,40. Se pausa si está lesionado o sancionado.
+
+Las cuatro competiciones comparten la misma escala de global y ánimo, con dos decimales, y la misma racha. Cada tres victorias o derrotas consecutivas cambia el global en 0,05. Se mantienen los premios deportivos específicos de Copa y los de fin de temporada. La versión anterior se respeta al reconstruir encuentros ya cerrados. En cada par se muestra al débil primero.
+
+| Diferencia | Gana el débil, global | Ánimo | Empate, global | Ánimo |
+|---|---|---|---|---|
+| Menos de 4 | 0 / 0 | +5 / −5 | 0 / 0 | 0 / 0 |
+| 4 a menos de 8 | +0,50 / −0,25 | +10 / −8 | +0,10 / −0,05 | +3 / −2 |
+| 8 a menos de 12 | +1 / −0,50 | +18 / −15 | +0,25 / −0,10 | +6 / −4 |
+| 12 o más | +2 / −1 | +30 / −25 | +0,50 / −0,25 | +10 / −7 |
+
+Si el rival supera al club por más de 20 puntos, perder por uno o dos goles se trata como una victoria para el ánimo. Si marca y pierde por tres también. Con más de 30 puntos de diferencia, marcar y perder por tres o cuatro equivale a empatar para el ánimo. En ningún caso se cambian el resultado ni la racha. Se conserva la incidencia de la actuación individual.
+
+Con más de 20 puntos de diferencia y derrota por uno o dos, un jugador con 45 minutos y nota desde 6,5 puede obtener 0,05 de global. Se recompensa a la defensa si recibe hasta dos y al ataque si marca. El MC recibe 0,03 por defensa y 0,02 por ataque. Se acumula hasta 0,25 por apertura de mercado y se respeta el potencial.
+
+## Entrenadores
+
+**Dirección deportiva → Entrenadores** permite buscar, elegir un reemplazo libre por una a tres temporadas, cancelar la elección antes del cierre y revisar el historial. La contratación se confirma al siguiente cierre si hay saldo y disponibilidad. Los 23.378 nombres del listado de FM21 son elegibles independientemente del cargo. Primero se preserva el técnico de LUF. A falta de una coincidencia se usa el nivel del club. Las vacantes se cubren por ID del club de FM y cargo de entrenador principal y luego por sorteo entre niveles similares.
+
+Los técnicos no influyen en la simulación. Perder resta un punto. Tres victorias seguidas recuperan uno. Una derrota o empate aumenta en uno el contador de presión. Perder un clásico o perder ante un club al menos 12 puntos inferior suma dos en total. Ganar reinicia la cuenta. En 6 aparecen candidatos y en 9 hay un reemplazo al cierre. Se usan los resultados antes de los penales. Cada dos días libre se pierde un punto hasta diez por debajo del nivel de referencia.
+
+El precio inicial aleatorio se limita al 20 % del futbolista de mayor valor. Cada partido cuesta el 0,5 % del valor del DT. La firma cuesta el 5 % por año. Al vencimiento se renueva por un año salvo presión alta o falta de saldo, casos en que se contrata un sustituto.
+
 ## Partidos y planteles
 
 En **Partidos** e **Historial** podés buscar por local o visitante, incluso sin tildes. Mientras escribís se consultan todas las divisiones de esa fecha. Se respeta el filtro de favoritos y al limpiar la búsqueda vuelve la división que habías elegido.
 
 **Planteles** y **Jugadores** fijan la posición y el nombre al desplazar la tabla. Tocá cualquier encabezado para ordenar la lista completa y repetí el toque para invertir el orden. La flecha de **Ficha del club** abre el equipo seleccionado.
 
-- En **Planteles** aparecen el once probable y las estadísticas. Tocá un jugador para consultar su evolución y seguirlo.
+- En **Planteles** aparece el once principal por global y posición. Podés fijar jugadores o recalcular todos los puestos. Para un partido influyen también la disponibilidad, la forma, el ánimo y el cansancio. Tocá un jugador para consultar su evolución y seguirlo.
 - En el formulario de resultado abrí **Alineaciones y acontecimientos de FIFA**. Seleccioná los titulares y registrá goles, asistencias, tarjetas, cambios y lesiones. Si indicás que completaste los cambios, las tarjetas y las lesiones, esos hechos dejan de simularse para ese equipo. Los goles faltantes se asignan hasta completar el marcador. La nota siempre se calcula. Podés anotar un minuto del 1 al 90 o dejarlo vacío. El símbolo ≈ muestra la estimación que se usará al guardar.
 - Podés anotar los goles antes de cargar las sustituciones. En **Cambio**, elegí quién sale y quién entra. A igual minuto, el sistema ordena las acciones del titular antes del cambio y las del suplente después. Si los minutos que escribiste son incompatibles, tocá el aviso para ir a la jugada y revisarlos.
 - El contador de cada equipo incluye los penales convertidos durante el partido y los autogoles del rival. Si supera el marcador, revisá los goles o corregí el resultado. La aplicación conserva las filas del formulario mientras corregís. No sumes los penales de una tanda.
@@ -63,7 +90,17 @@ Cada aparición figura en el historial del jugador y aumenta su visibilidad para
 
 **Objetivos y comparador** permite reunir candidatos por club y contrastar dos fichas. Desde la ficha de un jugador podés agregarlo a la lista del club seleccionado. Se conservan los objetivos al renovar temporada y se quitan al contratar al jugador. La lista es independiente del seguimiento de noticias. Marcar un nombre no envía una propuesta.
 
+### Ajuste inicial y contratos
+
+Las partidas nuevas cuentan hasta el cierre de J3 para vender o liberar excedentes y completar 24 jugadores. En una partida temprana ya empezada se otorgan hasta tres cierres adicionales antes de la J30. Si ya se alcanzó J29 y todavía no se cerró J32 se conserva J32 como plazo. El mínimo es 18. El segundo arquero asignado al comenzar es el único que puede ocupar un cupo excepcional. Se incorpora a Valoyes a Talleres si sigue libre de origen y hay margen en el plantel. Crotone usa el arquero libre de menor global restante.
+
+Los contratos a revisar aparecen en **Planteles**. Se ofrecen dos opciones de revisión por cada plaza sobrante y se priorizan los arqueros excedentes. En automático se contemplan los minutos, global y puestos. Al terminar el ajuste se cobra en cada cierre de jornada posterior un 5 % del jugador más caro por cada excedente mientras persista. En **Dirección deportiva → Liberados** se pueden ver las bajas y el club actual, filtradas por club, favoritos o todos.
+
+Los tres mercados normales permiten hasta tres altas y tres ventas por club. El cierre de liga confirma las operaciones aceptadas. Cada año de contrato cuesta 5 % del valor anterior al pase o renovación. Los contratos iniciales y del período de ajuste computan su primer año al cierre del primer mercado de la temporada siguiente. Los demás cumplen cada año al cierre de su mismo mercado, M1 en J34, M2 en J64 y M3 en J94. En **Jugadores** se puede filtrar por interés o propuestas.
+
 ### Primas y nuevo valor
+
+A los importes de la tabla se suma el contrato. Las ofertas heredadas mantienen las condiciones que ya tenían al presentarse.
 
 | Operación | Desembolso | Valor al incorporarse |
 |---|---|---|
@@ -79,15 +116,17 @@ Al presentar propuestas simultáneas se evalúan primero las primas más altas e
 
 Fuera del mercado podés presentar una propuesta por un jugador en su último año si queda una apertura en esa temporada. Usá **Central de mercado → Buscar contratos por vencer**. Las propuestas se presentan con importes fijos y se revalidan al abrir J30, J60 o J90. La autorización manual del vendedor se puede dar antes de la apertura. Los clubes en modo automático también pueden anticipar propuestas en J29, J59 y J89. No se mueve dinero ni se cambia el plantel antes de que se concrete la operación. Sin vacante o sin saldo, la operación no se concreta.
 
-En **Jugadores** podés combinar la situación contractual, incluido el último año, con el filtro de posibilidad de fichaje. «Hasta 70 %» muestra porcentajes positivos de hasta el 70 % inclusive. «70 % o más» incluye desde el 70 %. El cálculo simula una compra al valor del jugador más la prima mínima, o solo la prima mínima si está libre. Las ofertas con otros importes o intercambios pueden obtener otra respuesta.
+En **Jugadores** podés combinar la situación contractual, incluido el último año, con el filtro de posibilidad de fichaje. «Hasta 70 %» muestra porcentajes positivos de hasta el 70 % inclusive. «70 % o más» incluye desde el 70 %. El cálculo simula una compra al valor del jugador más la prima mínima, o la prima mínima si está libre. Se suma un año de contrato. Las ofertas con otros importes o intercambios pueden obtener otra respuesta.
 
 La estimación usa las mismas reglas del mercado para la voluntad del jugador y la exigencia del vendedor automático. Tiene en cuenta el global, la división, la clasificación, el ascenso, la Copa, resultados contra rivales fuertes, solicitudes de salida, necesidad del puesto, rivalidades y presupuesto. Con vendedor manual queda sujeta a su aprobación. Durante el mercado comprueba los cupos reales. Fuera de la ventana supone una vacante y los límites de operaciones renovados.
 
 En la **Central de mercado** elegí el club antes de buscar refuerzos. Podés delegar por separado las ofertas y las respuestas para cada favorito. Los clubes empiezan en modo automático. Para presentar una oferta, abrí **Jugadores**, seleccioná una ficha y elegí el importe y el jugador de intercambio si corresponde. Tanto los jugadores como el club de destino pueden rechazar la operación. Las ofertas sin respuesta manual vencen al cierre.
 
-Las ventanas comienzan al cerrar J30, J60 y J90 y terminan al cerrar J34, J64 y J94. En la primera ventana, al cierre de J32 se liberan arqueros excedentes y los planteles que aún superan 24 bajan a 21. Los puestos indispensables tienen prioridad sobre el orden de minutos y global. El TSV de cambios permite revisar diferencias respecto del FIFA original. No escribe en la base del juego.
+Las ventanas normales comienzan al cerrar J30, J60 y J90 y terminan al cerrar J34, J64 y J94. El TSV de cambios permite consultar las diferencias con el FIFA original.
 
 ## Finanzas por partido
+
+El presupuesto de una partida nueva parte de al menos el 15 % del valor del plantel. Los saldos anteriores se conservan. La renovación resume los movimientos por categoría y sentido, incluidos apertura y cierre, después de comprobar las cuentas. El detalle de la temporada actual permanece disponible.
 
 Abrí **Dirección deportiva → Finanzas** para consultar saldo, contrato, aforo, objetivo y movimientos por temporada o concepto. El nuevo sistema rige desde el siguiente partido. Las partidas de la beta anterior conservan sus saldos, planteles, partidas aplazadas y asientos contables históricos.
 
@@ -98,7 +137,7 @@ Abrí **Dirección deportiva → Finanzas** para consultar saldo, contrato, afor
 
 ### Estadios y asistencia
 
-El aforo y el nombre del estadio se vinculan por ID FIFA. Se usan 468 registros de FC 26 y 183 de FIFA 19. Los 539 nombres genéricos se muestran como tales. Hay 245 entrenadores con nombre en FC 26 y otros 169 en FIFA 19. Los 237 campos faltantes quedan identificados. Las partidas anteriores actualizan solo el aforo que coincide con el valor simulado original, sin obras en curso ni pagadas. Se mantiene cuando el club cambia de categoría. Las entradas cuestan €55 en primera y €45, €35, €28, €24, €20, €17, €15, €13, €11, €7, €5 en las demás divisiones, en orden descendente.
+Se usan 468 registros de FC 26 y 183 de FIFA 19. Las entradas de primera a decimotercera cuestan €68, €52, €41, €33, €28, €24, €20, €17, €15, €12, €9, €6 y €4.
 
 En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actualizar uno o varios mediante las columnas `id_club_fifa` y `capacidad`. Usá números enteros sin separadores de miles. La importación valida todos los registros antes de aplicar el cambio. Cada recaudación conserva la asistencia, el aforo y la tarifa utilizados en esa fecha. Esta opción sirve para corregir la base de datos. Durante una obra, esperá a la inauguración antes de corregir el aforo de ese estadio.
 
@@ -106,7 +145,9 @@ En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actu
 
 En **Finanzas → Ampliar estadio** podés elegir una inversión o delegar la decisión. Los favoritos empiezan en modo manual y el resto en automático. La elección explícita de cada club se conserva al cambiar de temporada.
 
-| Localidades adicionales | Inversión | Jornadas de Liga Universal |
+El precio base se multiplica por un factor de división entre 0,60 y 1, por 0,70 más el global dividido por 200 y por un factor de aforo de 0,35 más 1,75 × (aforo / 80.000) elevado a 1,55. El precio se redondea al millar y se fija al contratar la obra.
+
+| Localidades adicionales | Inversión de referencia | Jornadas de Liga Universal |
 |---:|---:|---:|
 | 1.000 | €3.000.000 | 5 |
 | 2.500 | €8.000.000 | 10 |
@@ -118,7 +159,7 @@ El pago es al comenzar, con una obra por club y hasta 120.000 localidades. Duran
 
 ### Entrenar a un jugador
 
-En **Planteles** o **Jugadores** elegí al futbolista y confirmá **Entrenar +1**. La tarifa depende del global al que llega. Cuesta €250.000 por debajo de 70, €500.000 desde 70, €750.000 desde 80 y €1.000.000 desde 90. Solo se puede comprar un punto completo cada vez, sin superar el potencial ni 99. El club debe disponer de saldo. La mejora modifica el global y la valoración del jugador inmediatamente. La fuerza del club se recalcula según su plantel y el gasto queda en Finanzas. La evolución normal por resultados sigue aplicándose en las aperturas de mercado.
+En **Planteles** o **Jugadores** elegí **Programar +1**. En el próximo cierre se comprueba nuevamente el presupuesto y el potencial. Para un global de llegada de hasta 50, 55, 60, 65, 70, 75, 80, 85, 90, 95 o 99 se pagan respectivamente €25.000, €75.000, €125.000, €200.000, €500.000, €750.000, €1.000.000, €1.500.000, €2.250.000, €3.500.000 o €5.000.000.
 
 ### Asistencia
 
@@ -142,11 +183,11 @@ Se aplica el tramo mayor de la racha. El público sigue los resultados de todas 
 
 ### Patrocinador deportivo
 
-Al renovar, antes de las bajas de contrato y los ascensos, se toma la plantilla más cara de cada división. El campeón cobra el 60 %, los ascendidos del segundo al quinto el 40 %, los restantes ascendidos el 30 % y los clubes del segundo al quinto en primera el 10 %. Se aplica una categoría por equipo. El objetivo lo determina el orden inicial por global, desempatado según el catálogo inicial. Mejorar al menos tres lugares suma el 20 %. El segundo y el tercero deben salir campeones. El primer preclasificado no puede mejorar el primer puesto.
+Al renovar se calcula el premio sobre la plantilla más cara de la división. El campeón recibe 6 %, los ascendidos del segundo al quinto 4 %, los demás ascendidos 3 % y los puestos segundo a quinto de la primera 1 %. Superar el objetivo agrega 2 %.
 
 En Campeones y Favoritos completados, los porcentajes deportivos son una cuarta parte de los equivalentes sobre la referencia de la división de cada club. Campeones usa su clasificación final y carece de ascensos. En Favoritos, el grupo determina el objetivo y la clasificación al playoff equivale al ascenso. El campeón del playoff recibe la categoría de campeón en lugar de la de grupo. El premio por superar el objetivo es acumulable.
 
-Los premios deportivos de Copa se suman a los ordinarios al alcanzar cuartos, semifinal y final y al ganar el título. Son del 0,5 %, 0,75 %, 1 % y 2 % respectivamente del plantel más caro de las 13 divisiones en ese momento.
+En Copa, cuartos, semifinal, final y título aportan 0,10 %, 0,15 %, 0,20 % y 0,40 % de la plantilla más cara del mundo. Ante rivales al menos 12 puntos superiores, ganar aporta el 100 % de la base por victoria local y empatar el 50 %. Se suma 25 % por marcar y otro 25 % por recibir hasta dos goles. Con más de 20 de diferencia se multiplica por 1,5 y con más de 30 por 2. Todo el patrocinio deportivo comparte un límite de €80 millones por club y temporada. El resto de ingresos es independiente.
 
 ### Premios ordinarios
 
@@ -169,6 +210,8 @@ Los premios deportivos de Copa se suman a los ordinarios al alcanzar cuartos, se
 La Copa Universal paga €200.000 por superar la preliminar e incrementa el premio €200.000 por fase hasta €2.000.000 por ganar la final. Favoritos y Campeones pagan el 50 % de los importes de la división del club, incluidos los adicionales.
 
 ## Verificación
+
+- `node v2/control22.cjs` comprueba el calendario, los aplazados, la ausencia de efecto del técnico, los contratos, los cupos, las multas y las finanzas.
 
 - `node v2/inicio.cjs` prueba la migración con almacenamiento en memoria, el acta individual, las vistas nuevas, la restauración y la generación de TSV.
 - `node v2/economia.cjs` verifica fórmulas, premios, migración de aplazados y actualización de estadios.

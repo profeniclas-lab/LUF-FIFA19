@@ -1,8 +1,15 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.1](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.2](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.2. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+
+## Versión 2.2.0
+
+- Exportá un JSON desde la pestaña más avanzada, cerrá las anteriores y usá el mismo navegador y perfil. La migración conserva las jornadas cerradas y el guardado de la edición previa queda separado.
+- **Mi calendario** muestra cuatro jornadas y un descanso. En **Pendientes** se recuperan partidos con la disponibilidad actual.
+- **Dirección deportiva** incorpora Entrenadores y Liberados. El técnico tiene contrato y presión por resultados. Su nivel no altera el marcador ni las probabilidades del simulador.
+- Las operaciones de mercado, los entrenamientos y las variaciones de global y ánimo se aplican al cierre correspondiente. Consultá las reglas del [mercado](v2/README.md#mercado) y las [finanzas](v2/README.md#finanzas-por-partido).
 
 ## Versión 2.1.2
 

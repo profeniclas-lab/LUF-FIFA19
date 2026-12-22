@@ -115,7 +115,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('main h1')
  assert p.evaluate("C(focus20).venueName==='Estadio de prueba' && C(focus20).coachName==='DT de prueba'")
  assert not errors,errors
- print('LUF 2.1 · Ficha FIFA, navegación y restauración verificadas')
+ print('LUF 2.2 · Ficha FIFA, navegación y restauración verificadas')
  # Aislar estas pruebas. Las tres pestañas comparten un origen y un IndexedDB.
  ctx=b.new_context(viewport={'width':390,'height':844})
  root=Path(__file__).parent
@@ -177,7 +177,20 @@ with sync_playwright() as pw:
  old.reload()
  old.wait_for_selector('main h1')
  assert old.evaluate("fav(7) && fav(8) && fav(9) && state.days.length===2 && !!state.badges[1]")
+ # La versión protegida anterior también se importa aunque no exista el marcador de 2.1.1.
+ old.evaluate('''async()=>{
+  const db=await database(),tx=db.transaction('partidas','readwrite'),s=tx.objectStore('partidas')
+  const {badges,...data}=state
+  s.put({data:JSON.stringify(data),ids:['1']},previous22)
+  s.put(badges[1],previous22+'/badge/1')
+  s.delete(slot212);s.delete(revisionKey);localStorage.removeItem(key)
+  await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject})
+ }''')
+ old.reload()
+ old.wait_for_selector('main h1')
+ old.wait_for_function('storageReady && !pendingSaves')
+ assert old.evaluate('state.days.length===2 && fav(8) && !!state.badges[1] && !!revision')
  assert not errors,errors
  ctx.close()
- print('LUF 2.1.2 · Migración, escudos, avisos, conflictos sin notificación, copia y recarga verificados')
+ print('LUF 2.2 · Migración, escudos, avisos, conflictos sin notificación, copia y recarga verificados')
  b.close()
