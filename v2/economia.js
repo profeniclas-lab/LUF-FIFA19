@@ -112,7 +112,7 @@ function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
   if(recent.length>5)recent.shift()
  }
  const {pct,sponsor,expense}=contract(i,book)
- const name=kind==='K'?labels[dates[d].c]:kind==='L'?'Liga J'+dates[d].j:kind==='C'?'Campeones J'+(d+1):'Favoritos '+tfTitle(d)
+ const name=kind==='K'?labels[dates[d].c]:kind==='L'?'Liga J'+dates[d].j:kind==='C'?'Campeones J'+(d+1):kind==='A'?'Alternativa '+altTitle23(d):'Favoritos '+tfTitle(d)
  const event=(lateKey?'Aplazado · ':'')+name+' · '+nameOf(j)
  money(i,sponsor,'Patrocinio '+pct+' % + adicional · '+event,date,'principal')
  if(!charged)money(i,-expense,'Plantel · 0,5 % · '+event,date,'plantel')

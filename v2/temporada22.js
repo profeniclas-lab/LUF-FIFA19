@@ -269,8 +269,8 @@ function expire22(win){
   for(const p of list){
    p.next22=season()+1
    if(--p.years>0)continue
-   const renew=p.renew??(state.year23&&!eligible(i,p,null)||!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
-   if(renew||!state.year23&&!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
+   const renew=p.renew??(!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
+   if(renew||!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
    else discard(p)
    delete p.renew
   }

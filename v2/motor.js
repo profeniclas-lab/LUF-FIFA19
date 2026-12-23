@@ -29,7 +29,6 @@ function initializePro(){
  upgradeRecord()
  init22(true)
 }
-function stateMinimum23(p,c){return p.chrono23?11:18}
 function validatePro(p){
  ensureVenues(p)
  if(!Array.isArray(p.offers)||p.offers.some(o=>!["Pendiente","Vencida","Rechazada","Aceptada"].includes(o.status))||!p.details||!p.frozen||!p.adjust)throw Error("Guardado incompleto")
@@ -37,7 +36,7 @@ function validatePro(p){
  const seen=new Set()
  p.clubs.forEach((c,i)=>{
   validateInvestment(c,p.stadiums[teams[i][3]])
-  if(c.ids.length<(stateMinimum23(p,c))||c.ids.length>(c.ids.includes(c.extraKeeper22)?34:33)||!Number.isFinite(c.cash))throw Error('Plantel')
+  if(c.ids.length<18||c.ids.length>(c.ids.includes(c.extraKeeper22)?34:33)||!Number.isFinite(c.cash))throw Error('Plantel')
   for(const k of c.ids){if(seen.has(k)||p.players[k].i!==i)throw Error('Vínculo');seen.add(k)}
  })
  p.players.forEach((x,k)=>{

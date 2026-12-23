@@ -41,7 +41,12 @@ async function restart23(){
   await writeQueue
   if(stale)throw Error()
   const fresh={version:7,seed:Date.now()>>>0,fav:[],days:[],scores:{},setup23:true}
-  state=fresh;migrate20(prev);resetView23();init();resetFavCup();initializePro();refreshRivals()
+  state=fresh;migrate20(prev);resetView23();init();resetFavCup();initializePro()
+  for(const i of ids)for(const k of ['auto','accept','venueMode','principal','venueName','coachName']){
+   const v=prev.pro.clubs[i][k];if(v!=null)C(i)[k]=v
+  }
+  for(const i of ids)if(C(i).coachName)bench22().alias[C(i).dt.k]=C(i).coachName
+  refreshRivals()
   if(state.fav.length!==prev.fav.length||!await save())throw Error()
   subscription23=null;agendaDay23=0;go(18)
  }catch{restore(prev);render();alert('No se completó el reinicio. Conservá la copia anterior.')}
@@ -92,7 +97,7 @@ function home23(){
  '<h2>Últimos resultados de tus clubes</h2>'+newsUI()
 }
 function browse23(n){
- if(!yr())return
+ if(!yr()||n<0||n>365)return
  agendaDay23=n===yr().day?0:n;render()
 }
 function findSlot23(kind,d){
@@ -142,7 +147,7 @@ function today23(day=yr().day){
    if(!include23(x,y,!!held))return ''
    const score=r?r[0]+' – '+r[1]:held?'Reservado':today&&!auto?'Cargar':'—'
    const btn=today&&!auto?tag20(score,(league?'edit':kind==='C'?'editCrown':'tfEdit')+'('+k+')','edit'):score
-   const canHold=!auto&&!past&&(today||league&&dates[d].c<0)&&!r?.[2]
+   const canHold=!auto&&!past&&!r?.[2]
    return row20(g==null?div(x)+'ª':String.fromCharCode(65+g),star(x)+club(x),btn+(r?.[3]!=null?'<br>Pen. '+nameOf(r[3]):''),club(y)+star(y),
     (r?r[2]?'FIFA':'Simulado':auto?'Automático':held?'Aplazado · '+date22(held.when):'')+
     (canHold?' '+tag20(held?'Quitar reserva':'Reservar','hold23(&quot;'+kind+'&quot;,'+d+','+k+')','book'):''))
@@ -223,4 +228,25 @@ function rules23(){
  [['Menos de 4','0 / 0','+5 / −5','0 / 0','0 / 0'],['4 a 7,99','+0,50 / −0,25','+10 / −8','+0,10 / −0,05','+3 / −2'],['8 a 11,99','+1 / −0,50','+18 / −15','+0,25 / −0,10','+6 / −4'],['Desde 12','+2 / −1','+30 / −25','+0,50 / −0,25','+10 / −7']].map(a=>row20(...a)).join(''))+
  '<h3>Ánimo del débil al perder</h3>'+table('Margen|20,01 a 30|Más de 30',[['1 o 2','+5','+10'],['3 sin marcar','−5','0'],['3 marcando','+5','+10'],['4 sin marcar','−10','−5'],['4 marcando','0','0'],['Desde 5','Normal','Normal']].map(a=>row20(...a)).join(''))+
  '<p>Si pierde por uno o dos ante más de 20 puntos de desventaja se reconoce la defensa al recibir hasta dos y el ataque al marcar. Mínimo 45 minutos con nota 6,5. Hasta 0,10 por partido y 1 por mercado. MC suma 0,06 en defensa y 0,04 en ataque.</p><p>Las lesiones se recuperan cada día. Las sanciones se cumplen al jugar en el mismo torneo. Los descansos permiten recuperar partidos y procesar una negociación. Solo las jornadas de Liga mueven el mercado.</p></details>'
+}
+function next23(list){
+ const pending=new Set(list),map=new Map(),h=yr()
+ const take=(day,label,x,y,neutral=false)=>{
+  if(pending.delete(x))map.set(x,{day,label,rival:y,local:true,neutral})
+  if(pending.delete(y))map.set(y,{day,label,rival:x,local:false,neutral})
+ }
+ for(let day=h.day+Number(h.phase===3);day<=365&&pending.size;day++){
+  for(const [,r] of reservations23(day))take(day,'Aplazado',r.x,r.y)
+  for(const {kind,d} of fixtures23(day)){
+   if(kind==='L'&&dates[d].c>=0&&d>state.days.length)continue
+   const matches=games23(kind,d)||[]
+   matches.forEach(([x,y],k)=>{
+    if(!h.res[kind+'-'+d+'-'+k])take(day,label13(kind,d),x,y,out23(kind,d)===9)
+   })
+  }
+ }
+ return map
+}
+function upcoming23(i,m){
+ return '<div><small>'+date22(m.day)+' · '+m.label+' · '+(m.neutral?'Neutral':m.local?'Local':'Visitante')+'</small><br>'+club(m.rival)+'</div>'+tag20('Ver →','agendaFilter23=&quot;t'+i+'&quot;;agendaQuery23=&quot;&quot;;go(0);browse23('+m.day+')','book')
 }

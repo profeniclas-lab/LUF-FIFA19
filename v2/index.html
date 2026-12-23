@@ -232,6 +232,10 @@ file.onchange=async()=>{let prev=state;try{const obj=JSON.parse(await file.files
 const fav=i=>state.fav.includes(i),star=i=>'<button data-star="'+i+'" aria-pressed="'+fav(i)+'" aria-label="Favorito '+nameOf(i)+'" class="star '+(fav(i)?'on':'')+'" onclick="toggle('+i+')">'+(fav(i)?'★':'☆')+'</button>'
 function toggle(i){
  state.fav=fav(i)?state.fav.filter(j=>j!==i):state.fav.concat(i)
+ if(state.setup23&&chosen23){
+  if(!fav(i))chosen23.delete(i)
+  else if(chosen23.size<200)chosen23.add(i)
+ }
  save()
  if(!document.querySelectorAll)return
  let active=fav(i)
@@ -339,6 +343,7 @@ function validateExtra(obj){
  if(obj.history!==undefined&&!Array.isArray(obj.history))throw Error()
  for(let h of obj.history||[]){
  if(h.crownWinner!=null&&!ids.includes(h.crownWinner))throw Error()
+ if(h.altWinner!=null&&!ids.includes(h.altWinner))throw Error()
  if(h.tfWinner!=null&&!ids.includes(h.tfWinner))throw Error()
  validateArchive(h)
  if(h.personal!==undefined&&(!Array.isArray(h.personal)||!h.personal.every(r=>Array.isArray(r)&&r.length===4&&(ids.includes(r[0])||r[0]===-1)&&r.every(Number.isInteger)&&[-1,0,1].includes(r[3]))))throw Error()
@@ -371,7 +376,7 @@ function archiveUI(){
  if(!h.length)return '<p>Al iniciar la próxima temporada se guardarán las clasificaciones finales y los campeones.</p>'
  archiveIndex=Math.min(archiveIndex,h.length-1)
  let a=h[archiveIndex],next=placements(a.order)
- return '<div class="bar"><select onchange="archiveIndex=+this.value;render()">'+h.map((_,j)=>'<option value="'+j+'" '+(j===archiveIndex?'selected':'')+'>Temporada '+(j+1)+'</option>').join('')+'</select><b>Copa · '+nameOf(a.champ)+(a.crownWinner!=null?' · Liga de Campeones · '+nameOf(a.crownWinner):'')+(a.tfWinner!=null?' · Favoritos · '+nameOf(a.tfWinner):'')+'</b></div>'+table('Div.|Puesto|Club|Pts|GF|GC|Global final|Ánimo|Nueva división',a.order.map((i,k)=>{
+ return '<div class="bar"><select onchange="archiveIndex=+this.value;render()">'+h.map((_,j)=>'<option value="'+j+'" '+(j===archiveIndex?'selected':'')+'>Temporada '+(j+1)+'</option>').join('')+'</select><b>Copa · '+nameOf(a.champ)+(a.crownWinner!=null?' · Liga de Campeones · '+nameOf(a.crownWinner):'')+(a.tfWinner!=null?' · Favoritos · '+nameOf(a.tfWinner):'')+(a.altWinner!=null?' · Alternativa · '+nameOf(a.altWinner):'')+'</b></div>'+table('Div.|Puesto|Club|Pts|GF|GC|Global final|Ánimo|Nueva división',a.order.map((i,k)=>{
  let d=teams[k][2],pos=d===1?k+1:k-50*(d-1),[p,f,g,o,m]=a.finals[i],nd=teams[next.indexOf(i)][2]
  return '<tr><td>'+d+'</td><td>'+pos+'</td><td class="left">'+(pos===1?'🏆 ':'')+nameOf(i)+'</td><td>'+p+'</td><td>'+f+'</td><td>'+g+'</td><td>'+o.toFixed(2)+'</td><td>'+m.toFixed(1)+'</td><td class="'+(nd<d?'up':nd>d?'down':'')+'">'+nd+'</td></tr>'
  }).join(''))
@@ -971,6 +976,7 @@ function refreshed(){
  if(after){after.scrollTop=top;after.scrollLeft=left}
 }
 function reserve(t,k){
+ if(state.setup23)return alert('Confirmá las inscripciones antes de reservar.')
  if(state.year23)return hold23('L',t,k)
  if(t<state.days.length||!dates[t]||t>state.days.length&&dates[t].c>=0||!pairs(t)[k])return
  let tag=t+':'+k
@@ -1099,6 +1105,7 @@ function headline(x,y,t,a,b){
 let favScroll=0,favDiv=0,favZone='',favText='',favLive=true
 function zone(d,p,n){return d>1&&p<=20?'up':d<13&&p>n-20?'down':''}
 function nextGames(list){
+ if(state.year23)return next23(list)
  const pending=new Set(list),map=new Map(),now=events.length
  for(let t=now;t<dates.length&&pending.size;t++){
   if(t>now&&dates[t].c>=0){
@@ -1115,6 +1122,7 @@ function nextGames(list){
  return map
 }
 function upcoming(i,m){
+ if(state.year23&&m)return upcoming23(i,m)
  if(!m)return '<small>Sin partidos pendientes</small>'
  const {t,k,rival,local}=m
  if(k===undefined)return '<small>'+title(t)+' · Sorteo pendiente</small>'
@@ -1148,7 +1156,7 @@ function filterCenter(){
 }
 function seasonGoal(i){
  const {initial,goal}=sportTarget(i),pos=rank(div(i)).indexOf(i)+1
- return '<article><small>OBJETIVO DE TEMPORADA · GLOBAL INICIAL '+ovr(series[i][0][0])+'</small><h2>Terminar '+initial+'º o mejor</h2>Puesto actual · '+pos+'º<p>'+(goal?'Premio adicional del 20 % al terminar '+goal+'º o mejor.':'El primer puesto inicial no admite mejora. El título paga el 60 %.')+'</p></article>'
+ return '<article><small>OBJETIVO DE TEMPORADA · GLOBAL INICIAL '+ovr(series[i][0][0])+'</small><h2>Terminar '+initial+'º o mejor</h2>Puesto actual · '+pos+'º<p>'+(goal?'Premio adicional del 2 % al terminar '+goal+'º o mejor.':'El primer puesto inicial no admite mejora. El título paga el 60 %.')+'</p></article>'
 }
 function forecast(){
  const j=Math.floor(events.filter((_,t)=>dates[t].c<0).length/5)*5
@@ -1634,6 +1642,11 @@ function upcoming13(i){
   if(d>=0)add(label13('F',d),cupFav.games[d].find(([x,y])=>i===x||i===y),d>=cupFav.length)
   else add('Favoritos',cupFav.winner===i?'Campeón':cupFav.games.length<=cupFav.length?'Clasificación pendiente':'Eliminado')
  }
+ if(state.year23&&alt23.groups.some(g=>g.includes(i))){
+  const n=alt23.events.length,d=alt23.games.findIndex((g,j)=>j>=n&&g.some(([x,y])=>i===x||i===y))
+  if(d>=0)add(label13('A',d),alt23.games[d].find(([x,y])=>i===x||i===y),d>=alt23.length)
+  else add('Alternativa',alt23.winner===i?'Campeón':alt23.games.length<=alt23.length?'Clasificación pendiente':'Eliminado')
+ }
  if(champions()?.clubs.includes(i)){
   const j=crown.plan.findIndex((g,j)=>j>=crown.events.length&&g.some(a=>a.includes(i)))
   if(j>=0)add(label13('C',j),crown.plan[j].find(a=>a.includes(i)))
@@ -1641,11 +1654,11 @@ function upcoming13(i){
  return '<h2>Próximos partidos</h2>'+table('Fecha|Rival|Sede',rows.join(''))
 }
 function history13(i){
- const types={Todos:'',Liga:'league',Copa:'cup',Favoritos:'groups playoff',Campeones:'champions'}
+ const types={Todos:'',Liga:'league',Copa:'cup',Favoritos:'groups playoff',Alternativa:'alt altko',Campeones:'champions'}
  const rows=log13.filter(e=>(e.x===i||e.y===i)&&(!types[clubFilter]||types[clubFilter].split(' ').includes(e.type))).reverse()
  return '<div class="bar">'+Object.keys(types).map(v=>'<button class="'+(v===clubFilter?'on':'')+'" onclick="clubFilter=this.textContent;render()">'+v+'</button>').join('')+'</div><p>Más reciente primero · ★ Rival favorito · '+ribbons(i)+'</p>'+(!rows.length?'<p>Sin resultados.</p>':table('Fecha|Rival|Sede|A favor – En contra|Origen|Δ global|Δ ánimo',rows.map(({x,y,label,r:[a,b,m,p],changes,type,t,late})=>{
   const rival=x===i?y:x,[o,h]=changes[x===i?0:1]
-  return '<tr'+(fav(rival)?' style="background:#27354b"':'')+'><td>'+label+(late?' · Recuperado':'')+'</td><td>'+(fav(rival)?'<b>★ </b>':'')+club(rival)+'</td><td>'+(type==='playoff'||dates[t]?.c===9?'Neutral':x===i?'Local':'Visitante')+'</td><td>'+(x===i?a+' – '+b:b+' – '+a)+(p==null?'':p===i?' · Ganó por penales':' · Perdió por penales')+'</td><td>'+(m?'Manual':'Simulado')+'</td><td>'+tfDelta(o)+'</td><td>'+tfDelta(h)+'</td></tr>'
+  return '<tr'+(fav(rival)?' style="background:#27354b"':'')+'><td>'+label+(late?' · Recuperado':'')+'</td><td>'+(fav(rival)?'<b>★ </b>':'')+club(rival)+'</td><td>'+(type==='playoff'||type==='altko'||dates[t]?.c===9?'Neutral':x===i?'Local':'Visitante')+'</td><td>'+(x===i?a+' – '+b:b+' – '+a)+(p==null?'':p===i?' · Ganó por penales':' · Perdió por penales')+'</td><td>'+(m?'Manual':'Simulado')+'</td><td>'+tfDelta(o)+'</td><td>'+tfDelta(h)+'</td></tr>'
  }).join('')))
 }
 function drawNews(){
@@ -1743,7 +1756,8 @@ function render(){
  if(windowOpen())h+='<button class=held onclick="go(27)">Mercado abierto · '+(special()?'Ajuste inicial hasta J'+pro().grace22:'Jornada de mercado '+marketDay()+' de 4')+' →</button>'
  if(pending13.length&&view!==23)h+='<button class="held" onclick="go(23)">Aplazados · '+pending13.length+'</button>'
  if(!state.year23&&champDue()&&view!==22)h+='<button class="go" onclick="go(22)">Jugar jornada de Campeones →</button>'
- if(view<12&&!(view===0&&(state.year23||state.setup23)))h+='<div class="cards">'+[['Fechas cerradas',t+' / 112'],['Partidos de la fecha',sc.length+' / '+ps.length],['★ Favoritos','<span data-favs>'+state.fav.length+'</span>']].map(([v,w])=>'<div class="card"><small>'+v+'</small><strong>'+w+'</strong></div>').join('')+'</div>'
+ if(state.year23&&view<12&&view!==0)h+=summaryCards([['Día del año',state.year23.day+' / 365'],['Liga Universal',pro().j+' / 102'],['Favoritos',state.fav.length]])
+ else if(view<12&&!(view===0&&(state.year23||state.setup23)))h+='<div class="cards">'+[['Fechas cerradas',t+' / 112'],['Partidos de la fecha',sc.length+' / '+ps.length],['★ Favoritos','<span data-favs>'+state.fav.length+'</span>']].map(([v,w])=>'<div class="card"><small>'+v+'</small><strong>'+w+'</strong></div>').join('')+'</div>'
  let filter='<div class="bar"><select aria-label="División" onchange="D=+this.value;render()">'+Array.from({length:14},(_,i)=>'<option value="'+i+'" '+(D===i?'selected':'')+'>'+(i?i+'ª División':'Todas las divisiones')+'</option>').join('')+'</select><button class="'+(only?'on':'')+'" onclick="only=!only;render()">★ Solo favoritos</button></div>'
  if((state.year23||state.setup23)&&view===0)h+=agenda23()
  else if(view===0&&done&&pending13.length)h+='<p>Resolvé los partidos aplazados para renovar.</p>'

@@ -11,7 +11,7 @@ function prepare23(){
  for(const [,r] of reservations23(h.day)){playing.add(r.x);playing.add(r.y)}
  h.ready=Object.fromEntries([...playing].map(i=>[i,true]))
 }
-const recharge23=p=>yr().ready?.[p.i]===false||yr().ready&&!yr().ready[p.i]?30:13
+const recharge23=p=>yr().ready&&!yr().ready[p.i]?30:13
 function recover23(){
  const h=yr(),u=pro()
  u.day22=h.day;u.clock22++
@@ -23,7 +23,7 @@ function recover23(){
 function heal23(){
  for(const p of P()){
   if(p.oldHurt23){delete p.oldHurt23;p.hurt=Math.max(0,p.hurt-1)}
-  if(!p.hurt)delete p.treated23
+  if(!p.hurt){if(p.treated23)delete p.treated23;continue}
   if(p.i<0||p.hurt<8||p.treated23||fav(p.i))continue
   const c=C(p.i),backups=squad(p.i).filter(q=>q!==p&&!q.hurt&&(q.pos===p.pos||options20[p.pos]&&natural(q,p.pos)))
   if(p.o<stats[p.i].o-1||backups.some(q=>q.o>=p.o-1))continue

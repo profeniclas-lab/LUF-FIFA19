@@ -262,6 +262,7 @@ function leagueEnd(j){
    if(state.year23){
      if(openingPeriod)autoMarket()
      marketTick23(true,openingPeriod?j===u.grace22:[34,64,94].includes(j))
+     if(openingPeriod&&j===u.grace22)for(let pass=0;pass<2;pass++){autoMarket();marketTick23(true,true)}
     }
     else if(openingPeriod){for(let pass=0;pass<3;pass++){autoMarket();settle()}}
    else settle()

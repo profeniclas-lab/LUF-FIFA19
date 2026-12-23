@@ -141,8 +141,8 @@ function games23(kind,d){
 const out23=(kind,d)=>kind==='L'?dates[d].c:kind==='F'&&d>=cupFav.length||kind==='A'&&d>=alt23.length?9:-1
 const editable23=kind=>yr().phase<3&&fixtures23(yr().day).some(v=>v.kind===kind)
 function freeDate23(kind,d,x,y){
- const start=plan23.findIndex((s,n)=>n&&fixtures23(n).some(v=>v.kind===kind&&v.d===d))
- if(start<yr().day)return 0
+ const start=findSlot23(kind,d)
+ if(start<yr().day||start===yr().day&&yr().phase===3)return 0
  for(let day=start+1;day<=365;day++){
   const parts=fixtures23(day)
   if(parts.some(v=>kind==='L'&&dates[d].c>=0&&v.kind==='L'&&dates[v.d].c>=0||
@@ -153,24 +153,26 @@ function freeDate23(kind,d,x,y){
 }
 function hold23(kind,d,k){
  const h=yr(),id=[kind,d,k].join('-'),[x,y]=games23(kind,d)[k]
+ if(working23||kind==='A'||findSlot23(kind,d)<h.day+Number(h.phase===3))return
  if(pending13.some(p=>p.id===id))return
  if(h.res[id]){
   delete h.res[id]
   if(kind==='L')state.bookings=state.bookings.filter(a=>a!==d+':'+k)
-  else unhold(kind,k)
+  else if(kind==='F'?state.tour.days.length===d:crown.events.length===d)unhold(kind,k)
  }else{
   if([x,y].some(i=>Object.values(h.res).filter(a=>a.x===i||a.y===i).length>=3))return alert('Máximo de tres reservas por club, incluidos los aplazados.')
   const when=freeDate23(kind,d,x,y)
   if(!when)return alert('Sin descanso compatible antes de la siguiente fase o del fin de temporada. Jugá el encuentro en su fecha.')
   const scores=kind==='L'?state.scores:kind==='F'?state.tour.scores:crownScores().scores
-  if(kind!=='L'||state.days.length===d){
+  if(kind==='L'?state.days.length===d:kind==='F'?state.tour.days.length===d:crown.events.length===d){
    if(scores[k]&&(scores[k][2]||!confirm('¿Reservar y quitar el resultado simulado?')))return
    delete scores[k]
   }
   h.res[id]={x,y,when}
   if(kind==='L')(state.bookings??=[]).push(d+':'+k)
-  else (state['held'+kind]??=[]).push(k)
+  else if(kind==='F'?state.tour.days.length===d:crown.events.length===d)(state['held'+kind]??=[]).push(k)
  }
+ if(h.phase===1||h.phase===2)prepare23()
  save();refreshed()
 }
 function validLate23(p,r){
@@ -236,6 +238,7 @@ function step23(){
    recover23();commitGames23()
    if(!isLeague)marketTick23(true)
    if(sport)finish22(isLeague,true)
+   else coachClose22()
    monthly23()
    h.phase=3
   }finally{closing23=false}
