@@ -107,7 +107,11 @@ function roundBegin(kind,d,games,scores){
    const f=r[n],a=r[1-n],diff=gap22(i,j),c=C(i)
    const win=f>a||f===a&&r[3]===i
    const date=t==='L'&&!lateKey?dates[d].j:pro().j
-   if(pro().v24)c.ayuda24=ayuda24(f,a,diff,n)
+   if(pro().v24){
+    c.ayuda24=Math.max(c.ayuda24||0,ayuda24(f,a,diff,n))
+    c.base25=(c.base25||0)+contract(i,book).expense+Math.round(coachValue22(c.dt.k)*.005)
+    sorpresa25(i,j,t,f,a,win)
+   }
    payMatch(i,n,j,t,d,date,book,gate,frozen?.[0]?.charged)
    if(t==='K'){
     if(win){money(i,cupPay(cup),labels[cup]+' · Copa',date,'premio');cupSponsor(i,cup,book.world,date);c.stage=cup+1}
@@ -193,7 +197,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   const min=minutes.get(k)
   // Un suplente puede entrar y marcar en el 90 sin completar un minuto.
   if(!min&&!entered.has(k))continue
-  if(b.h)delete p.treated23
+  if(b.h){delete p.treated23;if(pro().v24&&p.o>80)titular25(playerName(k)+" · "+nameOf(i)+" · lesión de "+b.h+" días")}
   p.hurt=Math.max(p.hurt,b.h)
   p.yellow[t]=(p.yellow[t]||0)+b.y
   if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}

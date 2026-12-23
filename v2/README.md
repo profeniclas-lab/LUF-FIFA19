@@ -1,4 +1,4 @@
-# LUF 2.4.0 · Liga Universal de Fútbol
+# LUF 2.5.0 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -28,7 +28,7 @@ Se asigna una nacionalidad deportiva por futbolista elegible al crear la partida
 
 En **Mis clubes** agrupá los equipos que administrás y configurá sus prioridades. En Planteles también podés cambiar la rotación. EI, ED y MCD pasan a MI, MD y MC. El mínimo posicional de 40 se aplica antes del cansancio. La adaptación entre DFC y MC es del 85 %. El efecto emocional de los refuerzos está limitado a diez puntos netos por ventana.
 
-Cada día que termina en negativo se cobra el 5 % de la deuda, incluidos los días sin partidos. Las ayudas por resultado se calculan solamente sobre la multa del día y se usa la mayor aplicable, de 10 a 60 %. Sin partido no hay ayuda. Al renovar, después de los premios, se descuenta el 20 % de la ganancia positiva del año. Se conserva el impuesto mensual.
+Desde 2.5, si el club juega y cierra el día en negativo se cobra el 5 % del gasto de plantel y DT del partido. No hay multa por descanso ni por partidos de selecciones. Las multas anteriores se conservan. Las ayudas por resultado se calculan solamente sobre la multa del día y se usa la mayor aplicable, de 10 a 60 %. Sin partido no hay ayuda. Al renovar, después de los premios, se descuenta el 20 % de la ganancia positiva del año. Se conserva el impuesto mensual.
 
 ## Calendario y efectos deportivos
 

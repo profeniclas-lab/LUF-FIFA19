@@ -67,7 +67,7 @@ function llegada24(p,i,out){
 }
 function renovacion24(){
  for(const p of P()){p.moved=false;delete p.emocion24}
- for(const i of ids){const c=C(i);c.buy=c.sell=0;c.inicial24=c.cash;c.deuda24=[];c.ayuda24=0;c.impuesto24=0}
+ for(const i of ids){const c=C(i);c.buy=c.sell=0;c.inicial24=c.cash;c.deuda24=[];c.ayuda24=0;c.base25=0;c.form25=null;c.impuesto24=0}
  pro().grace22=4;pro().standings=ids.map(i=>group(div(i)).indexOf(i)+1)
  if(season()>1)expire22(0)
  for(const i of ids)jerarquia24(i)
@@ -109,10 +109,11 @@ function ayuda24(f,a,d,visita){
 function multa24(){
  for(const i of ids){
   const c=C(i),rate=c.ayuda24;c.ayuda24=0
-  if(c.cash>=0)continue
-  const fine=Math.round(-c.cash*.05),aid=Math.round(fine*rate/100)
+  const base=c.base25;c.base25=0
+  if(!base||c.cash>=0)continue
+  const fine=Math.round(base*.05),aid=Math.round(fine*rate/100)
   c.deuda24.push([yr().day,fine,aid])
-  money(i,-fine,'Multa diaria · '+date22(yr().day),pro().j,'multa24')
+  money(i,-fine,'Multa · 5 % de plantel y DT · '+date22(yr().day),pro().j,'multa24')
   money(i,aid,'Ayuda deportiva · '+rate+' %',pro().j,'ayuda24')
  }
 }
@@ -132,7 +133,7 @@ function estado24(i){
 }
 function misClubes24(){
  const mine=pro().mis24
- return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+proLink(i)+tag20('Mercado','focus20='+i+';go(27)')+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
+ return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+proLink(i)+resumen25(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
 }
 function miClub24(i,add){
  const u=pro()
@@ -181,8 +182,144 @@ function bajas24(i,t){
 }
 function finanzas24(i){
  const c=C(i)
- return '<article><b>'+estado24(i)+'</b> · Inicio '+cash20(c.inicial24)+'<p>Multas diarias '+cash20(sum(c.deuda24.map(a=>a[1])))+' · Cubierto '+cash20(sum(c.deuda24.map(a=>a[2])))+'</p><p>Impuesto estimado al renovar · '+cash20(Math.max(0,Math.round((c.cash-c.inicial24)*.2)))+'</p></article>'
+ return '<article><b>'+estado24(i)+'</b> · Inicio '+cash20(c.inicial24)+'<p>Multas por deuda '+cash20(sum(c.deuda24.map(a=>a[1])))+' · Cubierto '+cash20(sum(c.deuda24.map(a=>a[2])))+'</p><p>Impuesto estimado al renovar · '+cash20(Math.max(0,Math.round((c.cash-c.inicial24)*.2)))+'</p></article>'
 }
 function reglas24(){
- return '<article><h2>Temporada 2.4</h2><p>18 a 35 futbolistas, máximo tres arqueros. Hasta cuatro altas y quince propuestas por ventana. Cada jugador puede cambiar una vez de club por temporada. Ventanas de inicio hasta J4 y después de J30, J60 y J90 durante cuatro jornadas. Las obras y los entrenamientos avanzan por día.</p><p>El saldo negativo genera una multa diaria del 5 %. El mejor beneficio del partido cubre hasta el 60 %. Al renovar se descuenta un 20 % de la ganancia anual.</p><p>Naciones · 211 selecciones, 55 fechas y 15 ascensos y descensos entre divisiones. Se convocan 22 al comenzar cada mes. El desgaste se comparte con el club y las sanciones se cumplen por torneo.</p></article>'
+ return '<article><h2>Temporada 2.5</h2><p>18 a 35 futbolistas, máximo tres arqueros. Hasta cuatro altas y quince propuestas por ventana. Cada jugador puede cambiar una vez de club por temporada. Ventanas de inicio hasta J4 y después de J30, J60 y J90 durante cuatro jornadas. Las obras y los entrenamientos avanzan por día.</p><p>Si jugás y cerrás con saldo negativo, la multa es el 5 % del gasto del partido en plantel y DT. Sin partido del club no se cobra. El mejor beneficio del partido cubre hasta el 60 %. Al renovar se descuenta un 20 % de la ganancia anual.</p><p>Naciones · 211 selecciones, 55 fechas y 15 ascensos y descensos entre divisiones. Se convocan 22 al comenzar cada mes. El desgaste se comparte con el club y las sanciones se cumplen por torneo.</p></article>'
+}
+
+function titular25(texto){
+ const items=pro().titulares25??=[]
+ items.unshift([season(),yr().day,texto])
+ if(items.length>600)items.pop()
+}
+function sorpresa25(i,j,t,f,a,win){
+ const c=C(i),r=c.form25??={loss:0,blank:0,fav:0,wins:0,liga:0}
+ r.loss=f<a?r.loss+1:0;r.blank=f===0?r.blank+1:0
+ if(fav(j)){r.fav++;if(win)r.wins++}
+ if(t==='L')r.liga=win?r.liga+1:0
+ if(yr().day<=10)return
+ const n=nameOf(i),o=nameOf(j)
+ if(r.loss===5||r.loss>5&&r.loss%5===0)titular25(n+' acumula '+r.loss+' derrotas seguidas tras caer ante '+o)
+ if(r.blank===4)titular25(n+' lleva cuatro partidos sin marcar')
+ if(fav(j)&&r.fav>=4&&r.wins===r.fav)titular25(n+' volvió a ganar ante un favorito · '+r.wins+' victorias en '+r.fav+' cruces')
+ if(t==='K'&&!win&&(fav(i)||series[i][0][0]>=series[j][0][0]+4))titular25(o+' elimina a '+n+' de la Copa · '+a+'–'+f+(f===a?' por penales':''))
+}
+
+let favoritos25=false,operaciones25=false,pagina25=0,division25=0,estadoCaja25='',soloCaja25=false,ordenCaja25=1,dirCaja25=-1
+function delegar25(){
+ return '<details><summary>Delegación de favoritos</summary>'+['auto','accept'].map((a,n)=>tag20((n?'Respuestas':'Ofertas')+' automáticas','bulk20('+n+',true)')+tag20((n?'Respuestas':'Ofertas')+' manuales','bulk20('+n+',false)')).join('')+table('Club|Saldo|Prioridad|Ofertas|Respuestas',state.fav.map(settings20).join(''))+'</details>'
+}
+function central25(){
+ const u=pro(), filtra=(a,b)=>!favoritos25||fav(a)||fav(b)
+ const rows=operaciones25?u.deals.filter(d=>filtra(d[3],d[4])).reverse():
+ [...u.mov24,...u.early,...u.offers].filter(o=>filtra(o.from,o.to)).reverse().sort((a,b)=>(b.fecha24||0)-(a.fecha24||0))
+ const last=Math.max(0,Math.ceil(rows.length/50)-1)
+ pagina25=clamp(pagina25,0,last)
+ const list=rows.slice(pagina25*50,pagina25*50+50).map(o=>{
+  if(operaciones25){
+   const [s,j,k,a,b,v,bonus,price]=o
+   return row20(who(k),place20(a),b<0?'Liberado':place20(b),s,j,cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price))
+  }
+  return row20(who(o.k),place20(o.from),place20(o.to),bidStatus23(o),o.fecha24?date22(o.fecha24):'—',o.swap==null?'—':who(o.swap),cash20(purchaseOf(o)),cash20(bonusOf(o)),cash20(o.contract22||0),cash20(totalOf(o)))
+ }).join('')
+ return '<article><small>'+ (windowOpen()?'MERCADO ABIERTO':'MERCADO CERRADO')+'</small><div class="bar">'+
+ ['Propuestas','Movimientos históricos'].map((s,k)=>tag20(s,'operaciones25='+!!k+';pagina25=0;render()',!!k===operaciones25?'on':'')).join('')+
+ tag20('★ Solo favoritos','favoritos25=!favoritos25;pagina25=0;render()',favoritos25?'on':'')+tag20('Exportar TSV','export20()')+'</div><p>Para responder o presentar una oferta entrá en Dirección del club.</p>'+
+ tag20('Dirección · '+place20(focus20),'go(30)','go')+tag20('Mis clubes','go(37)')+delegar25()+'</article><div class="bar">'+rows.length+' registros · Página '+(pagina25+1)+' de '+(last+1)+(pagina25?tag20('←','pagina25--;render()'):'')+(pagina25<last?tag20('→','pagina25++;render()'):'')+'</div><div class="fija25">'+table('Jugador|Vendedor|Comprador|'+(operaciones25?'Temporada|Jornada|Pase|Prima|Valor al llegar':'Estado|Fecha|Intercambio|Pase|Prima|Contrato|Costo total'),list)+'</div>'
+}
+function caja25(i){
+ const c=C(i),dt=Math.round(coachValue22(c.dt.k)*.005),plantel=Math.round(teamValue(i)*.005)
+ let sponsor=0,ing=0,gas=0,sale=0,buy=0
+ for(const [s,,,v,,tipo] of c.ledger){
+  if(s!==season()||tipo==='saldo')continue
+  if(tipo==='pases'){if(v>0)sale+=v;else buy-=v;continue}
+  if(tipo==='principal')sponsor+=v
+  if(v>0)ing+=v;else gas-=v
+ }
+ return [i,c.cash,div(i),plantel+dt,plantel,dt,sponsor,ing,gas,sale,buy,ing-gas+sale-buy]
+}
+function finanzas25(){
+ const rows=ids.filter(i=>(!soloCaja25||fav(i))&&(!division25||div(i)===division25)&&(!estadoCaja25||(estadoCaja25==='d'?C(i).cash<0:estadoCaja25==='p'?C(i).cash>0:C(i).cash===0))).map(caja25)
+ rows.sort((a,b)=>dirCaja25*(ordenCaja25?a[ordenCaja25]-b[ordenCaja25]:collator20.compare(nameOf(a[0]),nameOf(b[0]))))
+ const labels=['Club','Saldo','Div.','Por partido','Plantel / partido','DT / partido','Patr. principal','Ingresos','Gastos','Ventas','Compras','Balance']
+ return '<article><div class="bar">'+tag20('★ Solo favoritos','soloCaja25=!soloCaja25;render()',soloCaja25?'on':'')+
+ '<select aria-label="División" onchange="division25=+this.value;render()">'+Array.from({length:14},(_,d)=>op20(d,d?'División '+d:'Todas las divisiones',d===division25)).join('')+'</select><select aria-label="Saldo" onchange="estadoCaja25=this.value;render()">'+Object.entries({'':'Todos los saldos',p:'Positivo',d:'Deuda',z:'En cero'}).map(([k,v])=>op20(k,v,k===estadoCaja25)).join('')+'</select></div><p>'+rows.length+' clubes · Costos actuales por partido y acumulados de temporada. Ingresos y gastos excluyen pases. Primas y contratos cuentan como gastos. El balance incluye ventas y compras.</p></article><div class="fija25">'+
+ table(labels.map((l,n)=>tag20(l+(ordenCaja25===n?dirCaja25===1?' ↑':' ↓':''),'dirCaja25=ordenCaja25==='+n+'?-dirCaja25:-1;ordenCaja25='+n+';render()')).join('|'),rows.map(a=>row20(tag20(place20(a[0]),'focus20='+a[0]+';go(28)','club'),signed20(a[1]),a[2],...a.slice(3,11).map(cash20),signed20(a[11]))).join(''))+'</div>'
+}
+function referencias25(i){
+ const xi=bestEleven22(i,false),s=squad(i),bench=s.filter(p=>!xi.includes(p.k))
+ const by={}
+ for(const r of new Set(positions)){
+  const sorted=a=>a.filter(p=>p&&posicion24(p,r)>0).sort((a,b)=>posicion24(b,r)-posicion24(a,r))
+  const first=sorted(xi.map((k,n)=>positions[n]===r?P()[k]:null))
+  const second=sorted(bench.filter(p=>natural(p,r)))
+  by[r]={first,second,t:first.at(-1),b:second[0],count:positions.filter(a=>a===r).length}
+ }
+ return by
+}
+function diferencia25(p,r,base){
+ return base?dec(posicion24(p,r)-posicion24(base,r)):null
+}
+function mejora25(p){
+ const i=focus20
+ if(i===p.i)return ''
+ const refs=referencias25(i)
+ return '<article><h3>Encaje en '+place20(i)+'</h3><p>Global por posición, sin cansancio. En puestos dobles se compara con el titular de menor global y el primer relevo natural.</p>'+table('Puesto|Global|Titular|Cambio|Suplente|Cambio',Object.entries(refs).filter(([r])=>posicion24(p,r)>0).map(([r,{t,b}])=>{
+ const delta=q=>q?(diferencia25(p,r,q)>0?'+':'')+diferencia25(p,r,q):'Vacante'
+ return row20(r,ovr(posicion24(p,r)),t?esc(playerName(t.k)):'—',delta(t),b?esc(playerName(b.k)):'—',delta(b))
+ }).join(''))+'</article>'
+}
+function gestion25(i){
+ const c=C(i),a=caja25(i),u=pro(),refs=referencias25(i)
+ const deals=u.deals.filter(d=>d[0]===season()&&(d[3]===i||d[4]===i)).reverse()
+ const movimientos=libres=>table('J|Jugador|Desde|Destino|Pase',deals.filter(d=>(d[4]<0)===libres).map(([,j,k,x,y,v])=>row20(j,who(k),place20(x),place20(y),cash20(v))).join(''))
+ const ofertas=rec=>[false,true].map(e=>(e?u.early:u.offers).some(o=>(rec?o.from:o.to)===i)?(e?'<h3>Anticipadas</h3>':'')+offersTable21([i],rec,e):'').join('')||'<p>Sin propuestas.</p>'
+ const puestos=Object.entries(refs).map(([r,{first,second,count,t}])=>{
+  const n=squad(i).filter(p=>natural(p,r)).length
+  return [n<count?0:n<count*2?1:2,t?posicion24(t,r):0,r,first,second,n,count]
+ }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+ const jugador=(p,r)=>who(p.k)+' · '+ovr(posicion24(p,r))
+ return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores</article>'+
+ reglasPases25()+prioridades24(i)+squadExtras23(i)+'<h2>Prioridades de contratación</h2><p>Primero las vacantes y después los puestos con menos cobertura, ordenados por global. Abrí la ficha de un candidato para ver la mejora.</p>'+
+ table('Puesto|Cobertura natural|Titulares|Relevos naturales|Buscar',puestos.map(([k,v,r,first,second,n,count])=>row20(r,['Falta titular','Falta relevo','Cubierto'][k]+' · '+n+'/'+2*count,first.map(p=>jugador(p,r)).join('<br>')||'—',second.slice(0,count).map(p=>jugador(p,r)).join('<br>')||'—',tag20('Buscar '+r,"searchRole20('"+r+"')"))).join(''))+
+ '<h3>Solicitan salir</h3>'+(squad(i).filter(p=>p.request).map(p=>who(p.k)).join(' ')||'Sin solicitudes')+
+ '<details><summary>Informe técnico y desarrollo juvenil</summary>'+technical20(i,squad(i))+'</details><h2>Propuestas recibidas</h2>'+ofertas(true)+'<h2>Propuestas enviadas</h2>'+ofertas(false)+
+ '<details><summary>Movimientos de la temporada</summary>'+movimientos(false)+'</details><details><summary>Liberados</summary>'+movimientos(true)+'</details><h2>Buscar refuerzos</h2>'+search20()+'<h2>Objetivos y comparación</h2>'+targetsPanel(i)
+}
+function clasificacion25(){
+ if(yr().day<=10)return
+ for(let d=1;d<=13;d++){
+  const order=rank(d),initial=order.slice().sort((a,b)=>series[b][0][0]-series[a][0][0])
+  const last=order.at(-1),weak=initial.at(-1),pos=order.indexOf(weak)+1
+  if(initial.slice(0,5).includes(last)&&C(last).form25&&!C(last).form25.caida){
+   C(last).form25.caida=true
+   titular25(nameOf(last)+' está último en la división '+d+' · '+stats[last].f+' goles en '+stats[last].g+' partidos')
+  }
+  if(pos<=5&&C(weak).form25?.liga>=3&&!C(weak).form25.revelacion){
+   C(weak).form25.revelacion=true
+   titular25(nameOf(weak)+' arrancó con el menor global de la división '+d+' y ya está '+pos+'º tras '+C(weak).form25.liga+' triunfos de Liga seguidos')
+  }
+ }
+}
+let paginaNoticias25=0
+function noticias25(){
+ const a=pro().titulares25||[]
+ if(!a.length)return ''
+ const max=Math.ceil(a.length/12)-1
+ paginaNoticias25=clamp(paginaNoticias25,0,max)
+ return '<details open><summary>Figuras y sorpresas · '+a.length+'</summary>'+a.slice(paginaNoticias25*12,paginaNoticias25*12+12).map(([s,d,n])=>'<p><small>T'+s+' · '+date22(d)+'</small> '+esc(n)+'</p>').join('')+(paginaNoticias25?tag20('Más nuevas','paginaNoticias25--;render()'):'')+(paginaNoticias25<max?tag20('Anteriores','paginaNoticias25++;render()'):'')+'</details>'
+}
+function rendimiento25(p,cup,d){
+ if(cup!=='N'&&cup!=='*')return splitLine20(p,cup,d)
+ const a=lun24().players[p.k]
+ if(!a)return cup==='*'&&p.apps?p:null
+ const [apps,min,g,as,marks,cs,r,y]=a
+ const b={...p,apps,min,g,a:as,marks:marks/100,cs,r,y,ideal:0}
+ if(cup==='*')for(const key of ['apps','min','g','a','marks','cs','r','y','ideal'])b[key]+=p[key]||0
+ return b
+}
+function resumen25(i){
+ const s=squad(i),o=[...pro().early,...pro().offers].filter(a=>a.status==='Pendiente'&&a.from===i&&!a.approved&&!a.stage23)
+ return '<p>'+signed20(C(i).cash)+' · '+s.filter(p=>p.hurt).length+' bajas · '+s.filter(p=>p.request).length+' solicitudes de salida · '+need(i)+' prioritario</p>'+tag20('Por responder · '+o.length,'focus20='+i+';go(30)',o.length?'go':'')
 }

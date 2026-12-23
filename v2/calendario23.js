@@ -254,7 +254,7 @@ function step23(){
    if(sport||pro().v24)finish22(isLeague,true)
    else coachClose22()
    monthly23()
-   if(pro().v24)multa24()
+   if(pro().v24){if(isLeague)clasificacion25();multa24()}
    h.phase=3
   }finally{closing23=false}
  }

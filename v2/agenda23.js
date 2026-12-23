@@ -5,6 +5,9 @@ function navigation23(nav){
  const active=!!(yr()||state.setup23),name=active?'Calendario y Partidos':'Partidos'
  if(nav.active23===active&&nav.mod24===!!pro()?.v24&&nav.innerHTML)return;nav.active23=active;nav.mod24=!!pro()?.v24
  pages[0]=name
+ pages[30]=pro()?.v24?'Dirección del club':'Informes técnicos'
+ pages[38]='Finanzas globales'
+ menuGroups[2][1]=pro()?.v24?[27,29,31,38,33,34,26,30,28,32]:[26,27,33,34,28,29,30,31,32]
  menuGroups[0][1]=active?[18,0,20,23,4]:[18,0,20,23,1,19,9,4]
  menuGroups[1][1]=active?[1,3,21,35,22]:[21,3,22]
  if(pro()?.v24){menuGroups[0][1].splice(1,0,37);menuGroups[1][1].push(36)}

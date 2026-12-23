@@ -132,7 +132,7 @@ function jugarN24(i,f,a,delta){
   if(!a&&r==='POR'&&min>=60)s[5]++
   if(r!=='POR'&&Math.random()<.003){p.ban.N=1;s[6]++}
   if(Math.random()<.07){s[7]++;if(s[7]%5===0)p.ban.N=(p.ban.N||0)+1}
-  if(r!=='POR'&&Math.random()<riesgo24(p)*min/90){p.hurt=randomInt(1,10);delete p.treated23}
+  if(r!=='POR'&&Math.random()<riesgo24(p)*min/90){p.hurt=randomInt(1,10);delete p.treated23;if(p.o>80)titular25(playerName(k)+" se lesiona con "+nNombre24(i)+" · "+p.hurt+" días")}
   p.energy=Math.max(0,p.energy-gasto24(r,min));p.m=dec(clamp(p.m+3*Math.sign(f-a)+mark-6.5,0,100))
   p.period[0]+=min/2;p.period[1]+=mark*min/2;p.period[2]+=.5
   if(mark>=7.5&&delta>=4)p.period[3]+=.5

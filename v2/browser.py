@@ -240,6 +240,15 @@ with sync_playwright() as pw:
  assert old.locator('.pais24').count()>=55
  old.evaluate('go(37);miClub24(1,true)')
  assert old.evaluate('pro().mis24.includes(1)')
+ old.evaluate('go(38)')
+ assert old.locator('.fija25 tr').count()==652
+ old.evaluate('soloCaja25=true;render()')
+ assert old.locator('.fija25 tr').count()==161
+ old.evaluate('go(27)')
+ assert old.locator('.fija25 th').first.inner_text()=='Jugador'
+ old.evaluate('focus20=1;go(30)')
+ assert old.locator('#find20').count()==1
+ old.evaluate('leadersTournament20="N";go(31)')
  old.evaluate('go(0);browse23(plan23.findIndex(a=>a.kind==="N"))')
  assert old.locator('#games23 .pais24').count()>=180
  old.evaluate('go(0);browse23(0)')

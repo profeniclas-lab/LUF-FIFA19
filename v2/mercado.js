@@ -155,6 +155,7 @@ function offer(to,k,cost,swap=null,bonus=null,years=1){
  }else if(!possible(o))return false
  if(pro().v24){o.fecha24=yr().day;o.ventana24=early?nextWindow():special()?0:Math.floor(pro().j/30)*30}
  list.push(o)
+ if(pro().v24)for(const [a,d] of [[p,to],[P()[swap],from]])if(a?.o>80)titular25(nameOf(d)+' presenta una oferta por '+playerName(a.k)+' · Global '+a.o)
  return true
 }
 function sellerRatio(to,p,starter,q){
@@ -209,7 +210,7 @@ function decide(o,accept,manual=false){
  pro().deals[pro().deals.length-(q?2:1)].push(bonusOf(o),p.v)
  updateStrength(to,old)
  if(from>=0){money(from,cost,'Venta · '+playerName(k),pro().j,'pases');updateStrength(from,prev)}
- if(pro().v24){jerarquia24(to);if(from>=0)jerarquia24(from);o.firma24=yr().day}
+ if(pro().v24){jerarquia24(to);if(from>=0)jerarquia24(from);o.firma24=yr().day;for(const a of [p,q])if(a?.o>80)titular25(playerName(a.k)+" firma con "+nameOf(a.i)+" · Global "+a.o)}
  o.status='Aceptada'
  for(const rival of pro().offers)if(rival.status==='Pendiente'&&(rival.k===k||rival.swap===k||q&&(rival.k===q.k||rival.swap===q.k)))rival.status='Rechazada'
  if(pro().tracked.includes(k)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))

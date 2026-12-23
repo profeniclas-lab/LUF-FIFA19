@@ -1,8 +1,12 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.4](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.5](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.4. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.5. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+
+## Versión 2.5.0
+
+Compatible con las partidas 2.4 sin reiniciar. La multa por saldo negativo se calcula solo en días de partido del club, sobre el 5 % del gasto de plantel y entrenador. Las penalizaciones ya asentadas se conservan. Dirección del club reúne decisiones, informes y objetivos. La Central de mercado y Finanzas globales permiten consultar todos los equipos.
 
 ## Versión 2.4.0
 

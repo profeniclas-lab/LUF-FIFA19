@@ -164,3 +164,13 @@ button:disabled{opacity:.65;cursor:default}
 .pais24{display:inline-flex;gap:.55rem;align-items:center;text-align:left;background:transparent;border:0;padding:.4rem;color:inherit}
 .pais24:hover,.pais24:focus-visible{background:#224460;color:#84eac1}
 .pais24 img{object-fit:contain;border-radius:3px}
+.fija25 section{overflow:auto;max-height:72vh}
+.fija25 table{border-collapse:separate;border-spacing:0;min-width:max-content}
+.fija25 :is(td,th){white-space:nowrap}
+.fija25 tr:first-child th{position:sticky;top:0;z-index:3;background:#172d44}
+.fija25 tr>:is(td,th):nth-child(-n+2){position:sticky;background:#12273c;z-index:2;white-space:normal;box-sizing:border-box;overflow-wrap:anywhere}
+.fija25 tr>:first-child{left:0;width:clamp(96px,31vw,180px);min-width:clamp(96px,31vw,180px);max-width:clamp(96px,31vw,180px)}
+.fija25 tr>:nth-child(2){left:clamp(96px,31vw,180px);max-width:155px;box-shadow:3px 0 6px #08102155}
+.fija25 tr:first-child th:nth-child(-n+2){z-index:4;background:#1c3852}
+.fija25 button.club{white-space:normal;text-align:left}
+.fija25 tr:hover td{background:#1d3b50}

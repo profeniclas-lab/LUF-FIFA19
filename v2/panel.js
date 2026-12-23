@@ -5,7 +5,7 @@ const op20=(n,v,active)=>'<option value="'+n+'" '+(active?'selected':'')+'>'+esc
 const pick20=(items,active,r)=>items.map(k=>op20(k,pro().v24&&r?playerName(k)+' · '+P()[k].pos+' · Efectivo '+ovr(efectivo24(P()[k],r))+' · Energía '+fitEnergy23(P()[k])+'%':playerName(k)+' · '+P()[k].pos+' '+Math.round(P()[k].o),k===active)).join('')
 const row20=(...args)=>'<tr>'+args.map(a=>'<td>'+a+'</td>').join('')+'</tr>'
 const change20=()=>{save();render()}
-const proLink=i=>tag20('Plantel · '+C(i).ids.length,'focus20='+i+';go(26)','go')+tag20('Finanzas','focus20='+i+';go(28)')
+const proLink=i=>(pro().v24?tag20('Dirección','focus20='+i+';go(30)'):'')+tag20('Plantel · '+C(i).ids.length,'focus20='+i+';go(26)','go')+tag20('Finanzas','focus20='+i+';go(28)')
 function proNews(){return pro().news.length?'<details class="pro20"><summary>Mercado y jugadores · '+esc(pro().news[0])+'</summary>'+pro().news.slice(1,30).map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>':''}
 function migrate20(old){
  validateExtra(old)
@@ -36,7 +36,7 @@ const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
 function profile20(k){
  const p=P()[k]
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+place20(p.i)+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
- (state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
+ (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
  ((!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
@@ -133,11 +133,12 @@ function settings20(i){
  return row20(club(i),cash20(C(i).cash),need(i),...['auto','accept'].map(a=>'<select onchange="C('+i+').'+a+'=this.value===\'1\';save()">'+op20(1,'Automático',C(i)[a])+op20(0,'Manual',!C(i)[a])+'</select>'))
 }
 function answer20(n,v){const o=pro().offers[n];if(v)o.approved=true;else o.status='Rechazada';change20()}
+function reglasPases25(){return '<details><summary>Primas y valoración de los fichajes</summary><p>El contrato suma un 5 % del valor previo por cada año firmado, también para libres e intercambios. '+(state.year23?'Los contratos vencen al abrir J30, J60 o J90. Cierre en J34, J64 o J94.':'Vencimientos al cierre del mercado en J34, J64 o J94.')+'</p><p>Libres · prima del 20 al 40 %. Su nuevo valor es cinco veces la prima. Si hay ofertas simultáneas se considera primero la mayor prima viable.</p><p>Compras · al pase se suma una prima del 15 al 30 %. El nuevo valor es el promedio del pase y la prima dividida por 0,15.</p><p>Intercambios · cada club paga el 20 % del valor recibido. Solo puede subir la valoración menor. Se promedia con el valor mayor ajustado por la compensación en dinero.</p></details>'}
 function marketPanel(i){
  const u=pro(),c=C(i),clubs=[...new Set([i,...state.fav])]
  const offers=incoming=>offersTable21(clubs,incoming,false)
  return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?'Tres momentos por negociación. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.':'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','go(29)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Exportar cambios TSV','export20()')+'</article>'+
- '<details><summary>Primas y valoración de los fichajes</summary><p>El contrato suma un 5 % del valor previo por cada año firmado, también para libres e intercambios. '+(state.year23?'Los contratos vencen al abrir J30, J60 o J90. Cierre en J34, J64 o J94.':'Vencimientos al cierre del mercado en J34, J64 o J94.')+'</p><p>Libres · prima del 20 al 40 %. Su nuevo valor es cinco veces la prima. Si hay ofertas simultáneas se considera primero la mayor prima viable.</p><p>Compras · al pase se suma una prima del 15 al 30 %. El nuevo valor es el promedio del pase y la prima dividida por 0,15.</p><p>Intercambios · cada club paga el 20 % del valor recibido. Solo puede subir la valoración menor. Se promedia con el valor mayor ajustado por la compensación en dinero.</p></details>'+
+ reglasPases25()+
  earlyPanel21(clubs)+
  (windowOpen()||u.offers.length?'<h2>'+(windowOpen()?'Propuestas recibidas':'Último mercado · Recibidas')+' · Favoritos y club seleccionado</h2>'+offers(true)+'<h2>Propuestas enviadas</h2>'+offers(false):'')+
  '<h2>Delegación</h2>'+['auto','accept'].map((a,n)=>tag20((n?'Respuestas':'Ofertas')+' automáticas para favoritos','bulk20('+n+',true)')+tag20('Manuales','bulk20('+n+',false)')).join('')+
@@ -152,7 +153,7 @@ function export20(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/tab-separated-values'}));a.download='LUF-cambios-T'+season()+'-J'+pro().j+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 const number20=x=>x.toLocaleString('es-AR')
-const financeTypes={multa24:'Multa diaria',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
+const financeTypes={multa24:'Multa por deuda',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
 let ledgerYear=0,ledgerFilter='',ledgerPage=0
 function exportSeats(){
  const rows=seedOrder.map(i=>[teams[i][3],nameOf(i),venue(i)].join('\t'))
@@ -292,17 +293,17 @@ function coverage20(){
 }
 function playerLeaders20(){
  const cup=leadersTournament20,d=leadersDivision20
- const filtered=P().filter(p=>p.apps&&(!leadersClub20||p.i===focus20)).map(p=>splitLine20(p,cup,d)).filter(Boolean)
+ const filtered=P().filter(p=>(p.apps||pro().v24&&lun24().players[p.k])&&(!leadersClub20||p.i===focus20)).map(p=>pro().v24?rendimiento25(p,cup,d):splitLine20(p,cup,d)).filter(p=>p?.apps)
  const [metric]=order20.leaders
  const useKeepers=metric==='Valla invicta'
- const cols=[['Pos.',p=>p.pos,null,1],['Jugador',p=>playerName(p.k),(p,n)=>'<small>'+(n+1)+'</small> '+who(p.k),1],...numbers20.filter(c=>c[0]===metric),['Club actual',currentClub20,null,1],...numbers20.filter(c=>c[0]!==metric)]
+ const cols=[['Pos.',p=>p.pos,null,1],['Jugador',p=>playerName(p.k),(p,n)=>'<small>'+(n+1)+'</small> '+who(p.k),1],...numbers20.filter(c=>c[0]===metric),...(pro().v24?[['Global',p=>P()[p.k].o],['País',p=>nacional24(p.k),null,1],['Goles / 90',p=>p.min?dec(90*p.g/p.min):0],['Asist. / 90',p=>p.min?dec(90*p.a/p.min):0]]:[]),['Club actual',currentClub20,null,1],...numbers20.filter(c=>c[0]!==metric)]
  const leaders=ordered20(useKeepers?filtered.filter(p=>p.pos==='POR'):filtered,cols,'leaders')
  leadersPage20=clamp(leadersPage20,0,Math.max(0,Math.ceil(leaders.length/60)-1))
  const n=leadersPage20*60
  const choices=[['Goles','Goleadores'],['Asist.','Asistentes'],['Valla invicta','Vallas invictas'],['Nota','Mejor nota media'],['Once ideal','Once ideal'],['Min','Minutos'],['TA','Amarillas'],['TR','Rojas']]
  const tabs=choices.map(([key,title])=>tag20(title,"order20.leaders=['"+key+"',-1];leadersPage20=0;render()",metric===key?'on':'')).join('')
  return '<div class="bar filters20"><label>Competición<select id="competition20" onchange="leadersTournament20=this.value;leadersPage20=0;render()">'+
- Object.entries(tournamentNames20).map(([k,name])=>op20(k,name,cup===k)).join('')+'</select></label>'+
+ Object.entries(pro().v24?{...tournamentNames20,"":"Todos los clubes","*":"Clubes y selecciones",N:"Liga Universal de Naciones"}:tournamentNames20).map(([k,name])=>op20(k,name,cup===k)).join('')+'</select></label>'+
  (cup==='L'?'<label>División<select id="division20" onchange="leadersDivision20=+this.value;leadersPage20=0;render()">'+op20(0,'Todas las divisiones',!d)+Array.from({length:13},(_,k)=>op20(k+1,(k+1)+'ª división',d===k+1)).join('')+'</select></label>':'')+
  '<label class="onlyClub20"><input type="checkbox" '+(leadersClub20?'checked':'')+' onchange="leadersClub20=this.checked;leadersPage20=0;render()"> Plantel actual de '+place20(focus20)+'</label></div>'+
  '<p>Temporada '+season()+' · Partidos cerrados, incluidos los aplazados al resolverse. Cada jugador conserva sus números aunque cambie de club.</p>'+
@@ -330,7 +331,9 @@ function proView(){
  const i=focus20
  const bar='<div class="bar pro20">'+crest(i)+'<select aria-label="Club seleccionado" onchange="focus20=+this.value;page20=leadersPage20=ledgerPage=0;render()">'+[...new Set([...state.fav,...seedOrder])].map(k=>op20(k,(fav(k)?'★ ':'')+nameOf(k),i===k)).join('')+'</select>'+
  tag20('← Ficha del club','openClub('+i+')','clubReturn20')+
- [26,27,33,34,28,29,30,31,32].map(n=>tag20(pages[n],'go('+n+')',n===view?'on':'')).join('')+'</div>'
+ (pro().v24?[26,30,28,29,32,33,34,31]:[26,27,33,34,28,29,30,31,32]).map(n=>tag20(pages[n],'go('+n+')',n===view?'on':'')).join('')+'</div>'
+ if(pro().v24&&view===27)return central25()
+ if(pro().v24&&view===30)return bar+gestion25(i)
  if(view===33)return bar+panelStaff22(i)
  if(view===34)return bar+released22(i)
  if(view===27)return bar+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+marketPanel(i)

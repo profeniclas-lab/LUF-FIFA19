@@ -138,7 +138,7 @@ function quote21(k){
 function send20(k){
  const {q,cost,bonus}=bidFields21(k)
  if(!offer(focus20,k,cost,q?.k??null,bonus,+$('years22').value))return alert('Revisá importes, saldo, cupos, puestos protegidos o propuestas anteriores. En 2.4 hay 15 propuestas y 4 altas por ventana.')
- box.close();save();go(27)
+ box.close();save();go(pro().v24?30:27)
 }
 function preAnswer21(n,accept){
  const o=pro().early[n]
