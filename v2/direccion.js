@@ -152,9 +152,9 @@ function offersTable21(clubs,incoming,early){
  const rows=list.map((o,n)=>{
   if(!clubs.includes(incoming?o.from:o.to))return ''
   const name=early?'preAnswer21':'answer20'
-  const action=incoming&&o.status==='Pendiente'&&!o.approved?
+  const action=incoming&&o.status==='Pendiente'&&!o.approved&&!o.stage23?
    tag20(early?'Autorizar':'Aceptar',name+'('+n+',true)','go')+tag20('Rechazar',name+'('+n+',false)'):
-   o.status==='Pendiente'&&o.approved?'Autorizada · '+(o.openAt?'J'+o.openAt:'al cierre'):esc(o.status)
+   state.year23?bidStatus23(o):o.status==='Pendiente'&&o.approved?'Autorizada · '+(o.openAt?'J'+o.openAt:'al cierre'):esc(o.status)
   return row20(place20(o.to),place20(o.from),who(o.k),o.swap==null?'—':who(o.swap),
    cash20(purchaseOf(o)),cash20(bonusOf(o)),o.swap==null?'—':cash20(o.otherBonus||0),cash20(o.contract22||0),cash20(totalOf(o)),action)
  }).join('')
@@ -162,7 +162,7 @@ function offersTable21(clubs,incoming,early){
 }
 function earlyPanel21(clubs){
  if(!nextWindow()||windowOpen())return ''
- return '<section class="early21"><article><small>PRÓXIMA APERTURA · J'+nextWindow()+'</small><h2>Ofertas anticipadas</h2><p>Podés presentar propuestas por jugadores en su último año desde la ficha. Se resuelven al abrir el mercado si hay saldo, cupo y acuerdo de las partes. Una autorización manual todavía requiere el consentimiento del jugador.</p>'+
+ return '<section class="early21"><article><small>PRÓXIMA APERTURA · J'+nextWindow()+'</small><h2>Ofertas anticipadas</h2><p>Podés presentar propuestas por transferibles o jugadores en su último año desde la ficha. Se resuelven al abrir el mercado si hay saldo, cupo y acuerdo de las partes. Una autorización manual todavía requiere el consentimiento del jugador.</p>'+
  tag20('Buscar contratos por vencer',"category20='Último año de contrato';chance20='';filter20='';page20=0;order20.search=['Global',-1];go(29)",'go')+'</article>'+
  '<details open><summary>Recibidas · Favoritos y club seleccionado</summary>'+offersTable21(clubs,true,true)+'</details>'+
  '<details open><summary>Enviadas</summary>'+offersTable21(clubs,false,true)+'</details></section>'

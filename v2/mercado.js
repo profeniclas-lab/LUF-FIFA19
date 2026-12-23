@@ -31,6 +31,7 @@ function evolve(p,sector,j){
   if(p.merit22&&!p.peak)p.o=dec(Math.min(p.cap,p.o+p.merit22))
   delete p.merit22
   p.request=p.min<j*10&&p.o>=stats[p.i].o-3||p.m<24
+  if(p.request&&(state.year23||p.sale23===-1))p.sale23=1
   p.period=[0,0,0,0]
  }
  if(p.o>=p.cap&&!p.peak)p.peak=season()*3+j/30
@@ -55,9 +56,13 @@ function marketStart(j){
   c.cut=0;c.before=c.ids.length
  }
  for(const p of P())if(p.i<0)evolve(p,0,j)
+ if(state.year23){
+  expire22(j/30)
+  for(const o of u.early)if(P()[o.k].i!==o.from){o.status='Vencida';o.reason23='Contrato finalizado · presentar oferta de libre'}
+ }
  u.offers=u.early
  u.early=[]
- settle()
+ if(state.year23)marketTick23(true,true);else settle()
  note20('Abrió el mercado. Se actualizaron los planteles y los valores.')
 }
 function updateStrength(i,old){
@@ -67,7 +72,7 @@ function updateStrength(i,old){
  if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
 function discard(p){
- unpin22(p.i,p.k);delete p.review22;delete p.cut22;delete p.yearsWanted22;delete p.renew;delete p.interest22
+ unpin22(p.i,p.k);delete p.sale23;delete p.review22;delete p.cut22;delete p.yearsWanted22;delete p.renew;delete p.interest22
  const c=C(p.i);c.ids.splice(c.ids.indexOf(p.k),1)
  pro().deals.push([season(),pro().j,p.k,p.i,-1,0])
  p.i=-1;p.years=0;p.idle=0;p.request=false
@@ -87,7 +92,7 @@ function attraction(i,p,context){
 }
 function eligible(i,out,inc,projected=false){
  const c=C(i),n=c.ids.length+Number(!!inc)-Number(!!out)
- if(n<18||!projected&&(inc&&n>24||inc&&c.buy>=3&&!special()||out&&c.sell>=3&&!c.renewing&&!(special()&&excess22(i))))return false
+ if(n<18&&(!inc||n<=c.ids.length)||!projected&&(inc&&n>24||inc&&c.buy>=3&&!special()||out&&c.sell>=3&&!c.renewing&&!(special()&&excess22(i))))return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
  const g=a.filter(p=>p.pos==='POR').length
@@ -115,10 +120,10 @@ function swapPrices(first,other,cost){
  return [a,b]
 }
 const nextWindow=()=>[30,60,90].find(j=>j>pro().j)
-const mayPlan=p=>!windowOpen()&&!!nextWindow()&&p.i>=0&&p.years===1
+const mayPlan=p=>!windowOpen()&&!!nextWindow()&&p.i>=0&&p.sale23!==-1&&(p.years===1||p.sale23===1)
 function possible(o){
  const {to,from,k,swap,cost}=o,p=P()[k],q=P()[swap]
- return windowOpen()&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
+ return windowOpen()&&p.sale23!==-1&&q?.sale23!==-1&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
   (totalOf(o)<=0||C(to).cash>=totalOf(o))&&(sellerNet(o)>=0||from>=0&&C(from).cash>=-sellerNet(o))&&
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
@@ -152,6 +157,7 @@ function sellerRatio(to,p,starter,q){
  const from=p.i,c=C(from)
  let ratio=special()&&c.ids.length>24?.65:p.request?.8:starter?(p.o>stats[from].o+3?1.65:1.27):.95
  if(level(to,from,state.days.length))ratio+=.35
+ if(p.sale23===1)ratio-=.2
  if(p.years===1)ratio-=.08
  if(c.cash<0)ratio-=.08
  if(q&&natural(q,need(from)))ratio-=.15
@@ -170,7 +176,7 @@ function decide(o,accept,manual=false){
   const ratio=sellerRatio(to,p,lineup(from,'L').includes(k),q)
   response=response&&cost+(q?.v||0)>=p.v*ratio
  }
- if(!response){o.status='Rechazada';return}
+ if(!response&&!o.agreed23){o.status='Rechazada';return}
  const old=teamStrength(to),prev=from>=0?teamStrength(from):0
  function move(a,i,v){
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
@@ -178,7 +184,7 @@ function decide(o,accept,manual=false){
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
   C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;a.years=o.years22||1;a.request=false;a.idle=0;a.m=55
   a.window22=Math.max(1,Math.floor(pro().j/30));a.next22=season()+1;a.idleGames22=0
-  delete a.renew;delete a.yearsWanted22;delete a.cut22;delete a.review22;delete a.interest22
+  delete a.sale23;delete a.renew;delete a.yearsWanted22;delete a.cut22;delete a.review22;delete a.interest22
   money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
  }
  move(p,to,purchaseOf(o));if(q)move(q,from,-cost)
@@ -204,7 +210,7 @@ function decide(o,accept,manual=false){
 }
 function visibility(p){return (p.idealWindow||0)+(p.lastWindow||0)}
 function autoMarket(early=false){
- const u=pro(),pool=P().filter(p=>early?mayPlan(p):!p.moved&&(p.i<0||p.request||special()&&C(p.i).ids.length>24||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
+ const u=pro(),pool=P().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||special()&&C(p.i).ids.length>24||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const byRole={}
  for(const r of new Set(positions))byRole[r]=pool.filter(p=>natural(p,r))
  for(const i of ids){
@@ -215,15 +221,15 @@ function autoMarket(early=false){
   for(let t=0;t<60;t++){
    const p=pick(list)
    if(!p||p.i===i||p.o<stats[i].o-6||p.o>stats[i].o+8)continue
-   if(p.years===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
+   if(p.years===1||p.sale23===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
    const cost=p.i<0?0:Math.round(p.v*(p.request?.95:1.1))
    if(cost+fee(p)<=c.cash||p.request&&!early)opts.push([p,cost])
   }
-  const priority=p=>p.o+Math.log2(1+visibility(p))
+  const priority=p=>p.o+(p.sale23===1?4:0)+Math.log2(1+visibility(p))
   for(const [p,cost] of opts.sort((a,b)=>priority(b[0])-priority(a[0]))){
    if(!early&&p.request&&p.i>=0&&C(p.i).ids.length<=24){
     let target=need(p.i)
-    const q=squad(i).filter(a=>!a.moved&&natural(a,target)&&a.o>=p.o-5).sort((a,b)=>a.min-b.min)[0]
+    const q=squad(i).filter(a=>a.sale23!==-1&&!a.moved&&natural(a,target)&&a.o>=p.o-5).sort((a,b)=>a.min-b.min)[0]
     if(q&&offer(i,p.k,cost-q.v,q.k))break
    }
    const [lo,hi]=feeRange(p)
@@ -253,7 +259,11 @@ function leagueEnd(j){
  if(wasOpen){
   u.closing22=true
   try{
-   if(openingPeriod){for(let pass=0;pass<3;pass++){autoMarket();settle()}}
+   if(state.year23){
+     if(openingPeriod)autoMarket()
+     marketTick23(true,openingPeriod?j===u.grace22:[34,64,94].includes(j))
+    }
+    else if(openingPeriod){for(let pass=0;pass<3;pass++){autoMarket();settle()}}
    else settle()
   }finally{delete u.closing22}
  }
@@ -264,7 +274,7 @@ function leagueEnd(j){
   for(const i of ids)trim22(i)
   note20('Regularización inicial cerrada · Consultá Liberados en Dirección deportiva.')
  }
- if([34,64,94].includes(j))expire22((j-4)/30)
+ if(!state.year23&&[34,64,94].includes(j))expire22((j-4)/30)
  if([29,59,89].includes(j))autoMarket(true)
  if(opening(j))marketStart(j)
  if(windowOpen()&&!special())autoMarket()
@@ -299,6 +309,7 @@ function scoutingContext(to){
  return p=>{
   const from=p.i
   const blocked=reason=>({chance:0,reason})
+  if(p.sale23===-1)return blocked('Intransferible')
   if(from===to)return {chance:null,reason:'En tu plantel'}
   if(p.o>stats[to].o+10)return blocked('Global demasiado alto')
   if(!projected&&(p.moved||sent.has(p.k)))return blocked(p.moved?'Ya cambió de club':'Ya hay una oferta')

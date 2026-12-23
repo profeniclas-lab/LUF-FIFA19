@@ -13,15 +13,23 @@ function impact22(i,j,goals,d,t,penaltyWin=false){
  if(penaltyWin)mood+=5
  return [global,mood]
 }
-function updateClub22(i,j,f,a,d,t,penaltyWin=false){
+function updateClub22(i,j,f,a,d,t,penaltyWin=false,reduced=false){
  const [change,mood]=impact22(i,j,f-a,d,t,penaltyWin)
  const special=brave22(f,a,d)
  stats[i].m=50+.8*(stats[i].m-50)
- award(i,change,special==null?mood:special*5)
- streak(i,f-a,true)
+ award(i,reduced?cents22(change/2):change,special==null?mood:special*5)
+ if(reduced)forms12[i].push(f>a?'G':f===a?'E':'P')
+ else streak(i,f-a,true)
 }
 function brave22(f,a,d){
  if(f>=a||d<=20)return null
+ if(state.year23){
+  const elite=d>30,margin=a-f
+  if(margin<=2||margin===3&&f>0)return elite?2:1
+  if(margin===3&&elite||margin===4&&f>0)return 0
+  if(margin===4&&elite)return -1
+  return null
+ }
  if(a-f<=2)return 1
  if(d>30&&f>0&&a-f<=4)return 0
  if(f>0&&a-f<=3)return 1
@@ -32,7 +40,7 @@ function credit22(p,f,a,d,min,mark,role){
  const both=role==='MC'&&p.pos!=='MCD'
  const def=['POR','LD','LI','DFC','MCD'].includes(role)||role==='MC'&&p.pos==='MCD'
  const merit=both?(a<=2?.03:0)+(f>0?.02:0):def?(a<=2?.05:0):(f>0?.05:0)
- if(merit)p.merit22=Math.min(.25,cents22((p.merit22||0)+merit))
+ if(merit)p.merit22=Math.min(state.year23?1:.25,cents22((p.merit22||0)+merit*(state.year23?2:1)))
 }
 function date22(day){
  if(!day)return 'Pretemporada'
@@ -47,6 +55,7 @@ function nextDay22(late=false,x,y){
 }
 function rest22(){const d=pro().day22;return d&&d%5===0?d:d+5-d%5}
 function advance22(t,d,games){
+ if(state.year23){pro().dates22.push(state.year23.day);return}
  const u=pro(),late=!!lateKey,match=late?games[+lateKey.split('-')[2]]:[]
  const day=nextDay22(late,...match),elapsed=day-u.day22
  // Un día libre sin partido recupera 30 en lugar de 13.
@@ -260,8 +269,8 @@ function expire22(win){
   for(const p of list){
    p.next22=season()+1
    if(--p.years>0)continue
-   const renew=p.renew??(!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
-   if(renew||!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
+   const renew=p.renew??(state.year23&&!eligible(i,p,null)||!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
+   if(renew||!state.year23&&!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
    else discard(p)
    delete p.renew
   }
@@ -274,8 +283,8 @@ function queueTraining22(k){
  if(!p||trainingQuote(p).blocked)return false
  pro().training22.push([p.k,p.i]);return true
 }
-function finish22(league=false){
- if(rebuilding)return
+function finish22(league=false,annualDay=false){
+ if(rebuilding||state.year23&&!annualDay)return
  const u=pro()
  const training=u.training22.splice(0)
  for(const [k,i] of training)if(P()[k]?.i!==i||!trainPlayer(k))note20('Entrenamiento cancelado · '+playerName(k)+' · revisar saldo, club o potencial')

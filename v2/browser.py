@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
  p.wait_for_selector('main h1')
  assert p.evaluate('P().length===25508 && ids.length===651')
- p.evaluate('state.fav=[1,2];go(26);go(27);go(28);go(29);go(30);go(0);edit(0)')
+ p.evaluate('delete state.setup23;state.fav=[1,2];go(26);go(27);go(28);go(29);go(30);go(0);edit(0)')
  p.fill('#n0','2');p.fill('#n1','1')
  p.set_viewport_size({'width':390,'height':844})
  p.click('.match20 > summary')
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
  a=tab()
  # Recrear el formato 2.1.1 con una fecha y un escudo local.
  a.evaluate("""async()=>{
-  closeDay();await writeQueue
+  delete state.setup23;closeDay();await writeQueue
   const db=await database()
   const tx=db.transaction('partidas','readwrite'),s=tx.objectStore('partidas')
   const {badges,...data}=state
@@ -191,6 +191,52 @@ with sync_playwright() as pw:
  old.wait_for_function('storageReady && !pendingSaves')
  assert old.evaluate('state.days.length===2 && fav(8) && !!state.badges[1] && !!revision')
  assert not errors,errors
+ # El reinicio debe ser explícito y conservar las estrellas del usuario.
+ old.evaluate("state.fav=ids.slice(0,160);state.watch=[4,7];save()")
+ old.wait_for_function('!pendingSaves')
+ with old.expect_download() as dl:
+  old.evaluate('saveFav23()')
+ favorite_file=dl.value.path()
+ assert len(json.loads(favorite_file.read_text())['fifa'])==160
+ with old.expect_download() as safety:
+  old.evaluate('restart23()')
+ assert len(json.loads(safety.value.path().read_text())['days'])==2
+ assert old.evaluate("state.setup23 && state.fav.length===160 && state.watch.length===2 && state.badges[1] && ids.every(i=>C(i).cash>=teamValue(i)*.15)")
+ old.evaluate('go(16);state.fav=[]')
+ old.locator('.prefs23 input[type=file]').set_input_files(favorite_file)
+ old.wait_for_function('state.fav.length===160 && !pendingSaves')
+ old.evaluate('go(18)')
+ old.get_by_text('Sortear y comenzar',exact=True).click()
+ old.wait_for_selector('#advance23')
+ assert old.evaluate("state.tour.groups.every(g=>g.length===40)&&alt23.groups.length===10")
+ old.locator('#games23 .book').first.click()
+ for step in range(1,4):
+  old.wait_for_function('!pendingSaves && !working23')
+  old.click('#advance23')
+  old.wait_for_function('!pendingSaves && !working23')
+  assert old.evaluate('yr().phase')==step
+  assert old.evaluate('pro().j')==int(step==3)
+ old.reload()
+ old.wait_for_function('storageReady && !pendingSaves')
+ assert old.evaluate('yr().phase===3 && pending13.length===1 && pro().j===1')
+ old.evaluate('go(0)')
+ old.click('#advance23')
+ old.wait_for_function('!pendingSaves && !working23')
+ assert old.evaluate('yr().day===2 && yr().phase===0')
+ old.evaluate('go(26)')
+ assert old.evaluate("""()=>{
+ const row=document.querySelector('#grid20 tr'),grid=document.getElementById('grid20')
+ const pos=()=>Array.from(row.children).slice(0,3).map(el=>el.getBoundingClientRect().left)
+ const before=pos();grid.scrollLeft=900
+ return row.children[2].textContent.includes('Global')&&row.lastChild.textContent.includes('Transferible')&&pos().every((x,n)=>Math.abs(x-before[n])<2)
+ }""")
+ old.evaluate('go(4)')
+ old.locator('.notice23 summary').click()
+ old.locator('.notice23').get_by_text('Ninguno',exact=True).click()
+ old.get_by_text('Guardar selección',exact=True).click()
+ assert old.evaluate('state.watch.length===0 && state.fav.length===160')
+ assert not errors,errors
+ print('LUF 2.3 · Reinicio, 160 favoritos, avance por etapas, guardado, columnas fijas y noticias')
  ctx.close()
  print('LUF 2.2 · Migración, escudos, avisos, conflictos sin notificación, copia y recarga verificados')
  b.close()

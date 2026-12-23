@@ -95,7 +95,7 @@ function matchInterest(i,j,rankings,cup,t){
 }
 function gateFor(x,y,kind,d,rankings){
  const cup=kind==='K'?dates[d].c:-1
- const neutral=cup===9||(kind==='F'&&d===cupFav.length+3)
+ const neutral=cup===9||(kind==='A'&&d===alt23.length+3)||(kind==='F'&&d===cupFav.length+3)
  const host=neutral&&openSeats(y)>openSeats(x)?y:x
  const cap=openSeats(host),price=ticketRates[div(host)-1],t=kind==='L'||kind==='K'?d:events.length
  const home=matchInterest(x,y,rankings,cup,t)
@@ -146,7 +146,7 @@ function closeSportContracts(){
   const goal=sportTarget(i,standings).goal
   const base=books.max[div(i)]
   if(rate)sports22(i,base*rate*scale/100,'Patrocinio deportivo · '+label+' · '+rate*scale+' %',pro().j,'deportivo')
-  if(goal&&pos<=goal)sports22(i,base*2*scale/100,'Objetivo superado · '+label+' · '+20*scale+' %',pro().j,'deportivo')
+  if(goal&&pos<=goal)sports22(i,base*2*scale/100,'Objetivo superado · '+label+' · '+2*scale+' %',pro().j,'deportivo')
  }
  for(let d=1;d<=13;d++){
   const a=rank(d)
@@ -156,10 +156,17 @@ function closeSportContracts(){
   const a=champOrder()
   a.forEach((i,k)=>pay(i,a,k+1,'Campeones · '+(k+1)+'º',awardRate(k+1,false,k===0),.25))
  }
+ if(state.year23&&alt23.winner!=null){
+  const qualified=qualifiers23()
+  alt23.groups.forEach((g,n)=>{
+   const a=orderAlt23(n)
+   a.forEach((i,k)=>pay(i,a,k+1,i===alt23.winner?'Campeón de Alternativa':'Alternativa · Grupo '+(n+1),awardRate(k+1,qualified.includes(i),i===alt23.winner,2),.25))
+  })
+ }
  if(cupFav?.winner!=null){
-  for(const g of [0,1,2,3]){
+  for(const g of (state.year23?state.tour.groups.map((_,i)=>i):[0,1,2,3])){
    const a=tfOrder(g)
-   a.forEach((i,k)=>pay(i,a,k+1,i===cupFav.winner?'Campeón de Favoritos':'Favoritos · Grupo '+tfNames[g]+' · '+(k+1)+'º',awardRate(k+1,true,i===cupFav.winner,4),.25))
+   a.forEach((i,k)=>pay(i,a,k+1,i===cupFav.winner?'Campeón de Favoritos':'Favoritos · Grupo '+tfNames[g]+' · '+(k+1)+'º',awardRate(k+1,true,i===cupFav.winner,state.year23?16/state.tour.groups.length:4),.25))
   }
  }
 }

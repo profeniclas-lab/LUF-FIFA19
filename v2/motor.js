@@ -29,6 +29,7 @@ function initializePro(){
  upgradeRecord()
  init22(true)
 }
+function stateMinimum23(p,c){return p.chrono23?11:18}
 function validatePro(p){
  ensureVenues(p)
  if(!Array.isArray(p.offers)||p.offers.some(o=>!["Pendiente","Vencida","Rechazada","Aceptada"].includes(o.status))||!p.details||!p.frozen||!p.adjust)throw Error("Guardado incompleto")
@@ -36,13 +37,13 @@ function validatePro(p){
  const seen=new Set()
  p.clubs.forEach((c,i)=>{
   validateInvestment(c,p.stadiums[teams[i][3]])
-  if(c.ids.length<18||c.ids.length>(c.ids.includes(c.extraKeeper22)?34:33)||!Number.isFinite(c.cash))throw Error('Plantel')
+  if(c.ids.length<(stateMinimum23(p,c))||c.ids.length>(c.ids.includes(c.extraKeeper22)?34:33)||!Number.isFinite(c.cash))throw Error('Plantel')
   for(const k of c.ids){if(seen.has(k)||p.players[k].i!==i)throw Error('Vínculo');seen.add(k)}
  })
  p.players.forEach((x,k)=>{
   if([x.ideal,x.idealWindow,x.idealPremium,x.lastWindow].some(n=>n!=null&&(!Number.isSafeInteger(n)||n<0))||
      x.priceIndex!=null&&(!Number.isFinite(x.priceIndex)||x.priceIndex<=0)||
-     x.honours!=null&&(!Array.isArray(x.honours)||x.honours.some(row=>!Array.isArray(row)||!Number.isInteger(row[0])||!/^(L([1-9]|1[0-3])|F|C|K)-[0-9]+$/.test(row[1])||!teams[row[2]])))throw Error('Historial individual inválido')
+     x.honours!=null&&(!Array.isArray(x.honours)||x.honours.some(row=>!Array.isArray(row)||!Number.isInteger(row[0])||!/^(L([1-9]|1[0-3])|F|C|A|K)-[0-9]+$/.test(row[1])||!teams[row[2]])))throw Error('Historial individual inválido')
   if(x.k!==k||x.pos!==fichas[k][4]||x.i!==-1&&!seen.has(k)||!Number.isFinite(x.o)||x.o<1||x.o>99||x.extra.some(r=>!positions.includes(r)))throw Error('Jugador')})
 }
 function note20(s){pro().news.unshift('T'+season()+' · J'+pro().j+' · '+s);pro().news.length=Math.min(150,pro().news.length)}
@@ -50,13 +51,14 @@ function money(i,amount,label,j=pro().j,type="otros",gate=null){
  if(!amount)return
  const c=C(i);amount=Math.sign(amount)*Math.round(Math.abs(amount));c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash,type,...(gate?[gate]:[])])
 }
-const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*p.energy
+const fitEnergy23=p=>state.year23&&!closing23&&state.year23.phase!==3?Math.min(100,p.energy+recharge23(p)):p.energy
+const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*fitEnergy23(p)
 function lineup(i,t,ideal=false){
  if(ideal)return bestEleven22(i,false)
  const list=squad(i).filter(p=>ideal||(!p.hurt&&!p.ban[t]))
  const slots=Array(11).fill(null)
  for(const [n,k] of Object.entries(C(i).pins22||{})){
-  const j=list.findIndex(p=>p.k===k&&p.energy>=55)
+  const j=list.findIndex(p=>p.k===k&&fitEnergy23(p)>=55)
   if(j>=0)slots[n]=list.splice(j,1)[0].k
  }
  // Cubrir primero puestos naturales, después recurrir a los suplentes.
@@ -67,7 +69,7 @@ function lineup(i,t,ideal=false){
    let p=list[z]
    if((p.pos==='POR')!==(n===0)&&!(n===0&&step===5))continue
    if(step===0?!natural(p,r):step<5&&!options20[r][step]?.split(' ').includes(p.pos))continue
-   let score=fitScore(p)-Math.max(0,70-p.energy)*.40
+   let score=fitScore(p)-Math.max(0,70-fitEnergy23(p))*.40
    if(score>value){best=z;value=score}
   }
   if(best>=0)slots[n]=list.splice(best,1)[0].k
@@ -80,7 +82,7 @@ function fitness(i,kind,c){
  return clamp(sum(lineup(i,t).map((k,n)=>{
   if(k===null)return -15
   const p=P()[k]
-  return (p.m-50)*.06-(100-p.energy)*.04-penalty(p,positions[n])+(p.last.length?avg(p.last)-6.5:0)
+  return (p.m-50)*.06-(100-fitEnergy23(p))*.04-penalty(p,positions[n])+(p.last.length?avg(p.last)-6.5:0)
  }))/11,-6,4)
 }
 function teamValue(i){return sum(squad(i).map(p=>p.v))}
@@ -108,11 +110,12 @@ function roundBegin(kind,d,games,scores){
    if(t==='K'){
     if(win){money(i,cupPay(cup),labels[cup]+' · Copa',date,'premio');cupSponsor(i,cup,book.world,date);c.stage=cup+1}
    }else{
-    const base=basePay(div(i))*(t==='F'||t==='C'?.5:1)
+    const base=basePay(div(i))*(t==='F'||t==='A'||t==='C'?.5:1)
     const factor=f>a?(n?1.4:1)+(ranks[div(j)-1].indexOf(j)<4?.75:0)+(diff>=12?2:diff>=8?1:diff>=4?.5:0)+(f-a>=4?.3:0)+(level(i,j,state.days.length)?.5:0):f===a&&n?.4:0
     money(i,base*factor,({L:'Liga',C:'Campeones',F:'Favoritos'})[t]+' · '+nameOf(j)+' '+f+'–'+a,date,'premio')
    }
-   if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
+   if(state.year23)challengeGame23(i,t,f,a,diff,win)
+    if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
    if(diff>=4&&f>=a)c.big+=f>a?1:.5
    surprise22(i,j,diff,f,a,date)
    money(i,-Math.round(coachValue22(c.dt.k)*.005),'DT · '+coachName22(c.dt.k),date,'tecnicos')
@@ -130,7 +133,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
  const available=pool.filter(p=>!p.hurt&&!p.ban[t])
  const events=manual?.events||[],minutes=new Map(),role=new Map()
  for(const p of pool){
-  if(p.hurt)p.hurt--
+  if(p.hurt&&!state.year23)p.hurt--
   if(p.ban[t])p.ban[t]--
   if(xi.includes(p.k))p.m=dec(50+(p.m-50)*.9)
  }
@@ -188,6 +191,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   const min=minutes.get(k)
   // Un suplente puede entrar y marcar en el 90 sin completar un minuto.
   if(!min&&!entered.has(k))continue
+  if(b.h)delete p.treated23
   p.hurt=Math.max(p.hurt,b.h)
   p.yellow[t]=(p.yellow[t]||0)+b.y
   if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}
@@ -204,6 +208,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   line[5]+=b.y;line[6]+=b.r;line[7]+=clean
   p.m=dec(clamp(p.m+(brave22(f,a,diff)??Math.sign(f-a))*3+impact*6+(mark-6.5)*1.5,0,100))
   credit22(p,f,a,diff,min,mark,r)
+  if(state.year23)p.played23=pro().clock22
   p.energy=clamp(p.energy-Math.round(min*(r==='POR'?.09:.20)),0,100)
   const q=p.period;q[0]+=min;q[1]+=mark*min;q[2]++
   if(mark>=7.5&&diff>=4){q[3]+=diff>=20?2:diff>=12?1.75:diff>=8?1.5:1.25;p.giant++}
@@ -225,7 +230,7 @@ function upgradeSplits(){
   for(const p of P()){
    if(!Number.isInteger(p.cs)||p.cs<0||p.cs>p.apps||!p.splits||typeof p.splits!=='object'||Array.isArray(p.splits))throw Error('Estadísticas inválidas')
    for(const [key,line] of Object.entries(p.splits)){
-    if(!/^(L([1-9]|1[0-3])|K|F|C)$/.test(key)||!Array.isArray(line)||line.length!==8||line.some(x=>!Number.isSafeInteger(x)||x<0)||line[7]>line[0])throw Error('Desglose inválido')
+    if(!/^(L([1-9]|1[0-3])|K|F|C|A)$/.test(key)||!Array.isArray(line)||line.length!==8||line.some(x=>!Number.isSafeInteger(x)||x<0)||line[7]>line[0])throw Error('Desglose inválido')
    }
   }
   return

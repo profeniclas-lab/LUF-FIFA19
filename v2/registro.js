@@ -218,7 +218,7 @@ function matchSheets20(i){
  renderSheets(archive.filter(s=>s[0]===selected))+'</details>'+renderSheets(c.recent)
 }
 function individualNews(item){
- const t=item.league?'L'+reportDivision:item.type==='cup'?'K':item.type==='champions'?'C':'F'
+ const t=item.league?'L'+reportDivision:item.type==='cup'?'K':item.type==='champions'?'C':item.type.startsWith('alt')?'A':'F'
  const sheet=pro().record.days[t+'-'+item.date]
  if(!sheet)return item.rows.length?'<p>Sin detalle individual de esta fecha para la selección actual.</p>':''
  const picks=(item.type==='groups'&&reportGroup>=0?sheet.groups?.[reportGroup]:null)||sheet
@@ -246,7 +246,7 @@ function accoladePanel(p){
  if(!all.length)return '<p>Once ideal · Sin distinciones</p>'
  const list=all.slice().reverse().map(([s,code,i])=>{
   const [t,d]=code.split('-')
-  const label=t.startsWith('L')?'División '+t.slice(1)+' · Jornada '+dates[d].j:t==='K'?title(+d):t==='C'?'Campeones · J'+(+d+1):'Favoritos · Fecha '+(+d+1)
+  const label=t.startsWith('L')?'División '+t.slice(1)+' · Jornada '+dates[d].j:t==='K'?title(+d):t==='C'?'Campeones · J'+(+d+1):(t==='A'?'Alternativa':'Favoritos')+' · Fecha '+(+d+1)
   return '<p>T'+s+' · '+label+' · '+place20(i)+'</p>'
  }).join('')
  return '<details><summary>Once ideal · '+(p.ideal||0)+' esta temporada · '+all.length+' en su carrera</summary><p>'+Number(p.idealWindow||0)+' desde la última apertura. Próxima bonificación de valor · +'+Math.min(10,p.idealWindow||0)+' %. Última apertura · +'+Math.min(10,p.lastWindow||0)+' %. Cada aparición aumenta el interés y suma un 1 % al valor en la próxima apertura, con un máximo del 10 %. El global no cambia por esta distinción.</p>'+list+'</details>'
