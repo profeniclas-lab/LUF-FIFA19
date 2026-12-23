@@ -161,3 +161,6 @@ button:disabled{opacity:.65;cursor:default}
  .pin23 tr>:nth-child(-n+3) button{padding-inline:2px}
  .pin23 td:nth-child(2){padding-inline:4px}
 }
+.pais24{display:inline-flex;gap:.55rem;align-items:center;text-align:left;background:transparent;border:0;padding:.4rem;color:inherit}
+.pais24:hover,.pais24:focus-visible{background:#224460;color:#84eac1}
+.pais24 img{object-fit:contain;border-radius:3px}

@@ -29,6 +29,10 @@ function calendarPlan23(){
  })
  plan23=Array.from({length:366},()=>({kind:'R'}))
  slots.forEach((v,i)=>{plan23[1+Math.floor(i*364/slots.length)]=v})
+ if(pro().v24){
+  const open=plan23.flatMap((a,n)=>n&&a.kind==='R'?[n]:[])
+  for(let d=0;d<55;d++)plan23[open[Math.floor((d+.5)*open.length/55)]]={kind:'N',d}
+ }
 }
 function buildAlt23(){
  const groups=yr().alt.groups,plans=groups.map(g=>schedule(g)),length=Math.max(...plans.map(g=>g.length))/2
@@ -45,6 +49,7 @@ function enroll23(list){
  }
  pro().chrono23=true;state.year23={day:1,phase:0,res:{},late:{},alt:{groups:draw23(others,Math.ceil(others.length/50),state.seed+757),results:[]},month:1,monthLog:[]}
  delete state.setup23
+ if(typeof inicio24==='function'&&(pro().v24||season()===1))inicio24()
  resetView23();resetFavCup();restoreYear23()
  for(const i of ids){delete C(i).month23;C(i).monthly23=[]}
 }
@@ -56,6 +61,10 @@ function restoreYear23(){
  calendarPlan23();buildAlt23()
 }
 function validateYear23(){
+ if(pro().v24){
+  validarLun24()
+  if(!Array.isArray(pro().mis24)||pro().mis24.some(i=>!ids.includes(i))||ids.some(i=>squad(i).filter(p=>p.pos==='POR').length>3))throw Error('Plantilla o administración incompatible')
+ }
  const h=yr(),last=h.day-Number(h.phase!==3),done=plan23.slice(1,last+1)
  if(last!==pro().day22||done.filter(v=>v.kind==='L').length!==state.days.length||
     alt23.events.length!==h.alt.results.length||alt23.events.length!==done.filter(v=>v.kind==='B'&&sideRound23(alt23,v.d)!=null).length||
@@ -128,6 +137,7 @@ function fixtures23(day){
  return parts
 }
 function dayName23(day){
+ if(plan23[day]?.kind==='N')return 'Liga Universal de Naciones · J'+(plan23[day].d+1)
  const list=fixtures23(day).map(v=>label13(v.kind,v.d))
  if(!list.length&&reservations23(day).length)return 'Recuperación de aplazados'
  return list.join(' · ')||(plan23[day].kind==='C'?'Descanso · Campeones desde T2':'Descanso')
@@ -147,7 +157,7 @@ function freeDate23(kind,d,x,y){
   const parts=fixtures23(day)
   if(parts.some(v=>kind==='L'&&dates[d].c>=0&&v.kind==='L'&&dates[v.d].c>=0||
      kind==='F'&&v.kind==='F'&&v.d>=cupFav.length))break
-  if(!parts.length&&!reservations23(day).some(([,r])=>[r.x,r.y].some(i=>i===x||i===y)))return day
+  if(plan23[day].kind!=="N"&&!parts.length&&!reservations23(day).some(([,r])=>[r.x,r.y].some(i=>i===x||i===y)))return day
  }
  return 0
 }
@@ -179,6 +189,7 @@ function validLate23(p,r){
  return out23(p.kind,p.d)>=0&&r[0]===r[1]?[p.x,p.y].includes(r[3]):r[3]===null
 }
 function scheduleScores23(simulate){
+ if(simulate&&plan23[yr().day].kind==="N")simN24(plan23[yr().day].d)
  const h=yr()
  for(const {kind,d} of fixtures23(h.day)){
   const games=games23(kind,d),scores=kind==='L'?state.scores:kind==='C'?crownScores().scores:kind==='F'?state.tour.scores:(h.alt.scores??={})
@@ -223,11 +234,12 @@ function step23(){
  if(h.phase===3){
   if(h.day===365)return startSeason()
   h.day++;h.phase=0;delete h.ready
+  if(pro().v24&&monthEnds23.includes(h.day-1))convocar24()
  }else if(!h.phase){
   prepare23();h.phase=1
  }else if(h.phase===1){
   scheduleScores23(true)
-  if(fixtures23(h.day).length||reservations23(h.day).length)marketTick23(false)
+  if(pro().v24||fixtures23(h.day).length||reservations23(h.day).length)marketTick23(false)
   h.phase=2
  }else{
   prepare23();if(!scheduleScores23(true)||!scheduleScores23(false))return false
@@ -236,10 +248,13 @@ function step23(){
    const isLeague=fixtures23(h.day).some(v=>v.kind==='L'&&dates[v.d].c<0)
    const sport=fixtures23(h.day).length||reservations23(h.day).length
    recover23();commitGames23()
+   if(plan23[h.day].kind==='N')cerrarN24(plan23[h.day].d)
+   if(pro().v24)progressVenues()
    if(!isLeague)marketTick23(true)
-   if(sport)finish22(isLeague,true)
+   if(sport||pro().v24)finish22(isLeague,true)
    else coachClose22()
    monthly23()
+   if(pro().v24)multa24()
    h.phase=3
   }finally{closing23=false}
  }

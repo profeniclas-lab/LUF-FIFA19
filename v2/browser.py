@@ -236,7 +236,19 @@ with sync_playwright() as pw:
  old.get_by_text('Guardar selección',exact=True).click()
  assert old.evaluate('state.watch.length===0 && state.fav.length===160')
  assert not errors,errors
- print('LUF 2.3 · Reinicio, 160 favoritos, avance por etapas, guardado, columnas fijas y noticias')
+ old.evaluate('go(36)')
+ assert old.locator('.pais24').count()>=55
+ old.evaluate('go(37);miClub24(1,true)')
+ assert old.evaluate('pro().mis24.includes(1)')
+ old.evaluate('go(0);browse23(plan23.findIndex(a=>a.kind==="N"))')
+ assert old.locator('#games23 .pais24').count()>=180
+ old.evaluate('go(0);browse23(0)')
+ old.wait_for_function('!pendingSaves && !working23')
+ old.reload()
+ old.wait_for_function('storageReady && !pendingSaves')
+ assert old.evaluate('pro().mis24.includes(1) && state.fav.length===160 && lun24().calls.length===1')
+ assert not errors,errors
+ print('LUF 2.4 · Reinicio, 160 favoritos, avance por etapas, guardado, columnas fijas y noticias')
  ctx.close()
  print('LUF 2.2 · Migración, escudos, avisos, conflictos sin notificación, copia y recarga verificados')
  b.close()

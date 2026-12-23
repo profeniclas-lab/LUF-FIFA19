@@ -1,4 +1,4 @@
-# LUF 2.3.0 · Liga Universal de Fútbol
+# LUF 2.4.0 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -18,6 +18,18 @@ Al detectar una partida 1.4 en el mismo navegador y origen, la aplicación ofrec
 
 Las dos versiones usan claves separadas en el navegador y nombres distintos para las copias de Drive. Para usar Drive hace falta un origen web autorizado. Guardá una copia JSON antes de cambiar de navegador o ubicación.
 
+## Liga Universal de Naciones
+
+Las 211 selecciones se distribuyen en divisiones de 55, 55, 55 y 46. Disputan una rueda en 55 fechas. Suben y bajan 15 por frontera. Se aplica la puntuación y los desempates de Liga. La fuerza combina el global nacional (60 %) y el rendimiento del once (40 %), con ánimo y localía. Editá el marcador desde Calendario y Partidos. La aplicación simula los datos individuales.
+
+Se asigna una nacionalidad deportiva por futbolista elegible al crear la partida. Las convocatorias mensuales reúnen 22 jugadores y admiten hasta once sustituciones. Los libres pueden jugar. Las sanciones internacionales quedan en Naciones y se comparte energía, ánimo y lesiones con los clubes. La participación aporta la mitad de los minutos a la evolución. Las estrellas de las selecciones indican tus preferencias del archivo.
+
+## Gestión 2.4
+
+En **Mis clubes** agrupá los equipos que administrás y configurá sus prioridades. En Planteles también podés cambiar la rotación. EI, ED y MCD pasan a MI, MD y MC. El mínimo posicional de 40 se aplica antes del cansancio. La adaptación entre DFC y MC es del 85 %. El efecto emocional de los refuerzos está limitado a diez puntos netos por ventana.
+
+Cada día que termina en negativo se cobra el 5 % de la deuda, incluidos los días sin partidos. Las ayudas por resultado se calculan solamente sobre la multa del día y se usa la mayor aplicable, de 10 a 60 %. Sin partido no hay ayuda. Al renovar, después de los premios, se descuenta el 20 % de la ganancia positiva del año. Se conserva el impuesto mensual.
+
 ## Calendario y efectos deportivos
 
 En **Calendario y Partidos** el botón superior permite preparar, simular, cerrar y pasar al día siguiente. Son 365 días con 12 meses. Las 13 jornadas de Campeones se reservan como descanso durante la primera temporada. Cada club puede tener tres reservas simultáneas. Un aplazado de Copa debe tener una fecha libre antes de la siguiente fase.
@@ -26,7 +38,7 @@ La lista de favoritos es ilimitada. Al comenzar cada temporada inscribí de 16 a
 
 Los demás clubes juegan automáticamente la Copa Alternativa Universal. Los grupos se sortean por bombos con un máximo de 50 clubes. Clasifican los campeones y los mejores segundos hasta completar 16. Ambas copas comparten 50 fechas de grupos y cuatro eliminatorias. Descansan los clubes sin partido ese día.
 
-Se recuperan 13 puntos de energía en días de partido y 30 cuando el club descansa, hasta 100. Cada día cerrado descuenta un día de lesiones previas. Desde ocho días restantes se permite un tratamiento por lesión. Las reducciones del 20, 35 y 50 % cuestan respectivamente el 0,5, 1 y 2 % del valor del jugador.
+Se recuperan 12 puntos de energía en días de partido y 25 cuando el club descansa, hasta 100. Cada día cerrado descuenta un día de lesiones previas. Desde ocho días restantes se permite un tratamiento por lesión. Las reducciones del 20, 35 y 50 % cuestan respectivamente el 0,5, 1 y 2 % del valor del jugador.
 
 La tabla indica los cambios del club débil y del fuerte, en ese orden. Favoritos y Alternativa aplican la mitad del ajuste de global y quedan fuera de la racha de tres. Sus partidos sí figuran en los últimos cinco.
 
@@ -96,11 +108,11 @@ Cada aparición figura en el historial del jugador y aumenta su visibilidad para
 
 ### Ajuste inicial y contratos
 
-Las partidas nuevas cuentan hasta el cierre de J3 para vender o liberar excedentes y completar 24 jugadores. En una partida temprana ya empezada se otorgan hasta tres cierres adicionales antes de la J30. Si ya se alcanzó J29 y todavía no se cerró J32 se conserva J32 como plazo. El mínimo es 18. El segundo arquero asignado al comenzar es el único que puede ocupar un cupo excepcional. Se incorpora a Valoyes a Talleres si sigue libre de origen y hay margen en el plantel. Crotone usa el arquero libre de menor global restante.
+Cada club comienza con 18 a 35 jugadores y hasta tres arqueros. Se liberan los arqueros excedentes por global y se cubren los mínimos antes del sorteo. El mercado inicial dura hasta el cierre de la cuarta jornada de Liga.
 
-Los contratos a revisar aparecen en **Planteles**. Se ofrecen dos opciones de revisión por cada plaza sobrante y se priorizan los arqueros excedentes. En automático se contemplan los minutos, global y puestos. Al terminar el ajuste se cobra en cada cierre de jornada posterior un 5 % del jugador más caro por cada excedente mientras persista. En **Dirección deportiva → Liberados** se pueden ver las bajas y el club actual, filtradas por club, favoritos o todos.
+Los contratos originales de un año se revisan al comenzar la segunda temporada. Los originales más largos cumplen años en la apertura de J30. Los nuevos vencen en su ventana de origen. Cada año cuesta el 5 % del valor del jugador.
 
-Cada mercado normal admite tres altas y tres ventas por club. Los contratos se revisan al abrir el mercado correspondiente en J30, J60 o J90. Se protege el mínimo de 18 y las posiciones indispensables. Cada año cuesta el 5 % del valor. Primero acepta el club, luego el jugador y por último se confirma la operación al cierre de Liga. En J34, J64 y J94 se aceleran las decisiones pendientes. Los descansos permiten avanzar propuestas sin consumir jornadas de mercado.
+Hay cuatro altas, quince propuestas y ventas sin límite por ventana, protegiendo el mínimo y las posiciones. Los intercambios consumen una incorporación de cada club. Cada jugador solo puede cambiar de club una vez por temporada. Al inicio se exceptúan las altas imprescindibles para llegar a 18. El club decide, después el jugador y por último se firma al cierre del día, incluidos los descansos. El último cierre agiliza las negociaciones pendientes.
 
 ### Primas y nuevo valor
 
@@ -161,7 +173,7 @@ El precio base se multiplica por un factor de división entre 0,60 y 1, por 0,70
 | 10.000 | €40.000.000 | 25 |
 | 20.000 | €90.000.000 | 40 |
 
-El pago es al comenzar, con una obra por club y hasta 120.000 localidades. Durante los trabajos se habilita el 90 % del estadio. La Copa, Favoritos, Campeones y los encuentros recuperados no adelantan las obras. La gestión automática evalúa las últimas cinco localías de liga sin obras, requiere una media de ocupación de al menos 85 % y deja en caja al menos el 75 % del saldo anterior y diez gastos de plantel. La sección Noticias registra el inicio y la inauguración.
+El pago es al comenzar, con una obra por club y hasta 120.000 localidades. Durante los trabajos se habilita el 90 % del estadio. Cada día cerrado, incluidos descansos y selecciones, descuenta un día de obra. La gestión automática evalúa las últimas cinco localías de liga sin obras, requiere una media de ocupación de al menos 85 % y deja en caja al menos el 75 % del saldo anterior y diez gastos de plantel. La sección Noticias registra el inicio y la inauguración.
 
 ### Entrenar a un jugador
 

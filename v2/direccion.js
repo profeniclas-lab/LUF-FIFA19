@@ -82,7 +82,7 @@ function removeTarget(k){
 
 function bid20(k){
  const i=focus20,p=P()[k],free=p.i<0,plan=mayPlan(p),[lo,hi]=feeRange(p)
- const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids)+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
+ const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>!pro().v24||!P()[k].moved))+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
  box.innerHTML='<form class="form21" id="offer21"><small>'+(plan?'PROPUESTA ANTICIPADA · J'+nextWindow():'MERCADO ABIERTO')+'</small><h2>'+esc(playerName(k))+'</h2>'+
  '<p>'+place20(p.i)+' → '+place20(i)+'<br>Valor '+cash20(p.v)+' · Saldo '+cash20(C(i).cash)+'</p>'+
  (plan?'<p>La oferta se evalúa al abrir el próximo mercado. En ese momento se comprueban saldo, cupos y autorizaciones. Los importes de tu oferta quedan fijos.</p>':'')+
@@ -132,12 +132,12 @@ function quote21(k){
   line('Prima para '+esc(playerName(k))+(q?' · 20 %':''),bonus)+line('Contrato · '+years+' año(s)',contract)+line(total<0?'Ingreso neto':'Costo total',Math.abs(total))+line('Nuevo valor del jugador',values[0])+
   (q?line('Prima a cargo del otro club · 20 %',fee(q,20))+line('Contrato a cargo del otro club',annualFee22(q.v,years))+line('Nuevo valor de '+esc(playerName(q.k)),values[1]):''):'')+
   (issue?'<p class="loss">'+issue+'</p>':'')+
-  (mayPlan(p)&&C(focus20).ids.length>=24?'<small>Tu plantel está completo. Sin vacante al abrir el mercado, la oferta será rechazada.</small>':'')
+  (mayPlan(p)&&C(focus20).ids.length>=(pro().v24?35:24)?'<small>Tu plantel está completo. Sin vacante al abrir el mercado, la oferta será rechazada.</small>':'')
  $('confirmBid21').disabled=!!issue
 }
 function send20(k){
  const {q,cost,bonus}=bidFields21(k)
- if(!offer(focus20,k,cost,q?.k??null,bonus,+$('years22').value))return alert('Revisá importes, saldo, cupos, puestos protegidos o una propuesta ya realizada.')
+ if(!offer(focus20,k,cost,q?.k??null,bonus,+$('years22').value))return alert('Revisá importes, saldo, cupos, puestos protegidos o propuestas anteriores. En 2.4 hay 15 propuestas y 4 altas por ventana.')
  box.close();save();go(27)
 }
 function preAnswer21(n,accept){

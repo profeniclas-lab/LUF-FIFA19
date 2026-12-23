@@ -144,6 +144,7 @@ function reset22(){
 // Asignación de máximo global a once puestos distintos. Una posición natural
 // tiene prioridad y el orden de los índices solo resuelve empates.
 function bestEleven22(i,personal=true){
+ if(pro().v24)return asignar24(squad(i),true,personal?C(i).pins22||{}:{},'L')
  const rows=squad(i),pins=personal?C(i).pins22||{}:{},m=rows.length,n=11
  const u=Array(n+1).fill(0),v=Array(m+1).fill(0),pos=Array(m+1).fill(0),link=Array(m+1).fill(0)
  const costs=positions.map((r,z)=>rows.map(p=>(pins[z]===p.k?-10000:0)+(r==='POR'!==(p.pos==='POR')?5000:natural(p,r)?0:100+penalty(p,r))-p.o))
@@ -206,7 +207,7 @@ function ready22(kind,d,games,scores){
  }
  return true
 }
-const excess22=i=>Math.max(0,C(i).ids.length-24-Number(C(i).ids.includes(C(i).extraKeeper22)))
+const excess22=i=>pro().v24?Math.max(0,C(i).ids.length-35):Math.max(0,C(i).ids.length-24-Number(C(i).ids.includes(C(i).extraKeeper22)))
 const review22=(a,b)=>a.min-b.min||a.o-b.o||a.cap-b.cap||a.k-b.k
 function reviewList22(i){
  const players=squad(i),xi=bestEleven22(i),extra=players.filter(p=>p.pos==='POR').sort((a,b)=>b.o-a.o).slice(2)
@@ -355,6 +356,7 @@ function rules22(){
  '<p>Contra un rival más de 20 puntos superior, perder por uno o dos cuenta como victoria para el ánimo. Si marcás y perdés por tres, también. Ante más de 30 puntos, marcar y perder por tres o cuatro cuenta como empate para el ánimo. La tabla y las rachas respetan el resultado.</p><p>Con una brecha mayor de 20 y derrota por uno o dos, recibir hasta dos goles premia a la defensa y marcar premia al ataque. Mínimo 45 minutos y nota 6,5. Se acredita hasta 0,05 por encuentro y 0,25 por apertura de mercado.</p><p>Un suplente disponible pierde 1 de ánimo, o 2 desde su tercer partido sin jugar. Para el arquero se aplica el 20 %. Piso de 30 por inactividad. Una lesión o sanción pausa el descuento.</p></details>'
 }
 function roster22(i){
+ if(pro().v24)return prioridades24(i)
  const c=C(i),n=excess22(i),specialist=c.ids.includes(c.extraKeeper22)
  const count=squad(i).filter(p=>p.review22).length
  if(!special()&&!n&&!specialist&&!pro().legacyCut22)return ''

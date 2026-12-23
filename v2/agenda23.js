@@ -3,10 +3,11 @@ pages[35]='Copa Alternativa Universal'
 let agendaDay23=0,agendaFilter23='*',agendaQuery23='',subscription23=null,noticeQuery23=''
 function navigation23(nav){
  const active=!!(yr()||state.setup23),name=active?'Calendario y Partidos':'Partidos'
- if(nav.active23===active&&nav.innerHTML)return;nav.active23=active
+ if(nav.active23===active&&nav.mod24===!!pro()?.v24&&nav.innerHTML)return;nav.active23=active;nav.mod24=!!pro()?.v24
  pages[0]=name
  menuGroups[0][1]=active?[18,0,20,23,4]:[18,0,20,23,1,19,9,4]
  menuGroups[1][1]=active?[1,3,21,35,22]:[21,3,22]
+ if(pro()?.v24){menuGroups[0][1].splice(1,0,37);menuGroups[1][1].push(36)}
  nav.innerHTML=''
 }
 const dateLabel23=n=>date22(n)+' · '+dayName23(n)
@@ -105,13 +106,13 @@ function findSlot23(kind,d){
 }
 function agenda23(){
  if(!yr())return enrollPanel23()
- const h=yr(),day=agendaDay23||h.day,sport=fixtures23(h.day).length||reservations23(h.day).length
+ const h=yr(),day=agendaDay23||h.day,sport=plan23[h.day].kind==="N"||fixtures23(h.day).length||reservations23(h.day).length
  const steps=['Preparación de la fecha',sport?'Simulación':'Procesar descanso','Cierre de la fecha',h.day===365?'Renovar temporada':'Avanzar al próximo día']
  return '<div class="advance23"><div><small>DÍA '+h.day+' / 365 · '+date22(h.day)+'</small><b>'+dayName23(h.day)+'</b></div>'+
  (day===h.day?'<button class="go" id="advance23" onclick="advance23()">'+steps[h.phase]+' →</button>':tag20('Volver al día actual','browse23(0)','go'))+'</div>'+
  '<div class="bar"><select aria-label="Fecha del calendario" id="agendaDay23" onchange="browse23(+this.value)">'+plan23.slice(1).map((_,k)=>op20(k+1,dateLabel23(k+1)+(k+1===h.day?' · Hoy':''),k+1===day)).join('')+'</select>'+
  '<select aria-label="Filtro de equipos" onchange="agendaFilter23=this.value;filterGames23()">'+[['*','Todos los clubes'],['fav','Mis favoritos'],['both','Entre favoritos'],['res','Reservados'],...Array.from({length:13},(_,i)=>[String(i+1),'División '+(i+1)]),...state.fav.map(i=>['t'+i,nameOf(i)])].map(([id,s])=>op20(id,s,id===agendaFilter23)).join('')+'</select>'+
- '<input type="search" aria-label="Buscar club o rival" placeholder="Buscar club o rival" value="'+esc(agendaQuery23)+'" oninput="agendaQuery23=this.value;filterGames23()"></div><div id="games23">'+today23(day)+'</div>'
+ '<input type="search" aria-label="Buscar club o rival" placeholder="Buscar club o selección" value="'+esc(agendaQuery23)+'" oninput="agendaQuery23=this.value;filterGames23()"></div><div id="games23">'+today23(day)+'</div>'
 }
 function filterGames23(){$('games23').innerHTML=today23(agendaDay23||yr().day)}
 function include23(x,y,res){
@@ -120,6 +121,7 @@ function include23(x,y,res){
  return f==='*'||f==='res'&&res||f==='fav'&&(fav(x)||fav(y))||f==='both'&&fav(x)&&fav(y)||f==='t'+x||f==='t'+y||+f===div(x)||+f===div(y)
 }
 function today23(day=yr().day){
+ if(plan23[day].kind==="N")return partidosN24(day)
  const h=yr(),today=day===h.day&&h.phase!==3,past=day<h.day||day===h.day&&!today
  const parts=fixtures23(day)
  let html=''

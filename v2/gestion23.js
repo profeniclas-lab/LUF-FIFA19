@@ -11,7 +11,7 @@ function prepare23(){
  for(const [,r] of reservations23(h.day)){playing.add(r.x);playing.add(r.y)}
  h.ready=Object.fromEntries([...playing].map(i=>[i,true]))
 }
-const recharge23=p=>yr().ready&&!yr().ready[p.i]?30:13
+const recharge23=p=>pro().v24?(yr().ready?.[p.i]||plan23[yr().day]?.kind==="N"&&lun24().calls.at(-1)?.[lun24().pais[p.k]]?.includes(p.k)?12:25):yr().ready&&!yr().ready[p.i]?30:13
 function recover23(){
  const h=yr(),u=pro()
  u.day22=h.day;u.clock22++
