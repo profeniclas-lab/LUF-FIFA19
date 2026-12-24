@@ -1,0 +1,479 @@
+// LUF 2.6 · reglas prospectivas. El historial deportivo y contable no se reescribe.
+const active26=()=>!!pro()?.v26
+function ensure26(){
+ const u=pro()
+ if(!u?.v24||u.v26)return
+ u.v26={since:[season(),yr()?.day||0],original:{},manual:{},climate:{},award:{},awardHistory:[],coverage:[season(),yr()?.day||1],release:[]}
+ // Un saldo histórico se conserva. El primer partido usa el saldo disponible si falta la referencia.
+ for(const i of ids){
+  const c=C(i)
+  c.debtBase26=c.cash;c.refi26=null;c.refiYear26=0
+  c.base25=0;c.ayuda24=0
+  c.startValue26=teamValue(i);c.startCash26=c.inicial24??c.cash;actualRole26(i)
+ }
+ for(const p of P()){p.startO26=p.o;p.valuePeriod26=p.period.slice()}
+ boardStart26()
+}
+function newYear26(){
+ if(!active26())return
+ const a=pro().v26
+ a.original={};a.manual={};a.climate={};a.award={};a.coverage=[season(),1]
+ for(const p of P()){p.startO26=p.o;if(season()>1){valuation26(p,0);openValuation(p)}}
+ for(const i of ids){const c=C(i);c.startValue26=teamValue(i);c.startCash26=c.cash;c.debtBase26=c.cash;delete c.board26}
+ boardStart26()
+}
+function validate26(){
+ if(!active26())return
+ const a=pro().v26
+ if(!a.original||!a.manual||!a.climate||!a.award||!Array.isArray(a.awardHistory)||!Array.isArray(a.coverage))throw Error('Registro 2.6 incompleto')
+ for(const c of pro().clubs){
+  if(!Number.isFinite(c.debtBase26)||!Number.isFinite(c.startCash26)||!Number.isFinite(c.startValue26)||!c.board26||!Number.isInteger(c.board26.rank))throw Error('Finanzas 2.6 inválidas')
+  if(c.refi26&&(!Number.isFinite(c.refi26.left)||c.refi26.left<0||!Number.isInteger(c.refi26.matches)||c.refi26.matches<1||c.refi26.matches>100))throw Error('Refinanciación inválida')
+ }
+ for(const p of P())if(p.formIndex26!=null&&(!Number.isFinite(p.formIndex26)||p.formIndex26<.7-1e-8||p.formIndex26>1.3+1e-8))throw Error('Valoración inválida')
+}
+// País completo, no meteorología en tiempo real. Países no clasificados: templado.
+const climates26=[
+ ['cold','Noruega|Suecia|Finlandia|Islandia|Rusia|Canadá|Estonia|Letonia|Lituania|Bielorrusia|Bielorusia|Ucrania|Mongolia|Kazajistán|Kirguistán|Groenlandia|Islas Feroe'],
+ ['cool','Dinamarca|Inglaterra|Escocia|Gales|Irlanda|Irlanda del Norte|República de Irlanda|Alemania|Polonia|Austria|Suiza|República Checa|Chequia|Eslovaquia|Países Bajos|Bélgica|Luxemburgo|Hungría|Eslovenia|Rumania|Rumanía|Serbia|Croacia|Bosnia y Herzegovina|Bulgaria|Japón|Corea del Sur|Corea del Norte|China|Estados Unidos'],
+ ['med','España|Portugal|Italia|Grecia|Turquía|Chipre|Malta|Francia|Mónaco|Israel|Albania|Montenegro|Macedonia del Norte|Macedonia|Georgia|Armenia|Azerbaiyán'],
+ ['dry','Arabia Saudita|Catar|Qatar|Emiratos Árabes Unidos|Kuwait|Baréin|Bahréin|Omán|Yemen|Irak|Irán|Jordania|Siria|Egipto|Libia|Argelia|Marruecos|Túnez|Mauritania'],
+ ['tropic','Brasil|Colombia|Ecuador|Venezuela|Perú|Bolivia|Paraguay|Guyana|Surinam|México|Guatemala|Belice|Honduras|El Salvador|Nicaragua|Costa Rica|Panamá|Cuba|Haití|República Dominicana|Jamaica|Trinidad y Tobago|Puerto Rico|India|Bangladés|Bangladesh|Tailandia|Vietnam|Indonesia|Malasia|Singapur|Filipinas|Camboya|Laos|Myanmar|Sri Lanka|Nigeria|Ghana|Camerún|Costa de Marfil|Senegal|Congo|RD Congo|República Democrática del Congo|Gabón|Guinea|Guinea Ecuatorial|Kenia|Uganda|Tanzania|Angola|Mozambique|Madagascar|Etiopía|Sudán|Sudán del Sur|Benín|Togo|Burkina Faso|Malí|Níger|Chad|Sierra Leona|Liberia|Gambia|Guinea-Bisáu|Ruanda|Burundi|Somalia|Zambia|Zimbabue|Malaui|Papúa Nueva Guinea|Fiyi|Samoa|Tonga|Islas Salomón|Vanuatu|Tahíti|Seychelles|Mauricio|Comoras|Maldivas'],
+ ['south','Argentina|Uruguay|Chile|Australia|Nueva Zelanda|Sudáfrica|Lesoto|Esuatini|Suazilandia|Namibia|Botsuana']
+]
+const zone26=new Map(climates26.flatMap(([z,n])=>n.split('|').map(s=>[s,z])))
+function climate26(home,away,day,neutral=false){
+ if(neutral||!day||home===away)return 0
+ const a=zone26.get(home)||'cool',b=zone26.get(away)||'cool'
+ if(a===b)return 0
+ const m=new Date(Date.UTC(2025,0,day)).getUTCMonth()+1
+ const winter=m===12||m<=2,summer=m>=6&&m<=8
+ if(a==='cold'&&winter)return ({tropic:3,dry:3,med:2,south:2,cool:1})[b]||0
+ if(a==='cool'&&winter)return ({tropic:1,dry:1,med:.5,south:1})[b]||0
+ if(a==='dry'&&summer)return ({cold:3,cool:2,med:1,south:2,tropic:.5})[b]||0
+ if(a==='med'&&summer)return ({cold:1,cool:.5,south:1})[b]||0
+ if(a==='tropic')return ({cold:2,cool:1,south:summer?.5:1,med:1,dry:.5})[b]||0
+ if(a==='south')return summer?({tropic:1,dry:1,med:.5})[b]||0:winter?({cold:2,cool:1})[b]||0:0
+ return 0
+}
+function clubClimate26(x,y,c){return active26()?climate26(country(x),country(y),yr()?.day,c===9):0}
+function rememberSim26(key,r,x,y,neutral){
+ if(!active26())return
+ const a=pro().v26
+ if(r&&!r[2]&&!a.original[key])a.original[key]=r.slice(0,2)
+ if(r&&!r[2]){const bonus=climate26(country(x),country(y),yr().day,neutral);if(bonus)a.climate[key]=bonus;else delete a.climate[key]}
+}
+function scoreMap26(kind){
+ return kind==='L'?state.scores:kind==='F'?state.tour.scores:kind==='C'?state.crown?.scores:yr().alt.scores
+}
+function currentMatches26(i){
+ if(!active26()||!yr())return []
+ const h=yr(),out=[]
+ if(h.phase===3){
+  // dates22 está alineado con los informes, también para los aplazados.
+  for(let n=allReports.length-1;n>=0&&pro().dates22[n]===h.day;n--){
+   const a=allReports[n]
+   for(const e of a.rows)if(e.x===i||e.y===i)out.push({...e,key:(a.type==='league'||a.type==='cup'?'L':a.type==='champions'?'C':a.type.startsWith('alt')?'A':'F')+'-'+a.date+'-'+e.k,label:a.label,official:true})
+  }
+ }else{
+  for(const {kind,d} of fixtures23(h.day)){
+   const a=games23(kind,d)||[],scores=scoreMap26(kind)
+   const k=a.findIndex(v=>v[0]===i||v[1]===i)
+   if(k<0)continue
+   const [x,y]=a[k],key=kind+'-'+d+'-'+k
+   if(h.res[key])continue
+   out.push({x,y,k,key,label:label13(kind,d),r:scores?.[k]})
+  }
+  for(const [key,r] of reservations23(h.day))if(r.x===i||r.y===i)out.push({x:r.x,y:r.y,key,label:'Aplazado · '+sheetLabel(key),r:h.late[key]})
+ }
+ return out
+}
+function matchLine26(i,e){
+ const r=e.r,n=e.x===i?0:1,score=r?r[n]+' – '+r[1-n]:'Pendiente de simulación'
+ const result=e.official?'Cerrado':r?r[2]?'Manual provisional':'Simulado provisional':'Programado'
+ const b=e.key?pro().v26.climate[e.key]:null
+ return '<div class="match26"><small>'+esc(e.label)+'</small><div>'+club(e.x===i?e.y:e.x)+' <b>'+score+'</b></div><small>'+result+(b?' · Localía climática +'+b:'')+'</small></div>'
+}
+function dayClub26(i){
+ if(!active26()||!yr())return ''
+ const matches=currentMatches26(i)
+ if(matches.length)return '<article><h3>'+date22(yr().day)+' · Partido de la fecha</h3>'+matches.map(e=>matchLine26(i,e)).join('')+'</article>'
+ const last=log13.findLast(e=>e.x===i||e.y===i)
+ return '<article><h3>'+date22(yr().day)+' · Sin partido disputado/programado</h3>'+(last?'<small>Último resultado oficial</small>'+matchLine26(i,{...last,official:true}):'Sin resultados todavía.')+'</article>'
+}
+function retrieveOriginal26(key,r){
+ if(!active26())return null
+ return pro().v26.original[key]||(r&&!r[2]?r.slice(0,2):null)
+}
+function matchScore26(key){
+ if(!yr())return null
+ const [kind,d,k]=key.split('-')
+ return yr().late[key]??scoreMap26(kind)?.[k]
+}
+function handicap26(r){return [Math.max(0,r[0]-r[1]),Math.max(0,r[1]-r[0])]}
+function fifaControls26(form,key,x,y,stored){
+ if(!active26()||typeof document.createElement!=='function')return
+ const a=pro().v26,prev=a.manual[key],original=retrieveOriginal26(key,matchScore26(key)),hand=original?handicap26(original):null
+ const panel=document.createElement('div')
+ panel.className='fifa26'
+ panel.innerHTML=(!$('side')?'<label>¿Qué equipo manejaste?<select id="side">'+op20('','Sin asignar',prev?.club==null)+[x,y].map(i=>op20(i,nameOf(i),prev?.club===i)).join('')+'</select></label>':'')+
+ (original?'<p>Simulación original: '+original.join(' – ')+'</p><label>Modo de registro <select id="mode26">'+op20('direct','Marcador directo',prev?.mode!=='difference')+op20('difference','Diferencia de goles',prev?.mode==='difference')+'</select></label><small>En FIFA empezá '+hand.join(' – ')+'. Introducí el resultado final incluyendo esa ventaja; los goles que no identifiques se asignan a participantes del encuentro.</small>':'<p>Sin simulación original disponible · marcador directo.</p>')
+ form.insertBefore(panel,form.querySelector('button.go').closest('p')||form.querySelector('button.go'))
+ const prior=form.onsubmit
+ form.onsubmit=e=>{
+  const mode=$('mode26')?.value||'direct',side=$('side')?.value,r=[+$('n0').value,+$('n1').value]
+  if(mode==='difference'&&hand&&r.some((v,n)=>v<hand[n])){e.preventDefault();return alert('El marcador final debe incluir la ventaja inicial '+hand.join(' – ')+'.')}
+  if($('pen')&&r[0]===r[1]&&!$('pen').value){e.preventDefault();return alert('Elegí el ganador por penales.')}
+  if(original&&!a.original[key])a.original[key]=original
+  a.manual[key]={club:side===''||side==null?null:+side,mode,...(original?{original:original.slice()}:{}),final:r}
+  prior.call(form,e)
+ }
+}
+function personal26(){
+ const history=[]
+ for(const e of log13){
+  const {x,y,r}=e;if(!r[2])continue
+  const type=e.type,kind=type==='league'||type==='cup'?'L':type==='champions'?'C':type.startsWith('alt')?'A':'F'
+  const d=e.t??e.d??e.date
+  const key=kind+'-'+d+'-'+e.k
+  const meta=pro().v26.manual[key],i=r[4]??meta?.club
+  if(i!==x&&i!==y){history.push([-1,0,0,0]);continue}
+  history.push([i,i===x?r[0]:r[1],i===x?r[1]:r[0],r[3]==null?0:r[3]===i?1:-1])
+ }
+ return history
+}
+// Cobertura natural sin contar al mismo jugador en dos puestos.
+const roles26=[...new Set(positions)]
+function pending26(i,early=false){return (early?pro().early:pro().offers).filter(o=>o.to===i&&o.status==='Pendiente')}
+function cover26(i,extra=[],ignore=[]){
+ const roster=[...new Map(squad(i).filter(p=>!ignore.includes(p.k)).concat(extra).map(p=>[p.k,p])).values()].sort((a,b)=>b.o-a.o||a.k-b.k)
+ const slots=positions.concat(positions),used=new Map(),fill=Array(slots.length).fill(null)
+ function assign(n,seen){
+  for(const p of roster){
+   if(seen.has(p.k)||!natural(p,slots[n])||(p.pos==='POR')!==(slots[n]==='POR'))continue
+   seen.add(p.k);const old=used.get(p.k)
+   if(old==null||assign(old,seen)){used.set(p.k,n);fill[n]=p;return true}
+  }
+  return false
+ }
+ slots.forEach((_,n)=>assign(n,new Set()))
+ for(const r of roles26){const ii=slots.flatMap((v,n)=>v===r?[n]:[]),sorted=ii.map(n=>fill[n]).filter(Boolean).sort((a,b)=>b.o-a.o);ii.forEach((n,k)=>fill[n]=sorted[k]||null)}
+ return {slots,fill}
+}
+function roleNeeds26(i,early=false){
+ const offers=pending26(i,early),extra=offers.map(o=>P()[o.k]),drop=offers.map(o=>o.swap).filter(k=>k!=null)
+ const a=cover26(i,extra,drop)
+ const available=cover26(i,extra,drop.concat(squad(i).filter(p=>p.hurt>=8||p.request&&p.years===1).map(p=>p.k)))
+ const needs=roles26.map(r=>{
+  const indices=a.slots.flatMap((v,k)=>v===r?[k]:[]),first=indices.filter(k=>k<11),bench=indices.filter(k=>k>=11)
+  const missing=first.filter(k=>!a.fill[k]).length,backup=bench.filter(k=>!a.fill[k]).length
+  const exit=indices.filter(k=>a.fill[k]&&!available.fill[k]).length
+  const titular=Math.min(...first.map(k=>a.fill[k]?.o??0))
+  const reserve=Math.min(...bench.map(k=>a.fill[k]?.o??0))
+  return {r,missing,backup,exit,titular,reserve,priority:missing?3:backup?2:exit?1:0}
+ })
+ return needs.sort((a,b)=>b.priority-a.priority||a.titular-b.titular||a.reserve-b.reserve)
+}
+function actualRole26(i){
+ const s=squad(i),xi=bestEleven22(i,false),cover=cover26(i,[],xi),back=new Set(cover.fill.slice(0,11).filter(Boolean).map(p=>p.k))
+ // 7 rotantes como máximo, pero los suplentes naturales de cada puesto tienen prioridad
+ // sobre el quinto central aunque su global sea más alto.
+ const bench=s.filter(p=>!xi.includes(p.k)&&back.has(p.k)).sort((a,b)=>b.o-a.o)
+ const rotate=new Set(bench.slice(0,7).map(p=>p.k))
+ for(const p of s){
+  p.rol24=xi.includes(p.k)?(p.o>=stats[i].o+3?5:4):rotate.has(p.k)?3:back.has(p.k)?2:p.age<=23?1:0
+ }
+}
+const ratios26=[[.50,.65,.85],[1,1.25,1.60],[.75,.90,1.10],[.90,1.10,1.30],[1.20,1.50,1.80],[1.50,2,2.50]]
+function priceRatio26(to,p,q){
+ const c=C(p.i),band=ratios26[p.rol24??0],discount=(p.sale23===1?.15:0)+(p.request?.10:0)+(p.years===1?.10:0)+(c.cash<0?.10:0)
+ const min=p.sale23===1||p.request||c.cash<0||p.years===1?.35:.50
+ return clamp(band[0]-discount+(level(to,p.i,state.days.length)?.25:0)-(q&&natural(q,need(p.i))?.10:0),min,3)
+}
+function candidatePrice26(i,p){
+ if(p.i<0)return 0
+ const ratio=priceRatio26(i,p,null),band=ratios26[p.rol24??0]
+ return Math.round(p.v*(ratio+Math.max(.03,(band[1]-band[0])*.30)))
+}
+function autoMarket26(early=false){
+ const u=pro(),list=early?u.early:u.offers,byRole={}
+ const pool=P().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
+ for(const r of roles26)byRole[r]=pool.filter(p=>natural(p,r))
+ const offersBy=Array.from({length:651},()=>[])
+ list.forEach(o=>offersBy[o.to].push(o))
+ for(const i of ids){
+  const c=C(i)
+  if(!c.auto)continue
+  if(c.cash<0||debtSeverity26(i)>=.15){
+   const severity=debtSeverity26(i)
+   const spare=squad(i).filter(p=>!p.moved&&p.sale23!==-1&&eligible(i,p,null)).sort((a,b)=>(a.rol24??0)-(b.rol24??0)||b.v-a.v)
+   for(const p of spare.slice(0,severity>=.30?6:severity>=.15?3:1))p.sale23=1
+   continue
+  }
+  const all=offersBy[i],pending=all.filter(o=>o.status==='Pendiente')
+  const cap=special()&&c.ids.length<18?Math.max(4,18-c.ids.length+c.buy):4
+  if(c.ids.length+pending.length>=35||all.length>=15||(!early&&c.buy)+pending.length>=cap)continue
+  const budget=c.cash-sum(pending.map(totalOf))
+  if(budget<=0)continue
+  const needs=roleNeeds26(i,early),selected=needs
+  const opts=[],seen=new Set(all.filter(o=>o.status!=='Cancelada').map(o=>o.k)),context={standings:u.standings,role:t=>t===i?needs[0].r:need(t)}
+  for(const n of selected){
+   const priority=n.priority
+   if(opts.length&&priority<opts[0].priority)break
+   const candidates=byRole[n.r]
+   // Muestreo acotado por posición, para que el mercado de 651 clubes siga ágil.
+   for(let z=0;z<55&&candidates.length;z++){
+    const p=pick(candidates)
+    if(seen.has(p.k)||p.i===i||p.o>stats[i].o+8||p.o<stats[i].o-(priority?12:3)||!priority&&p.o<=stats[i].o&&p.o<=n.reserve)continue
+    seen.add(p.k)
+    if(!eligible(i,null,p,true)||p.i>=0&&!eligible(p.i,p,null,true))continue
+    const cost=candidatePrice26(i,p),bonus=fee(p),years=p.age>=32?1:randomInt(1,3),total=cost+bonus+annualFee22(p.v,years)
+    if(total>budget)continue
+    const gain=clamp((p.o-Math.max(n.titular,stats[i].o-6)+12)/24,0,1),ov=clamp((p.o-stats[i].o+8)/16,0,1)
+    const cheap=1-clamp((total+p.v*.005*10)/Math.max(1,budget),0,1)
+    const age=clamp((p.cap-p.o)/20*.6+(34-p.age)/16*.4,0,1)
+    const form=clamp((avg(p.last)||6.5)-5,0,4)/4
+    const chance=clamp((interestMargin(i,p,context)+12)/22,0,1)
+    const necessity=n.missing?1:n.backup?.85:n.exit?.65:.2
+    const score=priority?40*necessity+25*(gain+ov)/2+15*cheap+10*age+5*form+5*chance:10*necessity+45*ov+15*cheap+15*age+10*form+5*chance
+    opts.push({p,cost,bonus,years,score,priority})
+   }
+  }
+  opts.sort((a,b)=>b.score-a.score||a.p.k-b.p.k)
+  for(const {p,cost,bonus,years} of opts){
+   let swapped=false
+   if(!early&&p.request&&p.i>=0){
+    const target=roleNeeds26(p.i)[0].r
+    const q=squad(i).filter(a=>a.sale23!==-1&&!a.moved&&natural(a,target)&&a.o>=p.o-5&&a.rol24<4&&eligible(i,a,p,true)&&eligible(p.i,p,a,true)).sort((a,b)=>a.min-b.min)[0]
+    if(q&&cost-q.v+fee(p,20)+annualFee22(p.v,years)<=budget)swapped=offer(i,p.k,cost-q.v,q.k,null,years)
+   }
+   if(swapped||offer(i,p.k,cost,null,bonus,years)){
+    if(p.years===1||p.sale23===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
+    break
+   }
+  }
+ }
+}
+function status26(o){
+ if(o.status==='Pendiente'&&o.counter26!=null)return 'Contraoferta del vendedor · '+cash20(o.counter26)
+ return null
+}
+function counter26(o,amount){
+ if(o.status!=='Pendiente'||o.from<0||o.stage23||o.second26||o.counter26!=null||!Number.isSafeInteger(amount)||amount<=o.cost)return false
+ o.first26??=o.cost;o.counter26=amount;o.approved=false
+ return true
+}
+function counterReply26(o,amount){
+ if(o.status!=='Pendiente'||o.counter26==null||o.second26||!Number.isSafeInteger(amount)||amount<o.cost)return false
+ const proposed={...o,cost:amount}
+ if(totalOf(proposed)>C(o.to).cash||sellerNet(proposed)<0&&C(o.from).cash< -sellerNet(proposed))return false
+ o.first26??=o.cost;o.second26=true;o.cost=amount
+ o.approved=amount>=o.counter26
+ o.counterAsked26=o.counter26;delete o.counter26
+ return true
+}
+function manualCounter26(n,early=false){
+ const o=(early?pro().early:pro().offers)[n]
+ const v=prompt('Contraoferta única del vendedor · EUR',Math.round(P()[o.k].v*priceRatio26(o.to,P()[o.k],P()[o.swap])))
+ if(v!==null){if(!counter26(o,+v))return alert('Importe inválido o ya se utilizó la contraoferta.');change20()}
+}
+function manualReply26(n,early=false){
+ const o=(early?pro().early:pro().offers)[n]
+ const v=prompt('Segunda y última propuesta del comprador · EUR',o.counter26)
+ if(v!==null){if(!counterReply26(o,+v))return alert('Importe inválido o falta saldo.');change20()}
+}
+function marketTick26(close,fast=false){
+ if(!windowOpen())return
+ const pending=pro().offers.filter(o=>o.status==='Pendiente'),interest=new Map(),roles=[]
+ const context={standings:pro().standings,role:i=>roles[i]??=need(i)}
+ const score=o=>{if(!interest.has(o))interest.set(o,attraction(o.to,P()[o.k],context));return interest.get(o)}
+ pending.sort((a,b)=>bonusOf(b)-bonusOf(a)||score(b)-score(a))
+ for(const o of pending){
+  for(let step=0;step<(fast?6:1)&&o.status==='Pendiente';step++){
+   const p=P()[o.k],q=P()[o.swap],i=o.to,j=o.from
+   const reject=why=>{o.status='Rechazada';o.reason23=why}
+   if(!possible(o)){reject(p.sale23===-1||q?.sale23===-1?'Intransferible':p.i!==j||p.moved?'Jugador no disponible':totalOf(o)>C(i).cash?'Presupuesto insuficiente':'Cupos, posiciones o intercambio no disponibles');break}
+   if(o.counter26!=null){
+    if(!C(i).auto)break
+    const budget=C(i).cash-bonusOf(o)-(o.contract22||0)
+    const amount=Math.min(o.counter26,budget)
+    if(amount<=o.cost||!counterReply26(o,amount)){reject('Contraoferta fuera del presupuesto');break}
+    if(!fast)break
+    continue
+   }
+   if(!o.stage23){
+    if(j>=0&&!o.approved&&!C(j).accept)break
+    if(j>=0&&!o.approved){
+     const limit=Math.round(p.v*sellerRatio(i,p,false,q)-(q?.v||0))
+     if(o.cost<limit){
+      if(o.second26){reject('El club rechazó la oferta final');break}
+      if(!counter26(o,Math.max(o.cost+1,limit))){reject('El club rechazó el importe');break}
+      continue
+     }
+    }
+    o.stage23=1
+    if(j>=0)continue
+   }
+   if(o.stage23===1){
+    const wants=(a,t)=>a.o<=stats[t].o+10&&interestMargin(t,a,context)+randomInt(-9,12)>=0
+    if(!wants(p,i)||q&&!wants(q,j)){reject('El jugador rechazó el destino');break}
+    o.stage23=2;continue
+   }
+   o.stage23=3
+   if(close){o.agreed23=true;decide(o,true,true)}
+   break
+  }
+ }
+}
+// La valoración de forma se aplica únicamente al abrir el mercado.
+const expected26=[.10,.20,.25,.48,.675,.825]
+function valuation26(p,j){
+ if(!active26())return
+ if(p.i<0){p.valuePeriod26=[0,0,0,0];return}
+ const [min,total,apps,big]=p.valuePeriod26??p.period,mark=min?total/min:0
+ const possibleMinutes=Math.max(90,(p.available26??Math.max(apps,C(p.i).games))*90)
+ const usage=min/possibleMinutes,role=p.rol24??3
+ let pct=min?(mark>=8?5:mark>=7.5?3:mark>=7?1:mark<5.7?-5:mark<6.25?-3:0):0
+ if(p.age<=23&&usage>=.6)pct+=3
+ if(p.intlStar26)pct+=2
+ if(possibleMinutes>=450&&usage<expected26[role]*.5)pct-=3
+ if(p.injury26>=8)pct-=2
+ // Un año restante es un descuento reversible, no una penalización repetida.
+ const expiry=p.years===1?-10:0,previous=p.expiryDiscount26||0
+ const index=p.formIndex26??1,seasonal=clamp(pct+expiry-previous,-10,10)
+ p.formIndex26=clamp(index*(1+seasonal/100),.70,1.30)
+ p.expiryDiscount26=expiry;p.valuePeriod26=[0,0,0,0];delete p.available26;delete p.intlStar26;delete p.injury26
+}
+function debtSeverity26(i){return Math.max(0,-C(i).cash)/Math.max(1,teamValue(i))}
+function debtRate26(f,a,d,visit){return f>a&&visit&&d<0?10:ayuda24(f,a,d,visit)}
+function debtStart26(i,n,f,a,diff,date){
+ const c=C(i)
+ if(c.cash<0){
+  const base=Math.min(-c.cash,c.debtBase26<0?-c.debtBase26:-c.cash)
+  const fine=Math.round(base*.05),rate=debtRate26(f,a,diff,n),aid=Math.round(fine*rate/100)
+  if(fine){c.deuda24.push([yr().day,fine,aid]);money(i,-fine,'Multa · 5 % del saldo negativo anterior · '+date22(yr().day),date,'multa24');money(i,aid,'Ayuda deportiva · '+rate+' %',date,'ayuda24')}
+ }
+ if(c.refi26){
+  const loan=c.refi26,part=Math.round(loan.left/loan.matches)
+  money(i,-part,'Cuota de refinanciación · '+(101-loan.matches)+'/100',date,'refiPago26')
+  loan.left-=part;loan.matches--
+  if(!loan.matches)delete c.refi26
+ }
+}
+function canRefi26(i){
+ const c=C(i)
+ return c.cash<0&&!c.refi26&&(!c.refiYear26||season()-c.refiYear26>=3)&&debtSeverity26(i)>=.30
+}
+function refinance26(i){
+ const c=C(i);if(!canRefi26(i))return false
+ const principal=Math.ceil(-c.cash);c.refi26={left:Math.round(principal*1.10),matches:100};c.refiYear26=season()
+ money(i,principal,'Refinanciación · principal de deuda',pro().j,'refiCapital26')
+ return true
+}
+function debtEnd26(i){
+ const c=C(i);c.debtBase26=c.cash
+ if(c.auto&&canRefi26(i))refinance26(i)
+ const severity=debtSeverity26(i)
+ if(severity>=.15&&c.auto){
+  // Se restringen inversiones voluntarias; los sueldos y la continuidad deportiva siguen protegidos.
+  const a=squad(i).filter(p=>p.sale23!==-1&&!p.moved&&eligible(i,p,null)).sort((a,b)=>(a.rol24??0)-(b.rol24??0)||b.v-a.v)
+  for(const p of a.slice(0,severity>=.5?8:severity>=.30?6:3))p.sale23=1
+ }
+}
+function recovery26(i){
+ const c=C(i),debt=debtSeverity26(i)
+ return '<article><h3>Recuperación económica</h3><p>'+['Saldo positivo','Alerta de deuda','Priorizar ventas y libres','Inversiones voluntarias restringidas','Plan obligatorio de recuperación','Emergencia económica'][debt>=.5?5:debt>=.30?4:debt>=.15?3:debt>=.05?2:debt>0?1:0]+' · '+number20(debt*100)+' % del valor del plantel</p>'+
+ (c.refi26?'<p>Deuda refinanciada '+cash20(c.refi26.left)+' · '+c.refi26.matches+' cuotas pendientes por partido.</p>':canRefi26(i)?tag20('Refinanciar en 100 partidos (+10 % de interés)','if(confirm(&quot;¿Refinanciar la deuda?&quot;)){refinance26('+i+');change20()}'):c.refiYear26?'<p>Última refinanciación: T'+c.refiYear26+'</p>':'')+'</article>'
+}
+function releaseFee26(p){return Math.round(p.v*Math.min(25,5*Math.max(0,p.years))/100)}
+function releaseCard26(p){
+ if(!active26()||p.i!==focus20||p.i<0)return ''
+ const queued=(pro().v26.release||[]).some(a=>a[0]===p.k)
+ return '<details><summary>Rescindir contrato</summary><p>Indemnización: '+cash20(releaseFee26(p))+' · 5 % por año restante. La rescisión se ejecuta al cierre del día si se conserva el mínimo reglamentario y la cobertura indispensable.</p>'+
+ (queued?tag20('Cancelar rescisión','queueRelease26('+p.k+',false)'):eligible(p.i,p,null,true)?tag20('Programar liberación','queueRelease26('+p.k+',true)'):'Salida protegida por el reglamento.')+'</details>'
+}
+function queueRelease26(k,add){
+ const p=P()[k],a=pro().v26.release??=[]
+ if(add){if(p.i!==focus20||!eligible(p.i,p,null,true)||a.some(v=>v[0]===k))return
+  if(!confirm('¿Programar la liberación de '+playerName(k)+' por '+cash20(releaseFee26(p))+'?'))return
+  a.push([k,p.i])
+ }else pro().v26.release=a.filter(v=>v[0]!==k)
+ save();profile20(k)
+}
+function processRelease26(){
+ const a=pro().v26.release??=[]
+ for(const [k,i] of a.splice(0)){
+  const p=P()[k];if(p.i!==i||!eligible(i,p,null,true)){note20('Rescisión cancelada · '+playerName(k)+' · salida protegida');continue}
+  const old=teamStrength(i);discard(p);updateStrength(i,old);jerarquia24(i)
+ }
+}
+// Objetivos congelados. En migración no se inventan planteles de inicio históricos.
+function boardStart26(){
+ for(let d=1;d<=13;d++){
+  const members=group(d),history=(state.history||[]).slice(-3)
+  const historic=i=>history.length?sum(history.map((h,n)=>{
+   const k=h.order.indexOf(i),dd=teams[k][2],pos=dd===1?k:k-51-(dd-2)*50
+   return (1-(dd-1+Math.max(0,pos)/50)/13)*(n+1)
+  }))/sum(history.map((_,n)=>n+1)):null
+  const metrics=members.map(i=>{
+   const c=C(i)
+   return {i,ov:series[i][0][0],depth:teamStrength(i),resource:Math.max(0,c.startCash26??c.cash),history:historic(i)}
+  })
+  const ranks=(key)=>new Map(metrics.slice().sort((a,b)=>b[key]-a[key]||a.i-b.i).map((a,n)=>[a.i,1-n/(members.length-1)]))
+  const ro=ranks('ov'),rd=ranks('depth'),rr=ranks('resource'),rh=history.length?ranks('history'):ro
+  metrics.sort((a,b)=>score(b.i)-score(a.i)||a.i-b.i)
+  function score(i){return .40*ro.get(i)+.25*rd.get(i)+.20*rh.get(i)+.15*rr.get(i)}
+  metrics.forEach(({i},n)=>{
+   const rank=n+1,c=C(i),goal=rank<=3?1:rank<=10?(d===1?5:20):rank<=20?(d===1?10:20):rank<=30?30:rank<=40?(d===13?40:members.length-20):d===13?members.length:members.length-20
+   c.board26={rank,goal,score:dec(score(i)*100),label:rank<=3?'Campeonato':rank<=10?(d===1?'Top 5':'Ascenso'):rank<=20?(d===1?'Top 10':'Ascenso'):rank<=30?'Tranquilidad':d===13?'Competitividad':'Permanencia'}
+  })
+ }
+}
+function boardPressure26(i){
+ const c=C(i),b=c.board26
+ if(!b||stats[i].g<10)return false
+ return rank(div(i)).indexOf(i)+1>b.goal+5
+}
+function boardPanel26(i){
+ if(!active26())return ''
+ const b=C(i).board26
+ return '<p><b>Directiva · '+b.label+'</b> · objetivo '+b.goal+'º o mejor · recursos y nivel inicial '+b.rank+'º'+(boardPressure26(i)?' · Bajo presión':'')+'</p>'
+}
+function boardNews26(){
+ if(!active26()||pro().j<10||pro().j%5)return
+ const below=ids.filter(i=>boardPressure26(i)&&C(i).dt.run>=4).sort((a,b)=>C(b).dt.run-C(a).dt.run).slice(0,5)
+ for(const i of below)titular25(nameOf(i)+' está por debajo del objetivo de la directiva · '+C(i).board26.label)
+}
+function titlePossible26(i,order){
+ return stats[i].g>=2*(order.length-1)-5&&stats[order[0]].p-stats[i].p<=5*Math.max(0,2*(order.length-1)-stats[i].g)
+}
+function attendance26(i,j,rankings,cup,t,kind){
+ const d=div(i),order=rankings[d-1],pos=order.indexOf(i)+1,remaining=Math.max(0,2*(order.length-1)-stats[i].g),gap=gap22(i,j)
+ if(gap>=20||level(i,j,t)||cup===9||kind==='L'&&remaining<=5&&titlePossible26(i,order))return 100
+ const promotion=d>1&&remaining<=5&&Math.abs(stats[i].p-stats[order[19]].p)<=5*remaining
+ const relegation=d<13&&remaining<=5&&Math.abs(stats[i].p-stats[order[order.length-21]].p)<=5*remaining
+ const bonus=(gap>=10?10:gap>=5?5:0)+(promotion?15:0)+(relegation?10:0)+(cup===8?15:0)+
+ (stats[j].g&&rankings[div(j)-1].indexOf(j)<4?15:0)
+ return clamp(70+formAttendance(fanState[i])+Math.min(35,bonus),20,100)
+}
+// Acumuladores compactos por competición (Fase 2 leerá estos datos).
+function awardRow26(scope,k,slot,min,mark,diff,importance,outcome,team){
+ if(!active26())return
+ const p=P()[k],a=pro().v26.award[scope]??={}
+ const v=a[k]??=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,team]
+ v[0]++;v[1]+=min;v[2]+=Math.round(mark*100);v[3]+=Math.round(mark*min*100)
+ v[4]+=Math.round(clamp(diff,-30,30)*min*100);v[5]+=importance*min;v[6]+=outcome*min;v[7]+=slot===0?min:0
+ // Minutos en nueve familias de puestos, sin duplicación por puestos dobles.
+ const family=['POR','LD','LI','DFC','MC','MCO','MD','MI','DC'].indexOf(positions[slot])
+ if(family>=0)v[8+family]+=min
+ v[17]=team
+ if(scope==='N'&&mark>=7.5)p.intlStar26=true
+}
+function archiveAwards26(){
+ if(!active26())return
+ const a=pro().v26
+ // Capturar antes de poner estadísticas y edad a cero.
+ const player=P().map(p=>[p.k,p.i,p.age,p.startO26??p.o,p.o,p.pos,p.splits,p.ideal||0])
+ a.awardHistory.push({season:season(),coverage:a.coverage,players:player,detail:a.award,nations:lun24()?.players||{}})
+ a.award={}
+}

@@ -4,7 +4,7 @@ function intrinsicPrice(p){
  return Math.max(1,Math.round(120*2**((p.o-65)/3.8)*age*future*(p.pos==='POR'?.8:1)))*10000
 }
 function revalue(p){
- p.v=Math.max(1,Math.round(intrinsicPrice(p)*(p.priceIndex??1)*(100+(p.idealPremium||0))/100))
+ p.v=Math.max(1,Math.round(intrinsicPrice(p)*(p.priceIndex??1)*(p.formIndex26??1)*(100+(p.idealPremium||0))/100))
 }
 function openValuation(p){
  p.lastWindow=p.idealWindow||0
@@ -14,11 +14,12 @@ function openValuation(p){
 }
 function entryPrice(p,value){
  p.v=Math.max(1,Math.round(value))
- p.priceIndex=p.v/intrinsicPrice(p)
+ p.priceIndex=p.v/(intrinsicPrice(p)*(p.formIndex26??1))
  p.idealPremium=0
 }
 function evolve(p,sector,j){
  let before=p.o
+ if(pro().v26)valuation26(p,j)
  if(p.i<0){
   if(++p.idle>2&&p.o>65)p.o=Math.max(65,p.o-.25)
  }else{
@@ -53,6 +54,7 @@ function marketStart(j){
  }
  for(const i of ids){
   const c=C(i)
+  if(u.v26)jerarquia24(i)
   c.base=stats[i].o;c.buy=c.sell=c.games=c.gf=c.ga=0
   c.cut=0;c.before=c.ids.length
  }
@@ -72,7 +74,8 @@ function updateStrength(i,old){
  ;(pro().adjust[journal.length+Number(!!lateKey)]??=[]).push([i,change])
  if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
-function discard(p){
+function discard(p,expired=false){
+ if(pro().v26&&!expired&&p.i>=0&&p.years>0)money(p.i,-releaseFee26(p),'Indemnización · '+playerName(p.k),pro().j,'indemnizacion26')
  unpin22(p.i,p.k);delete p.sale23;delete p.review22;delete p.cut22;delete p.yearsWanted22;delete p.renew;delete p.interest22
  const c=C(p.i);c.ids.splice(c.ids.indexOf(p.k),1)
  pro().deals.push([season(),pro().j,p.k,p.i,-1,0])
@@ -80,6 +83,7 @@ function discard(p){
 }
 const special=()=>!!pro()?.grace22&&(season()===1||!!pro().v24)&&(pro().j<pro().grace22||pro().closing22&&pro().j===pro().grace22)
 function need(i){
+ if(pro().v26){const s=squad(i),a=[...new Set(positions)].map(r=>{const n=positions.filter(x=>x===r).length,players=s.filter(p=>natural(p,r));return [r,players.length<n?2:players.length<2*n?1:0,avg(players.map(p=>p.o))]});return a.sort((a,b)=>b[1]-a[1]||a[2]-b[2])[0][0]}
  const xi=lineup(i,'L',true),s=squad(i)
  if(s.filter(p=>p.pos==='POR').length===1)return 'POR'
  const weak=xi.map((k,n)=>[P()[k]?P()[k].o-penalty(P()[k],positions[n]):-1,positions[n]]).filter(x=>x[1]!=='POR')
@@ -159,6 +163,7 @@ function offer(to,k,cost,swap=null,bonus=null,years=1){
  return true
 }
 function sellerRatio(to,p,starter,q){
+ if(pro().v26)return priceRatio26(to,p,q)
  const from=p.i,c=C(from)
  let ratio=special()&&c.ids.length>(pro().v24?35:24)?.65:p.request?.8:starter?(p.o>stats[from].o+3?1.65:1.27):.95
  if(level(to,from,state.days.length))ratio+=.35
@@ -217,6 +222,7 @@ function decide(o,accept,manual=false){
 }
 function visibility(p){return (p.idealWindow||0)+(p.lastWindow||0)}
 function autoMarket(early=false){
+ if(pro().v26)return autoMarket26(early)
  const u=pro(),pool=P().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||special()&&C(p.i).ids.length>(u.v24?35:24)||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const byRole={}
  for(const r of new Set(positions))byRole[r]=pool.filter(p=>natural(p,r))
@@ -303,6 +309,7 @@ function leagueEnd(j){
 }
 function annual(){
  const u=pro()
+ if(u.v26)archiveAwards26()
  u.archives.push(P().map(p=>[p.i,p.o,p.apps,p.min,p.g,p.a,p.apps?dec(p.marks/p.apps):0]))
  if(u.v24)cierre24()
  coachRenew22()
@@ -333,16 +340,16 @@ function scoutingContext(to){
   if(p.o>stats[to].o+10)return blocked('Global demasiado alto')
   if(pro().v24&&p.moved)return blocked("Ya se incorporó esta temporada")
   if(!projected&&(p.moved||sent.has(p.k)))return blocked(p.moved?'Ya cambió de club':'Ya hay una oferta')
-  if(C(to).cash<signingCost(p))return blocked('Falta presupuesto')
+  if(C(to).cash<(pro().v26&&from>=0?candidatePrice26(to,p)+fee(p)+annualFee22(p.v):signingCost(p)))return blocked('Falta presupuesto')
   if(!eligible(to,null,p,projected))return blocked('Sin cupo de llegada')
   if(from>=0){
    if(!eligible(from,p,null,projected))return blocked('Salida protegida')
    const xi=starters[from]??=new Set(lineup(from,'L'))
-   if(C(from).accept&&sellerRatio(to,p,xi.has(p.k),null)>1)return blocked('Exige una oferta mayor')
+   if(!pro().v26&&C(from).accept&&sellerRatio(to,p,xi.has(p.k),null)>1)return blocked('Exige una oferta mayor')
   }
   const margin=interestMargin(to,p,context)
   // El motor elige uno de los 22 enteros de -9 a +12 con la misma probabilidad.
   const chance=Math.round(100*clamp(13-Math.ceil(-margin),0,22)/22)
-  return {chance,reason:!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima mínima':'Pase y prima mínima'}
+  return {chance,reason:!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima mínima':pro().v26?'Pase sugerido y prima mínima':'Pase y prima mínima'}
  }
 }

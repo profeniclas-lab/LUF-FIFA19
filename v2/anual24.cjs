@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js','calendario23.js','gestion23.js','agenda23.js','paises24.js','gestion24.js','naciones24.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js','calendario23.js','gestion23.js','agenda23.js','paises24.js','gestion24.js','naciones24.js','fase26.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){},close(){}}}
 function test(){
  let seed=134
@@ -15,7 +15,7 @@ function test(){
   assert.ok(before===JSON.stringify(stats),'global y ánimo en día '+yr().day)
   assert.ok(json===JSON.stringify(state),'guardado en día '+yr().day)
  }
- for(let t=1;t<=2;t++){
+ for(let t=1;t<=3;t++){
   enroll23(state.fav)
   assert.equal(lun24().pais.filter(i=>i>=0).length,24338)
   assert.equal(paisPool24.length,211)
@@ -43,6 +43,7 @@ function test(){
    if(n<365)assert.ok(step23())
   }
   assert.equal(pro().j,102);assert.equal(yr().monthLog.length,12)
+  assert.ok(ids.every(i=>Number.isSafeInteger(C(i).cash)&&(!C(i).refi26||Number.isSafeInteger(C(i).refi26.left))))
   assert.equal(pending13.length,0);assert.ok(alt23.winner!=null&&cupFav.winner!=null&&champ!=null)
   assert.equal(log13.filter(a=>a.type==='cup').length,650)
   assert.ok(ids.every(i=>C(i).monthly23.length===12))

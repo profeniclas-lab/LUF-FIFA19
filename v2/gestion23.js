@@ -117,10 +117,12 @@ function squadExtras23(i){
  return '<article>Intransferibles · <b id="locks23">'+protected23(i)+' / 4</b> · Última columna del plantel'+(yr()&&injured.length?'<h3>Servicio médico</h3>'+injured.map(p=>who(p.k)+' · '+p.hurt+' días').join(' · '):'')+'</article>'
 }
 function bidStatus23(o){
+ if(pro().v26&&status26(o))return status26(o)
  const text=o.status==='Aceptada'?'Concretada':o.status!=='Pendiente'?o.status:o.stage23?['',o.from<0?'Pendiente · respuesta del jugador':'Aceptada por el club','Aceptada por el jugador','Acordada · firma al cierre'][o.stage23]:o.approved?'Autorizada':'Pendiente'
  return text+(o.reason23?'<br>'+esc(o.reason23):'')
 }
 function marketTick23(close,fast=false){
+ if(pro().v26)return marketTick26(close,fast)
  if(!windowOpen())return
  const pending=pro().offers.filter(o=>o.status==='Pendiente')
  pending.sort((a,b)=>bonusOf(b)-bonusOf(a)||attraction(b.to,P()[b.k])-attraction(a.to,P()[a.k]))

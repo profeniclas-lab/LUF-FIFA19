@@ -47,6 +47,7 @@ function parseCapacityTSV(text){
  return update
 }
 function sportTarget(i,members=group(div(i))){
+ if(pro()?.v26&&members.length===group(div(i)).length&&members.every(j=>div(j)===div(i))){const a=C(i).board26;if(a)return {initial:a.rank,goal:a.goal===1?null:a.goal-1}}
  const sorted=members.slice().sort((a,b)=>series[b][0][0]-series[a][0][0]||catalogo[a][4]-catalogo[b][4])
  const initial=sorted.indexOf(i)+1
  return {initial,goal:initial===1?null:Math.max(1,initial-3)}
@@ -83,7 +84,8 @@ function formAttendance(a){
  const streak=Math.abs(a.run)>=5?15:Math.abs(a.run)>=3?8:0
  return streak*Math.sign(a.run)-5*Math.floor(a.dry/5)-(a.heavy?10:0)-(a.derby?10:0)
 }
-function matchInterest(i,j,rankings,cup,t){
+function matchInterest(i,j,rankings,cup,t,kind){
+ if(pro().v26)return attendance26(i,j,rankings,cup,t,kind)
  const d=div(i),order=rankings[d-1],pos=order.indexOf(i)+1
  const live=stats[i].g>0,cut=order.length-20
  const inTitleRace=live&&pos<=4&&stats[order[0]].p-stats[i].p<=5
@@ -98,8 +100,8 @@ function gateFor(x,y,kind,d,rankings){
  const neutral=cup===9||(kind==='A'&&d===alt23.length+3)||(kind==='F'&&d===cupFav.length+3)
  const host=neutral&&openSeats(y)>openSeats(x)?y:x
  const cap=openSeats(host),price=ticketRates[div(host)-1],t=kind==='L'||kind==='K'?d:events.length
- const home=matchInterest(x,y,rankings,cup,t)
- const percent=neutral?Math.round((home+matchInterest(y,x,rankings,cup,t))/2):home
+ const home=matchInterest(x,y,rankings,cup,t,kind)
+ const percent=neutral?Math.round((home+matchInterest(y,x,rankings,cup,t,kind))/2):home
  const crowd=Math.round(cap*percent/100),total=crowd*price
  const share=neutral?50:kind==='K'?60:kind==='L'?100:70
  const local=Math.round(total*share/100)
@@ -194,7 +196,7 @@ function plan22(i,plan){
  return {...plan,cost:Math.round(plan.seats*price*25*size*expansion)}
 }
 function mayBuild(i,plan){
- return !!plan&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan22(i,plan).cost
+ return !!plan&&(!pro().v26||debtSeverity26(i)<.15)&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan22(i,plan).cost
 }
 function beginWork(i,index){
  if(!mayBuild(i,constructionPlans[index]))return false
@@ -237,7 +239,7 @@ const trainingSteps22=[[50,25000],[55,75000],[60,125000],[65,200000],[70,500000]
 const priceOfTraining=target=>(trainingSteps22.find(a=>target<=a[0])||trainingSteps22.at(-1))[1]
 function trainingQuote(p){
  const target=dec(p.o+1),price=priceOfTraining(target)
- const blocked=pro().training22.some(a=>a[0]===p.k)?'Programado para el próximo cierre':p.i<0?'Necesita un club':target>p.cap||target>99?'El punto completo superaría su potencial':C(p.i).cash<price?'Saldo insuficiente':''
+ const blocked=p.i>=0&&pro().v26&&debtSeverity26(p.i)>=.15?'Inversión restringida por deuda':pro().training22.some(a=>a[0]===p.k)?'Programado para el próximo cierre':p.i<0?'Necesita un club':target>p.cap||target>99?'El punto completo superaría su potencial':C(p.i).cash<price?'Saldo insuficiente':''
  return {target,price,blocked}
 }
 function trainPlayer(k){
@@ -251,5 +253,6 @@ function trainPlayer(k){
  if(!p.peak&&p.o===p.cap)p.peak=season()*3+pro().j/30
  revalue(p)
  updateStrength(i,old)
+ if(pro().v26)jerarquia24(i)
  return true
 }

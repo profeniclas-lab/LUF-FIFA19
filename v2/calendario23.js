@@ -51,6 +51,7 @@ function enroll23(list){
  delete state.setup23
  if(typeof inicio24==='function'&&(pro().v24||season()===1))inicio24()
  resetView23();resetFavCup();restoreYear23()
+ if(typeof ensure26==='function'&&pro().v24){if(pro().v26)newYear26();else ensure26()}
  for(const i of ids){delete C(i).month23;C(i).monthly23=[]}
 }
 function restoreYear23(){
@@ -176,6 +177,7 @@ function hold23(kind,d,k){
   const scores=kind==='L'?state.scores:kind==='F'?state.tour.scores:crownScores().scores
   if(kind==='L'?state.days.length===d:kind==='F'?state.tour.days.length===d:crown.events.length===d){
    if(scores[k]&&(scores[k][2]||!confirm('¿Reservar y quitar el resultado simulado?')))return
+   if(pro().v26&&scores[k])rememberSim26(id,scores[k],x,y,out23(kind,d)===9)
    delete scores[k]
   }
   h.res[id]={x,y,when}
@@ -200,6 +202,7 @@ function scheduleScores23(simulate){
     const r=sim(x,y,out23(kind,d),kind)
     scores[k]=kind==='C'?r.slice(0,3):r
    }
+   if(pro().v26&&simulate)rememberSim26(kind+'-'+d+'-'+k,scores[k],x,y,out23(kind,d)===9)
    return scores[k]
   })
   if(!simulate&&(values.includes(undefined)||!ready22(kind,d,games,values)))return false
@@ -207,7 +210,7 @@ function scheduleScores23(simulate){
  for(const [id,{x,y}] of reservations23(h.day)){
   const p=pending13.find(a=>a.id===id)
   if(!p)throw Error('Reserva sin encuentro')
-  if(simulate)h.late[id]??=sim(x,y,out23(p.kind,p.d),p.kind)
+  if(simulate){h.late[id]??=sim(x,y,out23(p.kind,p.d),p.kind);if(pro().v26)rememberSim26(id,h.late[id],x,y,out23(p.kind,p.d)===9)}
   else if(!h.late[id]||!validLate23(p,h.late[id])||!keepDetail22(id,x,y,p.kind==='L'&&dates[p.d].c>=0?'K':p.kind))return false
  }
  return true
@@ -254,7 +257,7 @@ function step23(){
    if(sport||pro().v24)finish22(isLeague,true)
    else coachClose22()
    monthly23()
-   if(pro().v24){if(isLeague)clasificacion25();multa24()}
+   if(pro().v24){if(isLeague){clasificacion25();if(pro().v26)boardNews26()}if(!pro().v26)multa24()}
    h.phase=3
   }finally{closing23=false}
  }

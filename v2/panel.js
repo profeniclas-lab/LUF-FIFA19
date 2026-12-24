@@ -36,7 +36,7 @@ const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
 function profile20(k){
  const p=P()[k]
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+(p.i>=0?tag20(crest(p.i)+place20(p.i),'playerClub251('+k+')','club playerClub251'):'Libre')+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
- (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
+ (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p):'')+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
  ((!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
@@ -153,7 +153,7 @@ function export20(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/tab-separated-values'}));a.download='LUF-cambios-T'+season()+'-J'+pro().j+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 const number20=x=>x.toLocaleString('es-AR')
-const financeTypes={multa24:'Multa por deuda',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
+const financeTypes={indemnizacion26:'Indemnizaciones',refiCapital26:'Financiación recibida',refiPago26:'Cuotas de refinanciación',multa24:'Multa por deuda',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
 let ledgerYear=0,ledgerFilter='',ledgerPage=0
 function exportSeats(){
  const rows=seedOrder.map(i=>[teams[i][3],nameOf(i),venue(i)].join('\t'))
@@ -304,7 +304,7 @@ function search20(){
  (invalidRange?'<p class="loss">Revisá los intervalos. El mínimo no puede superar al máximo.</p>':'')+
  '<p><strong>'+place20(focus20)+'</strong> · Global '+ovr(stats[focus20].o)+' · '+cash20(club.cash)+' · '+club.ids.length+' jugadores</p>'+
  '<details class="marketHelp20"><summary>'+(windowOpen()?'Mercado abierto · Estimación para una compra directa':'Mercado cerrado · Proyección con un cupo disponible')+'</summary>'+
- '<p>Se calcula el pase al valor del jugador más la prima mínima del 15 %. Para un libre se usa la prima mínima del 20 %. En ambos casos se incluye un año del contrato al 5 %. Se revisan presupuesto, puestos protegidos, rivalidad y exigencias del vendedor. El interés depende del global, la posición que hace falta, la división, la clasificación, el avance en Copa y los resultados ante rivales fuertes.</p>'+
+ '<p>Se calcula el pase al precio sugerido según su rol en el club vendedor (valor de referencia en partidas clásicas), más la prima mínima del 15 %. Para un libre se usa la prima mínima del 20 %. En ambos casos se incluye un año del contrato al 5 %. Se revisan presupuesto, puestos protegidos, rivalidad y exigencias del vendedor. El interés depende del global, la posición que hace falta, la división, la clasificación, el avance en Copa y los resultados ante rivales fuertes.</p>'+
  '<p>Si el vendedor responde a mano, el porcentaje indica el interés del jugador si el club acepta. La estimación puede cambiar con el importe o un intercambio. Fuera de mercado se supone una vacante y los límites de operaciones renovados. La oferta real debe respetar todos los cupos.</p></details>'+
  (a.length?pager20(a.length)+list20(a,false,scout):'<article>Sin coincidencias. Probá otra situación o cambiá la posibilidad de fichaje.</article>')
 }
@@ -484,17 +484,22 @@ function detailsFor(key,x,y){
   '<p>El minuto es opcional. Si lo dejás vacío, ≈ indica el minuto estimado. Podés cargar los cambios al final. Los goles que falten se simulan.</p>'+
   sets.map(({i,all,xi},n)=>'<details><summary>'+place20(i)+' <span id="sum'+n+'"></span></summary>'+
    (pro().v24?bajas24(i,t):'')+'<div class="xi20">'+positions.map((r,z)=>'<label>'+r+' <select class="sel'+n+'">'+(xi[z]===null?'<option value="">Vacante</option>':'')+pick20(all.filter(k=>(P()[k].pos==='POR')===(z===0)||z===0&&!all.some(q=>P()[q].pos==='POR')),xi[z],r)+'</select></label>').join('')+'</div>'+
-   '<div id="ev'+n+'"></div><p class="count21" id="count'+n+'"></p><button type="button" id="add'+n+'">+ Acontecimiento</button>'+
+   (pro().v26?'<details><summary>Rendimiento destacado opcional</summary><div class="bar"><select id="metricPlayer'+n+'">'+pick20(all,xi[0])+'</select><label>Divididas <input id="duel'+n+'" type="number" min="0" max="100" value="0"></label><label>Atajadas <input id="save'+n+'" type="number" min="0" max="100" value="0"></label><button type="button" id="addMetric'+n+'">Registrar</button></div><div id="metrics26-'+n+'"></div></details>':'')+'<div id="ev'+n+'"></div><p class="count21" id="count'+n+'"></p><button type="button" id="add'+n+'">+ Acontecimiento</button>'+
    '<p><label><input type="checkbox" id="fix'+n+'" '+(stored?.[n]?.fixed?'checked':'')+'> Completé cambios, tarjetas y lesiones</label></p></details>').join('')
  notice.className='issues21';notice.tabIndex=-1;notice.hidden=true
  notice.setAttribute('aria-live','polite')
  form.insertBefore(notice,form.querySelector('button.go').closest('p')||form.querySelector('button.go'))
  form.append(area)
+ const metrics26=sets.map((_,n)=>({...stored?.[n]?.metrics26}))
  sets.forEach(({all,xi},n)=>{
+  if(pro().v26){
+   const display=()=>{$('metrics26-'+n).innerHTML=Object.entries(metrics26[n]).map(([k,v])=>'<p>'+esc(playerName(+k))+' · '+v[0]+' divididas · '+v[1]+' atajadas</p>').join('')||'Sin datos';$('metricPlayer'+n).onchange=()=>{const v=metrics26[n][+$('metricPlayer'+n).value]||[0,0];$('duel'+n).value=v[0];$('save'+n).value=v[1]}}
+   $('addMetric'+n).onclick=()=>{const k=+$('metricPlayer'+n).value,p=P()[k],a=+$('duel'+n).value,b=+$('save'+n).value;if(![a,b].every(v=>Number.isInteger(v)&&v>=0&&v<=100)||a&&!['LD','LI','DFC','MC','MCO','MI','MD'].includes(p.pos)||b&&p.pos!=='POR')return alert('Divididas para defensores y mediocampistas; atajadas para arqueros.');if(a||b)metrics26[n][k]=[a,b];else delete metrics26[n][k];display();review()};display()
+  }
   const add=([type,k,m,b]=['gol',xi[10]??xi.find(v=>v!=null),null,null])=>{
    const line=document.createElement('div')
    line.className='entry20'
-   line.innerHTML='<label>Jugada<select>'+['gol','penal','autogol','amarilla','roja','lesión','sub'].map(a=>op20(a,a==='sub'?'Cambio':a,a===type)).join('')+'</select></label>'+
+   line.innerHTML='<label>Jugada<select>'+['gol',...(type==='penal'?['penal']:[]),'autogol','amarilla','roja','lesión','sub'].map(a=>op20(a,a==='sub'?'Cambio':a,a===type)).join('')+'</select></label>'+
     '<label>Minuto<input aria-label="Minuto" type="number" inputmode="numeric" min="1" max="90" placeholder="Auto" value="'+(m??'')+'"></label>'+
     '<label><span></span><select>'+pick20(all,k)+'</select></label>'+
     '<label><span></span><select><option value="">Elegir</option>'+pick20(all,b)+'</select></label>'+
@@ -541,7 +546,8 @@ function detailsFor(key,x,y){
     }
     errors.push({msg,target:line||$('ev'+n).previousElementSibling})
    }
-   return {xi,events,fixed:$('fix'+n).checked,own:0}
+   if(pro().v26){for(const k of Object.keys(metrics26[n]))if(!xi.includes(+k)&&!events.some(e=>e[0]==='sub'&&e[3]===+k))errors.push({msg:playerName(+k)+' no participó. Revisá sus divididas/atajadas.',target:$('metricPlayer'+n)})}
+   return {xi,events,fixed:$('fix'+n).checked,own:0,...(pro().v26&&Object.keys(metrics26[n]).length?{metrics26:metrics26[n]}:{})}
   })
   for(const n of [0,1]){
    const side=data[n],score=$('n'+n),name=nameOf(sets[n].i)
@@ -568,6 +574,7 @@ function detailsFor(key,x,y){
   }
   return errors.length?null:data
  }
+ if(pro().v26)fifaControls26(form,key,x,y,stored)
  form.addEventListener('input',review)
  form.addEventListener('invalid',e=>{
   if(area.contains(e.target)){area.open=true;e.target.closest('details').open=true}
@@ -582,6 +589,7 @@ function detailsFor(key,x,y){
    return
   }
   if($('pen')&&+$('n0').value===+$('n1').value&&!$('pen').value)return alert('Elegí el ganador por penales.')
+  if(pro().v26&&$('mode26')?.value==='difference'){const original=retrieveOriginal26(key,matchScore26(key));if(original&&handicap26(original).some((v,n)=>+$('n'+n).value<v))return alert('Incluí la ventaja inicial en el marcador final.')}
   pro().details[key]=data
   submit.call(form,e)
  }

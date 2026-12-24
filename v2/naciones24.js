@@ -104,7 +104,7 @@ function simN24(d){
  const l=lun24()
  jornadaLun24[d].forEach(([x,y],k)=>{
   if(l.scores[k])return
-  const delta=clamp((fuerzaN24(x)-fuerzaN24(y)+1)*.044,-1.3,1.3)
+  const delta=clamp((fuerzaN24(x)-fuerzaN24(y)+1+(pro().v26?climate26(nNombre24(x),nNombre24(y),yr().day):0))*.044,-1.3,1.3)
   l.scores[k]=[poisson(1.32*Math.exp(delta)),poisson(1.32*Math.exp(-delta)),0]
  })
 }
@@ -136,6 +136,7 @@ function jugarN24(i,f,a,delta){
   p.energy=Math.max(0,p.energy-gasto24(r,min));p.m=dec(clamp(p.m+3*Math.sign(f-a)+mark-6.5,0,100))
   p.period[0]+=min/2;p.period[1]+=mark*min/2;p.period[2]+=.5
   if(mark>=7.5&&delta>=4)p.period[3]+=.5
+  if(pro().v26){awardRow26('N',k,positions.indexOf(r),min,mark,delta,1,f>a?1:f===a?.5:0,i);const v=p.valuePeriod26??=[0,0,0,0];v[0]+=min/2;v[1]+=mark*min/2;v[2]+=.5}
  }
  addLeague(t,f,a)
  const tier=Math.min(3,Math.floor(Math.abs(delta)/4))

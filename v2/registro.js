@@ -170,13 +170,12 @@ function finishSelections(batches,t,d){
 
 function editClubLink(i){
  const r=C(i).archRival
- return '<p>Rival principal · '+(r>=0?place20(r):'Sin elegir')+'</p>'+tag20('Editar DT, estadio y rival','editIdentity('+i+')','clubReturn20')
+ return '<p>Rival principal · '+(r>=0?place20(r):'Sin elegir')+'</p>'+tag20('Editar estadio y rival','editIdentity('+i+')','clubReturn20')
 }
 function editIdentity(i){
  const c=C(i),[capacity,name,year,coach]=venueData(i)
  const options=ids.filter(j=>j!==i).sort((a,b)=>level(i,b,state.days.length)-level(i,a,state.days.length)||collator20.compare(nameOf(a),nameOf(b)))
  box.innerHTML='<form id="identity21" class="form21"><small>'+place20(i)+'</small><h2>Datos del club</h2>'+
- '<label>Entrenador<input maxlength="90" id="coach21" value="'+esc(c.coachName||'')+'" placeholder="'+esc(staff22[c.dt.k][0])+'"></label>'+
  '<label>Estadio<input maxlength="90" id="stadium21" value="'+esc(c.venueName||'')+'" placeholder="'+esc(name.replace(/^_/,''))+'"></label>'+
  '<p>Dejá un nombre en blanco para recuperar el original. El aforo y las obras se conservan.</p>'+
  '<div><label for="rival21">Rival principal</label><select data-club-picker="id" id="rival21">'+op20(-1,'Automático · clásico de mayor intensidad',c.principal==null)+options.map(j=>op20(j,(level(i,j,state.days.length)?'★ ':'')+nameOf(j),c.principal===j)).join('')+'</select></div>'+
@@ -185,14 +184,14 @@ function editIdentity(i){
  initClubPickers251(box)
  $('identity21').onsubmit=e=>{
   e.preventDefault()
-  saveIdentity(i,$('coach21').value,$('stadium21').value,+$('rival21').value)
+  saveIdentity(i,null,$('stadium21').value,+$('rival21').value)
   box.close();change20()
  }
  if(!box.open)box.showModal()
 }
 function saveIdentity(i,coach,stadium,rival){
  const c=C(i)
- c.coachName=coach.trim().slice(0,90);bench22().alias[c.dt.k]=c.coachName;c.venueName=stadium.trim().slice(0,90)
+ if(coach!=null&&!pro().v26){c.coachName=coach.trim().slice(0,90);bench22().alias[c.dt.k]=c.coachName}c.venueName=stadium.trim().slice(0,90)
  if(rival===-1)delete c.principal
  else if(ids.includes(rival)&&rival!==i)c.principal=rival
  c.archRival=principalRival(i)

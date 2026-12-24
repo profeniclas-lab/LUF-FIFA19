@@ -79,7 +79,7 @@ function coachGame22(i,j,delta,gap,t){
  dt.wins=delta>0?dt.wins+1:0
  if(delta<0)b.changes[k]={rating:Math.max(1,coachRating22(k)-1)}
  if(dt.wins&&dt.wins%3===0)b.changes[k]={rating:Math.min(100,coachRating22(k)+1)}
- if(dt.run<6)delete dt.offers
+ if(dt.run<(pro().v26&&dt.run===5&&boardPressure26(i)?5:6))delete dt.offers
  else if(!dt.offers||dt.offers.some(q=>b.at[q]!=null))dt.offers=coachesFor22(i)
  if(dt.run>=9){
   const next=dt.choice?.[0],selected=dt.offers.find(q=>b.at[q]==null)

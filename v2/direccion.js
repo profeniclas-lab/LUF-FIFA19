@@ -84,9 +84,9 @@ function bid20(k){
  const i=focus20,p=P()[k],free=p.i<0,plan=mayPlan(p),[lo,hi]=feeRange(p)
  const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>!pro().v24||!P()[k].moved))+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
  box.innerHTML='<form class="form21" id="offer21"><small>'+(plan?'PROPUESTA ANTICIPADA · J'+nextWindow():'MERCADO ABIERTO')+'</small><h2>'+esc(playerName(k))+'</h2>'+
- '<p>'+place20(p.i)+' → '+place20(i)+'<br>Valor '+cash20(p.v)+' · Saldo '+cash20(C(i).cash)+'</p>'+
+ '<p>'+place20(p.i)+' → '+place20(i)+'<br>Valor '+cash20(p.v)+' · Saldo '+cash20(C(i).cash)+'</p>'+(pro().v26&&!free?'<p>Rol del vendedor: '+nivel24[p.rol24??0]+' · Pase mínimo estimado '+cash20(Math.round(p.v*priceRatio26(i,p,null)))+' · Podés ofertar más. Una contraoferta del vendedor y una segunda propuesta final.</p>':'')+
  (plan?'<p>La oferta se evalúa al abrir el próximo mercado. En ese momento se comprueban saldo, cupos y autorizaciones. Los importes de tu oferta quedan fijos.</p>':'')+
- (free?'':'<label id="priceLabel21"><span id="caption21">Precio del pase · EUR</span><input required type="number" step="1" id="bid" min="0" value="'+p.v+'"></label>')+swap+
+ (free?'':'<label id="priceLabel21"><span id="caption21">Precio del pase · EUR</span><input required type="number" step="1" id="bid" min="0" value="'+(pro().v26?candidatePrice26(i,p):p.v)+'"></label>')+swap+
  '<div id="bonusGroup21"><label>Prima al jugador · EUR ('+lo+'–'+hi+' %)<input type="number" step="1" required id="bonus21" min="'+fee(p)+'" max="'+fee(p,hi)+'" value="'+fee(p)+'"></label>'+
  '<div class="bar">'+[lo,(lo+hi)/2,hi].map(rate=>'<button type="button" onclick="setBonus21('+k+','+rate+')">'+number20(rate)+' %</button>').join('')+'</div></div>'+
  '<label>Contrato · 5 % por año<select id="years22"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option></select></label>'+
@@ -152,13 +152,13 @@ function offersTable21(clubs,incoming,early){
  const rows=list.map((o,n)=>{
   if(!clubs.includes(incoming?o.from:o.to))return ''
   const name=early?'preAnswer21':'answer20'
-  const action=incoming&&o.status==='Pendiente'&&!o.approved&&!o.stage23?
-   tag20(early?'Autorizar':'Aceptar',name+'('+n+',true)','go')+tag20('Rechazar',name+'('+n+',false)'):
+  const action=pro().v26&&o.status==='Pendiente'&&o.counter26!=null?(incoming?bidStatus23(o):bidStatus23(o)+' '+tag20('Responder','manualReply26('+n+','+early+')','go')+tag20('Rechazar',name+'('+n+',false)')):incoming&&o.status==='Pendiente'&&!o.approved&&!o.stage23?
+   tag20(early?'Autorizar':'Aceptar',name+'('+n+',true)','go')+tag20('Rechazar',name+'('+n+',false)')+(pro().v26&&o.from>=0&&!o.second26?tag20('Contraoferta','manualCounter26('+n+','+early+')'):''):
    state.year23?bidStatus23(o):o.status==='Pendiente'&&o.approved?'Autorizada · '+(o.openAt?'J'+o.openAt:'al cierre'):esc(o.status)
-  return row20(place20(o.to),place20(o.from),who(o.k),o.swap==null?'—':who(o.swap),
+  return row20(place20(o.to),place20(o.from),who(o.k),P()[o.k].pos,o.swap==null?'—':who(o.swap),
    cash20(purchaseOf(o)),cash20(bonusOf(o)),o.swap==null?'—':cash20(o.otherBonus||0),cash20(o.contract22||0),cash20(totalOf(o)),action)
  }).join('')
- return rows?table('Comprador|Vendedor|Jugador|Intercambio|Pase o ajuste|Prima comprador|Prima vendedor|Contrato|Costo comprador|Estado',rows):'<p>Sin propuestas para mostrar.</p>'
+ return rows?table('Comprador|Vendedor|Jugador|Pos.|Intercambio|Pase o ajuste|Prima comprador|Prima vendedor|Contrato|Costo comprador|Estado',rows):'<p>Sin propuestas para mostrar.</p>'
 }
 function earlyPanel21(clubs){
  if(!nextWindow()||windowOpen())return ''
@@ -168,6 +168,6 @@ function earlyPanel21(clubs){
  '<details open><summary>Enviadas</summary>'+offersTable21(clubs,false,true)+'</details></section>'
 }
 function dealHistory21(i){
- return table('T|J|Jugador|Desde|Hacia|Pase o ajuste|Prima del destino|Valor al llegar',pro().deals.filter(d=>d[3]===i||d[4]===i).reverse().map(([s,j,k,a,b,v,bonus,price])=>
-  row20(s,j,who(k),place20(a),place20(b),cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price))).join(''))
+ return table('T|J|Jugador|Pos.|Desde|Hacia|Pase o ajuste|Prima del destino|Valor al llegar',pro().deals.filter(d=>d[3]===i||d[4]===i).reverse().map(([s,j,k,a,b,v,bonus,price])=>
+  row20(s,j,who(k),P()[k].pos,place20(a),place20(b),cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price))).join(''))
 }

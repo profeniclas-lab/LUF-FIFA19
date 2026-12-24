@@ -272,7 +272,7 @@ function expire22(win){
    if(--p.years>0)continue
    const renew=p.renew??(!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
    if(renew||!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
-   else discard(p)
+   else discard(p,true)
    delete p.renew
   }
   delete c.renewing;updateStrength(i,old)
@@ -287,6 +287,7 @@ function queueTraining22(k){
 function finish22(league=false,annualDay=false){
  if(rebuilding||state.year23&&!annualDay)return
  const u=pro()
+ if(u.v26)processRelease26()
  const training=u.training22.splice(0)
  for(const [k,i] of training)if(P()[k]?.i!==i||!trainPlayer(k))note20('Entrenamiento cancelado · '+playerName(k)+' · revisar saldo, club o potencial')
  coachClose22()

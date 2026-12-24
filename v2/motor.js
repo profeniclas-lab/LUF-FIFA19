@@ -108,8 +108,8 @@ function roundBegin(kind,d,games,scores){
    const win=f>a||f===a&&r[3]===i
    const date=t==='L'&&!lateKey?dates[d].j:pro().j
    if(pro().v24){
-    c.ayuda24=Math.max(c.ayuda24||0,ayuda24(f,a,diff,n))
-    c.base25=(c.base25||0)+contract(i,book).expense+Math.round(coachValue22(c.dt.k)*.005)
+    if(pro().v26)debtStart26(i,n,f,a,diff,date)
+    else{c.ayuda24=Math.max(c.ayuda24||0,ayuda24(f,a,diff,n));c.base25=(c.base25||0)+contract(i,book).expense+Math.round(coachValue22(c.dt.k)*.005)}
     sorpresa25(i,j,t,f,a,win)
    }
    payMatch(i,n,j,t,d,date,book,gate,frozen?.[0]?.charged)
@@ -129,8 +129,13 @@ function roundBegin(kind,d,games,scores){
    const rows=playTeam(i,t,f,a,diff,null,detail?.[n],key,n)
    registerSide(i,j,key,n,r,rows)
    recordPerformance(batches.get(dayKey(t,d,i)),t,i,j,rows,a,diff)
+   if(pro().v26){
+    for(const [k,min,mark,g,ass,y,r,hurt,slot] of rows)awardRow26(eventScope(t,i),k,slot,min,mark,diff,t==='K'?2+cup/9:level(i,j,state.days.length)?2:1,win?1:f===a?.5:0,i)
+    debtEnd26(i)
+   }
   }
   delete pro().frozen[key]
+  if(pro().v26){delete pro().v26.original[key]}
  })
  finishSelections(batches,t,d)
 }
@@ -161,6 +166,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   if(bench.length)replace(k,bench[0].k,randomInt(50,84))
  }
  for(const p of available){
+  if(pro().v26)p.available26=(p.available26||0)+1
   if(minutes.has(p.k)){p.idleGames22=0;if(!xi.includes(p.k))p.m=dec(50+(p.m-50)*.9)}
   else{
    p.idleGames22=(p.idleGames22||0)+1
@@ -197,13 +203,14 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   const min=minutes.get(k)
   // Un suplente puede entrar y marcar en el 90 sin completar un minuto.
   if(!min&&!entered.has(k))continue
-  if(b.h){delete p.treated23;if(pro().v24&&p.o>80)titular25(playerName(k)+" · "+nameOf(i)+" · lesión de "+b.h+" días")}
+  if(b.h){if(pro().v26)p.injury26=(p.injury26||0)+b.h;delete p.treated23;if(pro().v24&&p.o>80)titular25(playerName(k)+" · "+nameOf(i)+" · lesión de "+b.h+" días")}
   p.hurt=Math.max(p.hurt,b.h)
   p.yellow[t]=(p.yellow[t]||0)+b.y
   if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}
   if(b.r)p.ban[t]=(p.ban[t]||0)+(b.y>=2?1:randomInt(2,3))
   const impact=(1-w)*(a===0?1:-.32*a)+w*(f===0?-.65:.16*f)
   let mark=clamp(Math.round((6.2+Math.sign(f-a)*.35+impact+b.g*.85+b.a*.5-b.r*1.8-b.y*.22+clamp(diff/24,-.4,.7)+(p.m-50)/130-penalty(p,r)*.1+Math.random()*1.6-.8)*10)/10,1,10)
+  if(pro().v26&&manual?.metrics26){const metrics=manual.metrics26[k];if(metrics)mark=dec(Math.min(10,mark+Math.min(1.5,.15*metrics[0]+.25*metrics[1])))}
   p.last.push(mark);if(p.last.length>5)p.last.shift()
   p.g+=b.g;p.a+=b.a;p.y+=b.y;p.r+=b.r;p.apps++;p.min+=min;p.marks+=mark
   const clean=Number(r==='POR'&&min>=60&&a===0)
@@ -217,6 +224,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   if(state.year23)p.played23=pro().clock22
   p.energy=clamp(p.energy-(pro().v24?gasto24(r,min):Math.round(min*(r==='POR'?.09:.20))),0,100)
   const q=p.period;q[0]+=min;q[1]+=mark*min;q[2]++
+  if(pro().v26){const v=p.valuePeriod26??=[0,0,0,0];v[0]+=min;v[1]+=mark*min;v[2]++}
   if(mark>=7.5&&diff>=4){q[3]+=diff>=20?2:diff>=12?1.75:diff>=8?1.5:1.25;p.giant++}
   if(!natural(p,r)){
    const l=p.learn[r]??=[0,0];l[0]+=min;l[1]+=min*mark

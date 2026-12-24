@@ -186,3 +186,7 @@ En GitHub Pages, abrí Backup general → Conectar cuenta Google. Elegí la cuen
 - El permiso drive.file se comparte a nivel de aplicación OAuth. La LUF separa los archivos mediante carpeta, marcas y nombres. Desconectar cierra esta sesión en la pestaña. El respaldo local funciona sin conexión a Google.
 
 [Configuración OAuth](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) · [Permisos de Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Carga de archivos](https://developers.google.com/workspace/drive/api/guides/manage-uploads)
+
+### LUF 2.6.0 — Fase 1
+
+Actualización compatible con partidas de 2.5.1: marcadores provisionales y oficiales en Mis clubes/ficha, modalidad FIFA por diferencia, rendimiento destacado de defensa y arqueros, mercado inteligente y contraofertas limitadas, revalorización por rendimiento, deuda sobre saldo negativo, refinanciación, indemnizaciones, objetivos y ventaja climática local. Brasil y Rusia se modelan por clima general nacional. Documentación: [reglamento y compatibilidad de la Fase 1](v2/README.md#luf-260--fase-1-reglamento-prospectivo). Premio individual, reorganización de noticias, nombres de estadios y rivalidades se reservan a Fase 2; auditoría final a Fase 3.

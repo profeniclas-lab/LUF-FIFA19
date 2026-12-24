@@ -78,8 +78,9 @@ with sync_playwright() as pw:
  p.select_option('#newsDiv','2')
  assert p.locator('.best21 .club').count()==11
  p.evaluate('go(28)')
- p.get_by_text('Editar DT, estadio y rival',exact=True).click()
- p.fill('#coach21','DT de prueba')
+ coach=p.evaluate('coachName22(C(focus20).dt.k)')
+ p.get_by_text('Editar estadio y rival',exact=True).click()
+ assert p.locator('#coach21').count()==0
  p.fill('#stadium21','Estadio de prueba')
  p.locator('#identity21 .clubFilter251 input[type=search]').fill('scunthorpe')
  p.locator('#identity21 .clubMatches251 button').click()
@@ -87,7 +88,7 @@ with sync_playwright() as pw:
  p.locator('#identity21 .go').click()
  assert 'Estadio de prueba' in p.locator('main').inner_text()
  p.evaluate('openClub(focus20)')
- assert 'DT de prueba' in p.locator('main').inner_text()
+ assert p.evaluate('coachName22(C(focus20).dt.k)')==coach
  p.evaluate('go(32)')
  p.select_option('#compareList0',index=1)
  p.select_option('#compareList1',index=1)
@@ -212,6 +213,11 @@ with sync_playwright() as pw:
  old.get_by_text('Sortear y comenzar',exact=True).click()
  old.wait_for_selector('#advance23')
  assert old.evaluate("state.tour.groups.every(g=>g.length===40)&&alt23.groups.length===10")
+ old.evaluate('miClub24(pairs(0)[1][0],true)')
+ target=old.evaluate('pairs(0)[1][0]')
+ old.evaluate('go(37)')
+ assert 'Pendiente de simulación' in old.locator('main').inner_text()
+ old.evaluate('go(0)')
  old.locator('#games23 .book').first.click()
  for step in range(1,4):
   old.wait_for_function('!pendingSaves && !working23')
@@ -219,6 +225,28 @@ with sync_playwright() as pw:
   old.wait_for_function('!pendingSaves && !working23')
   assert old.evaluate('yr().phase')==step
   assert old.evaluate('pro().j')==int(step==3)
+  if step==2:
+   old.evaluate('go(37)')
+   assert 'Simulado provisional' in old.locator('main').inner_text()
+   old.evaluate('openClub(%d)'%target)
+   assert 'Simulado provisional' in old.locator('main').inner_text()
+   old.evaluate('go(0);edit(1)')
+   assert old.locator('#mode26').count()==1
+   assert old.locator('#side').count()==1
+   old.select_option('#mode26','difference')
+   old.select_option('#side',str(target))
+   hand=old.evaluate('handicap26(pro().v26.original["L-0-1"])')
+   old.fill('#n0',str(hand[0]+2));old.fill('#n1',str(hand[1]+1))
+   old.click('#form .go')
+   assert old.evaluate('pro().v26.manual["L-0-1"].club===%d'%target)
+   old.evaluate('go(37)')
+   assert 'Manual provisional' in old.locator('main').inner_text()
+   old.evaluate('go(0)')
+  if step==3:
+   old.evaluate('go(37)')
+   assert 'Cerrado' in old.locator('main').inner_text()
+   old.evaluate('go(0)')
+
  old.reload()
  old.wait_for_function('storageReady && !pendingSaves')
  assert old.evaluate('yr().phase===3 && pending13.length===1 && pro().j===1')

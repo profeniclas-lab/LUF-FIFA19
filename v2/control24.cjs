@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
-const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js','calendario23.js','gestion23.js','agenda23.js','paises24.js','gestion24.js','naciones24.js'].map(read)]
+const code=[read('base.js'),read('index.html').split('<script>')[1].split('</script>')[0],...['sedes.js','motor.js','mercado.js','economia.js','panel.js','registro.js','direccion.js','banco22.js','tecnicos22.js','temporada22.js','calendario23.js','gestion23.js','agenda23.js','paises24.js','gestion24.js','naciones24.js','fase26.js'].map(read)]
 const elements={},doc={getElementById:id=>elements[id]??={showModal(){},close(){}}}
 function test(){
  let seed=134
@@ -17,9 +17,9 @@ function test(){
  assert.equal(ayuda24(1,0,-1,1),10)
  assert.equal(posicion24({pos:'MC',o:80,extra:[]},'DFC'),68)
  assert.equal(posicion24({pos:'DC',o:65,extra:[]},'DFC'),40)
- C(0).cash=-10000;C(0).base25=20000;C(0).ayuda24=60;multa24()
- assert.equal(C(0).cash,-10400)
- yr().day++;multa24();assert.equal(C(0).cash,-10400);assert.equal(C(0).deuda24.length,1)
+ C(0).cash=-10000;C(0).debtBase26=-10000;debtStart26(0,0,1,0,30,1)
+ assert.equal(C(0).cash,-10200)
+ yr().day++;assert.equal(C(0).cash,-10200);assert.equal(C(0).deuda24.length,1)
  assert.ok(windowOpen())
  const x=1,targets=P().filter(p=>p.i<0&&p.pos==='MC'&&p.o<70&&fichas[p.k][8]==='libre').slice(0,16)
  C(x).cash=1e9

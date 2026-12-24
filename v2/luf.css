@@ -190,3 +190,11 @@ button:disabled{opacity:.65;cursor:default}
 .clubMatches251:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;max-height:146px;overflow:auto}
 .clubMatches251 button{text-align:left;white-space:normal;min-width:0;line-height:1.2}
 .playerClub251{display:inline-flex;align-items:center;gap:6px}
+/* Central de mercado: tres columnas fijadas, sin afectar Finanzas globales. */
+.mercado26 tr>:first-child{width:clamp(92px,25vw,170px);min-width:clamp(92px,25vw,170px);max-width:clamp(92px,25vw,170px)}
+.mercado26 tr>:nth-child(2){left:clamp(92px,25vw,170px);width:clamp(78px,21vw,140px);min-width:clamp(78px,21vw,140px);max-width:clamp(78px,21vw,140px)}
+.mercado26 tr>:is(td,th):nth-child(3){position:sticky;left:calc(clamp(92px,25vw,170px) + clamp(78px,21vw,140px));background:#12273c;z-index:2;white-space:normal;box-sizing:border-box;overflow-wrap:anywhere;min-width:clamp(78px,21vw,140px);max-width:clamp(78px,21vw,140px);box-shadow:3px 0 6px #08102155}
+.mercado26 tr:first-child th:nth-child(3){z-index:4;background:#1c3852}
+.match26{border-left:3px solid #59d5bb;padding:.45rem .7rem;margin:.35rem 0;background:#172b40;border-radius:5px}
+.match26 b{font-variant-numeric:tabular-nums;color:#ffcf76;margin-left:.5rem}
+.fifa26{display:grid;gap:.5rem;margin:.7rem 0;padding:.7rem;background:#172b40;border-radius:6px}
