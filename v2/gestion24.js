@@ -133,7 +133,7 @@ function estado24(i){
 }
 function misClubes24(){
  const mine=pro().mis24
- return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+proLink(i)+resumen25(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
+ return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+proLink(i)+resumen25(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
 }
 function miClub24(i,add){
  const u=pro()

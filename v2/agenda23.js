@@ -114,7 +114,7 @@ function agenda23(){
  return '<div class="advance23"><div><small>DÍA '+h.day+' / 365 · '+date22(h.day)+'</small><b>'+dayName23(h.day)+'</b></div>'+
  (day===h.day?'<button class="go" id="advance23" onclick="advance23()">'+steps[h.phase]+' →</button>':tag20('Volver al día actual','browse23(0)','go'))+'</div>'+
  '<div class="bar"><select aria-label="Fecha del calendario" id="agendaDay23" onchange="browse23(+this.value)">'+plan23.slice(1).map((_,k)=>op20(k+1,dateLabel23(k+1)+(k+1===h.day?' · Hoy':''),k+1===day)).join('')+'</select>'+
- '<select aria-label="Filtro de equipos" onchange="agendaFilter23=this.value;filterGames23()">'+[['*','Todos los clubes'],['fav','Mis favoritos'],['both','Entre favoritos'],['res','Reservados'],...Array.from({length:13},(_,i)=>[String(i+1),'División '+(i+1)]),...state.fav.map(i=>['t'+i,nameOf(i)])].map(([id,s])=>op20(id,s,id===agendaFilter23)).join('')+'</select>'+
+ '<select data-club-picker="agenda" aria-label="Filtro de equipos" onchange="agendaFilter23=this.value;filterGames23()">'+[['*','Todos los clubes'],['fav','Mis favoritos'],['both','Entre favoritos'],['res','Reservados'],...Array.from({length:13},(_,i)=>[String(i+1),'División '+(i+1)]),...state.fav.map(i=>['t'+i,nameOf(i)])].map(([id,s])=>op20(id,s,id===agendaFilter23)).join('')+'</select>'+
  '<input type="search" aria-label="Buscar club o rival" placeholder="Buscar club o selección" value="'+esc(agendaQuery23)+'" oninput="agendaQuery23=this.value;filterGames23()"></div><div id="games23">'+today23(day)+'</div>'
 }
 function filterGames23(){$('games23').innerHTML=today23(agendaDay23||yr().day)}

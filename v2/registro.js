@@ -179,9 +179,10 @@ function editIdentity(i){
  '<label>Entrenador<input maxlength="90" id="coach21" value="'+esc(c.coachName||'')+'" placeholder="'+esc(staff22[c.dt.k][0])+'"></label>'+
  '<label>Estadio<input maxlength="90" id="stadium21" value="'+esc(c.venueName||'')+'" placeholder="'+esc(name.replace(/^_/,''))+'"></label>'+
  '<p>Dejá un nombre en blanco para recuperar el original. El aforo y las obras se conservan.</p>'+
- '<label>Rival principal<select id="rival21">'+op20(-1,'Automático · clásico de mayor intensidad',c.principal==null)+options.map(j=>op20(j,(level(i,j,state.days.length)?'★ ':'')+nameOf(j),c.principal===j)).join('')+'</select></label>'+
+ '<div><label for="rival21">Rival principal</label><select data-club-picker="id" id="rival21">'+op20(-1,'Automático · clásico de mayor intensidad',c.principal==null)+options.map(j=>op20(j,(level(i,j,state.days.length)?'★ ':'')+nameOf(j),c.principal===j)).join('')+'</select></div>'+
  '<p>En caso de empate se elige al rival de mayor global inicial. Tu selección sirve para archivar partidos, sin cambiar la intensidad de los clásicos.</p>'+
  '<div class="bar"><button class="go">Guardar cambios</button><button type="button" onclick="box.close()">Cancelar</button></div></form>'
+ initClubPickers251(box)
  $('identity21').onsubmit=e=>{
   e.preventDefault()
   saveIdentity(i,$('coach21').value,$('stadium21').value,+$('rival21').value)

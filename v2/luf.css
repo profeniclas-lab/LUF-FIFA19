@@ -174,3 +174,19 @@ button:disabled{opacity:.65;cursor:default}
 .fija25 tr:first-child th:nth-child(-n+2){z-index:4;background:#1c3852}
 .fija25 button.club{white-space:normal;text-align:left}
 .fija25 tr:hover td{background:#1d3b50}
+
+.range251{display:flex;flex:1 1 100%;gap:8px;flex-wrap:wrap}
+.range251 fieldset{display:flex;gap:6px;flex:1 1 170px;min-width:0;border:1px solid #35516b;border-radius:7px;padding:6px 8px 8px;margin:0}
+.range251 legend{font-size:.83rem;font-weight:600;color:#a7c0d5;padding:0 4px}
+.range251 label{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:3px;font-size:.77rem}
+.range251 input{width:100%;min-width:0;box-sizing:border-box}
+.clubPicker251{display:grid;gap:4px;flex:1 1 260px;max-width:100%;min-width:0}
+.clubFilter251{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.clubFilter251 input[type=search]{flex:1 1 150px;min-width:0;width:100%}
+.clubFilter251 label{display:flex;align-items:center;gap:4px;font-size:.8rem;white-space:nowrap}
+.clubFilter251 input[type=checkbox]{width:auto}
+.clubPicker251>select{width:100%;min-width:0}
+.clubPicker251>small:empty{display:none}
+.clubMatches251:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;max-height:146px;overflow:auto}
+.clubMatches251 button{text-align:left;white-space:normal;min-width:0;line-height:1.2}
+.playerClub251{display:inline-flex;align-items:center;gap:6px}

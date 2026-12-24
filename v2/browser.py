@@ -81,6 +81,9 @@ with sync_playwright() as pw:
  p.get_by_text('Editar DT, estadio y rival',exact=True).click()
  p.fill('#coach21','DT de prueba')
  p.fill('#stadium21','Estadio de prueba')
+ p.locator('#identity21 .clubFilter251 input[type=search]').fill('scunthorpe')
+ p.locator('#identity21 .clubMatches251 button').click()
+ assert p.evaluate("nameOf(+$('rival21').value)==='Scunthorpe United'")
  p.locator('#identity21 .go').click()
  assert 'Estadio de prueba' in p.locator('main').inner_text()
  p.evaluate('openClub(focus20)')
@@ -248,6 +251,39 @@ with sync_playwright() as pw:
  assert old.locator('.fija25 th').first.inner_text()=='Jugador'
  old.evaluate('focus20=1;go(30)')
  assert old.locator('#find20').count()==1
+ # Búsqueda combinada y navegación desde la ficha sin perder los filtros.
+ old.evaluate('go(29)')
+ chooser=old.locator('.pro20 .clubPicker251')
+ chooser.locator('input[type=search]').fill('atletico madrid')
+ assert chooser.locator('.clubMatches251 button').count()==1
+ chooser.locator('.clubMatches251 button').click()
+ assert old.evaluate('focus20===6')
+ chooser.locator('input[type=checkbox]').check()
+ assert chooser.locator('select option').count()==160
+ chooser.locator('input[type=checkbox]').uncheck()
+ chooser.locator('input[type=search]').fill('zzzzsincoincidencias')
+ assert chooser.locator('select').input_value()=='6'
+ assert chooser.locator('.clubMatches251 button').count()==0
+ chooser.locator('input[type=search]').fill('')
+ values=['18','25','65','75','100000','5000000']
+ for n,val in enumerate(values):old.fill(f'#range251-{n//2}-{n%2}',val)
+ old.locator('form.filters20').get_by_role('button',name='Buscar',exact=True).click()
+ chosen=old.evaluate(r"""()=>{const ks=[...document.querySelectorAll('#grid20 tbody tr td:nth-child(2) button')].map(b=>Number(b.getAttribute('onclick').match(/profile20\((\d+)\)/)[1]))
+ if(!ks.length||!ks.every(k=>P()[k].age>=18&&P()[k].age<=25&&P()[k].o>=65&&P()[k].o<=75&&P()[k].v>=100000&&P()[k].v<=5000000))throw Error('Intervalos incorrectos')
+ const k=ks.find(k=>P()[k].i>=0);return [k,P()[k].i]}""")
+ old.locator(f'#grid20 button[onclick="profile20({chosen[0]})"]').first.click()
+ old.locator('dialog .playerClub251').click()
+ assert old.evaluate('view===11 && selected===%d'%chosen[1])
+ old.get_by_text('← Volver al jugador',exact=True).click()
+ assert old.evaluate('view===29 && box.open')
+ old.locator('dialog').get_by_text('Cerrar',exact=True).click()
+ for n,val in enumerate(values):assert old.locator(f'#range251-{n//2}-{n%2}').input_value()==val
+ old.get_by_text('Limpiar filtros',exact=True).click()
+ assert old.evaluate("ranges251.every(r=>r.every(v=>v===''))")
+ old.evaluate('go(7)')
+ old.locator('.clubPicker251').filter(has=old.locator('#dx')).locator('input[type=search]').fill('scunthorpe')
+ old.locator('.clubPicker251').filter(has=old.locator('#dx')).locator('.clubMatches251 button').click()
+ assert old.evaluate("nameOf(+$('dx').value)==='Scunthorpe United'")
  old.evaluate('leadersTournament20="N";go(31)')
  old.evaluate('go(0);browse23(plan23.findIndex(a=>a.kind==="N"))')
  assert old.locator('#games23 .pais24').count()>=180

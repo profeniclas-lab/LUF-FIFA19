@@ -35,7 +35,7 @@ const place20=i=>i<0?'Libre':esc(nameOf(i))
 const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
 function profile20(k){
  const p=P()[k]
- box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+place20(p.i)+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
+ box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+(p.i>=0?tag20(crest(p.i)+place20(p.i),'playerClub251('+k+')','club playerClub251'):'Libre')+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
  (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
  ((!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
@@ -137,7 +137,7 @@ function reglasPases25(){return '<details><summary>Primas y valoración de los f
 function marketPanel(i){
  const u=pro(),c=C(i),clubs=[...new Set([i,...state.fav])]
  const offers=incoming=>offersTable21(clubs,incoming,false)
- return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?'Tres momentos por negociación. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.':'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','go(29)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Exportar cambios TSV','export20()')+'</article>'+
+ return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?'Tres momentos para negociar con clubes. Los libres pasan directamente a la decisión del jugador. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.':'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','go(29)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Exportar cambios TSV','export20()')+'</article>'+
  reglasPases25()+
  earlyPanel21(clubs)+
  (windowOpen()||u.offers.length?'<h2>'+(windowOpen()?'Propuestas recibidas':'Último mercado · Recibidas')+' · Favoritos y club seleccionado</h2>'+offers(true)+'<h2>Propuestas enviadas</h2>'+offers(false):'')+
@@ -225,6 +225,35 @@ function finance20(i){
  table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details>'+financeLedger(i)+'</div>'
 }
 let chance20=''
+const rangeFields251=[['age','Edad',1,''],['o','Global',0.01,99],['v','Valor (€)',1,'']]
+let ranges251=rangeFields251.map(()=>['',''])
+function insideRanges251(p,ranges=ranges251){
+ return rangeFields251.every(([k],n)=>{
+  const [lo,hi]=ranges[n],v=p[k]
+  return (lo===''||v>=Number(lo))&&(hi===''||v<=Number(hi))
+ })
+}
+function rangeInputs251(){
+ return '<div class="range251">'+rangeFields251.map(([k,title,step,max],n)=>
+  '<fieldset><legend>'+title+'</legend>'+['Mínimo','Máximo'].map((label,m)=>'<label>'+label+'<input type="number" inputmode="'+(step===1?'numeric':'decimal')+'" aria-label="'+title+' '+label.toLowerCase()+'" id="range251-'+n+'-'+m+'" min="0" step="'+step+'" '+(max!==''?'max="'+max+'" ':'')+'placeholder="Sin límite" value="'+esc(ranges251[n][m])+'"></label>').join('')+'</fieldset>').join('')+'</div>'
+}
+function clearSearch251(){
+ filter20='';category20='Todos';chance20='';ranges251=rangeFields251.map(()=>['','']);page20=0;order20.search=['Global',-1];render()
+}
+function playerClub251(k){
+ const i=P()[k].i
+ if(i<0)return
+ box.close()
+ openClub(i,{k,origin:view,selected,priorView})
+}
+function returnPlayer251(){
+ const back=playerBack251
+ if(!back)return
+ playerBack251=null
+ if(back.origin===11){view=11;selected=back.selected;priorView=back.priorView;render()}
+ else go(back.origin)
+ profile20(back.k)
+}
 const transferBands20={'':'Cualquier posibilidad',likely:'70 % o más',upto:'Hasta 70 %',possible:'Con posibilidades'}
 function findPlayers20(){
  filter20=$('find20').value
@@ -232,6 +261,7 @@ function findPlayers20(){
  if(category!==category20)order20.search=['Revelaciones','Contra gigantes'].includes(category)?null:['Global',-1]
  const band=$('chanceFilter20').value
  if(chance20!==band&&band)order20.search=['Fichaje',-1]
+ ranges251=rangeFields251.map((_,n)=>[0,1].map(m=>$('range251-'+n+'-'+m)?.value??''))
  chance20=band;category20=category;page20=0
  render()
 }
@@ -243,6 +273,7 @@ function search20(){
  const q=fold(filter20),role=q.toUpperCase()
  const position=Object.hasOwn(attack,role)
  let a=P().filter(p=>position?p.pos===role||p.extra.includes(role):!q||fold([playerName(p.k),positions20(p),pro().v24?nacional24(p.k):"",fichas[p.k][6],fichas[p.k][0],currentClub20(p)].join(' ')).includes(q))
+ a=a.filter(p=>insideRanges251(p))
  if(category20===cat[1])a=a.filter(p=>p.i<0)
  if(category20===cat[2])a=a.filter(p=>p.i>=0&&p.years===1)
  if(category20===cat[3])a=a.filter(p=>pro().tracked.includes(p.k))
@@ -266,10 +297,11 @@ function search20(){
  }}
  if(chance20)a=a.filter(p=>inBand20(scout.get(p.k).chance))
  page20=clamp(page20,0,Math.max(0,Math.ceil(a.length/60)-1))
- const club=C(focus20)
+ const club=C(focus20),invalidRange=ranges251.some(([lo,hi])=>lo!==''&&hi!==''&&Number(lo)>Number(hi))
  return '<form class="bar filters20" onsubmit="findPlayers20();return false"><label>Buscar<input type="search" id="find20" placeholder="Jugador, club, posición, país o ID" value="'+esc(filter20)+'"></label>'+
  '<label>Situación<select id="statusFilter20" onchange="findPlayers20()">'+cat.map(x=>op20(x,x,category20===x)).join('')+'</select></label>'+
- '<label>Posibilidad de fichaje<select id="chanceFilter20" onchange="findPlayers20()">'+Object.entries(transferBands20).map(([v,n])=>op20(v,n,chance20===v)).join('')+'</select></label><button class="go">Buscar</button></form>'+
+ '<label>Posibilidad de fichaje<select id="chanceFilter20" onchange="findPlayers20()">'+Object.entries(transferBands20).map(([v,n])=>op20(v,n,chance20===v)).join('')+'</select></label>'+rangeInputs251()+'<button class="go">Buscar</button><button type="button" onclick="clearSearch251()">Limpiar filtros</button></form>'+
+ (invalidRange?'<p class="loss">Revisá los intervalos. El mínimo no puede superar al máximo.</p>':'')+
  '<p><strong>'+place20(focus20)+'</strong> · Global '+ovr(stats[focus20].o)+' · '+cash20(club.cash)+' · '+club.ids.length+' jugadores</p>'+
  '<details class="marketHelp20"><summary>'+(windowOpen()?'Mercado abierto · Estimación para una compra directa':'Mercado cerrado · Proyección con un cupo disponible')+'</summary>'+
  '<p>Se calcula el pase al valor del jugador más la prima mínima del 15 %. Para un libre se usa la prima mínima del 20 %. En ambos casos se incluye un año del contrato al 5 %. Se revisan presupuesto, puestos protegidos, rivalidad y exigencias del vendedor. El interés depende del global, la posición que hace falta, la división, la clasificación, el avance en Copa y los resultados ante rivales fuertes.</p>'+
@@ -329,7 +361,7 @@ function searchRole20(role){
 }
 function proView(){
  const i=focus20
- const bar='<div class="bar pro20">'+crest(i)+'<select aria-label="Club seleccionado" onchange="focus20=+this.value;page20=leadersPage20=ledgerPage=0;render()">'+[...new Set([...state.fav,...seedOrder])].map(k=>op20(k,(fav(k)?'★ ':'')+nameOf(k),i===k)).join('')+'</select>'+
+ const bar='<div class="bar pro20">'+crest(i)+'<select data-club-picker="id" aria-label="Club seleccionado" onchange="focus20=+this.value;page20=leadersPage20=ledgerPage=0;render()">'+[...new Set([...state.fav,...seedOrder])].map(k=>op20(k,(fav(k)?'★ ':'')+nameOf(k),i===k)).join('')+'</select>'+
  tag20('← Ficha del club','openClub('+i+')','clubReturn20')+
  (pro().v24?[26,30,28,29,32,33,34,31]:[26,27,33,34,28,29,30,31,32]).map(n=>tag20(pages[n],'go('+n+')',n===view?'on':'')).join('')+'</div>'
  if(pro().v24&&view===27)return central25()
@@ -595,7 +627,7 @@ function expansionCard(i){
    '<progress aria-label="Avance de la obra" value="'+(plan.days-work.left)+'" max="'+plan.days+'"></progress>'+
    '<p>Quedan '+work.left+' de '+plan.days+(pro().v24?' días':' jornadas de Liga Universal')+'. Ya se pagaron '+cash20(work.cost??plan.cost)+'.</p>'
  }else if(cap<maxVenue){
-  h+='<p>El precio depende de división, global y aforo actual. Una obra por vez · Aforo temporal del 90 % · Máximo de 120.000</p><div class="plans20">'+constructionPlans.map((plan,index)=>{
+  h+='<p>El precio depende de la entrada de tu división, el aforo actual y la proporción de la ampliación. Una obra por vez · Aforo temporal del 90 % · Máximo de 120.000</p><div class="plans20">'+constructionPlans.map((plan,index)=>{
    const disabled=!mayBuild(i,plan);plan=plan22(i,plan)
    return '<button '+(disabled?'disabled':'onclick="orderExpansion('+i+','+index+')"')+'><strong>+'+number20(plan.seats)+'</strong><small>'+plan.days+(pro().v24?' días':' jornadas')+'</small><b>'+cash20(plan.cost)+'</b><small>'+(cap+plan.seats>maxVenue?'Excede 120.000':disabled?'Falta saldo':'Iniciar obra')+'</small></button>'
   }).join('')+'</div>'
@@ -623,4 +655,69 @@ function byTournament20(p){
   return r?.apps?row20(name,r.apps,r.min,r.g,r.a,p.pos==='POR'?r.cs:'—',r.y,r.r,average20(r),r.ideal||0):''
  }).join('')
  return (rows?table('Competición|PJ|Min|Goles|Asist.|Valla invicta|TA|TR|Nota|Once ideal',rows)+coverage20():'<p>Sin partidos disputados.</p>')
+}
+
+// Los selectores largos conservan su valor y su evento change originales.
+function initClubPickers251(root){
+ if(typeof document.createElement!=='function'||!root?.querySelectorAll)return
+ for(const select of root.querySelectorAll('select[data-club-picker]')){
+  if(select.parentNode?.classList.contains('clubPicker251'))continue
+  const all=Array.from(select.options,opt=>{
+   const v=opt.value,agenda=select.dataset.clubPicker==='agenda'
+   const id=agenda?(/^t\d+$/.test(v)?Number(v.slice(1)):-1):(/^\d+$/.test(v)?Number(v):-1)
+   return {opt:opt.cloneNode(true),v,id:ids.includes(id)?id:-1}
+  })
+  const wrapper=document.createElement('div');wrapper.className='clubPicker251'
+  const tools=document.createElement('div');tools.className='clubFilter251'
+  const input=document.createElement('input')
+  input.type='search';input.placeholder='Escribí el nombre del club…';input.autocomplete='off'
+  input.setAttribute('aria-label','Buscar club · '+(select.getAttribute('aria-label')||'Rival principal'))
+  const label=document.createElement('label'),cb=document.createElement('input')
+  cb.type='checkbox'
+  label.append(cb,' ★ Favoritos')
+  const count=document.createElement('small');count.setAttribute('aria-live','polite')
+  const choices=document.createElement('div');choices.className='clubMatches251';choices.hidden=true
+  select.before(wrapper);wrapper.append(tools,select,count,choices);tools.append(input,label)
+  let matches=all
+  function choose(v){
+   select.value=v
+   select.dispatchEvent(new Event('change',{bubbles:true}))
+   if(select.isConnected){input.value='';cb.checked=false;refresh()}
+  }
+  function refresh(){
+   const q=fold(input.value.replace(/★/g,''))
+   const current=select.value
+   matches=all.filter(a=>{
+    if(cb.checked&&!(a.id>=0&&fav(a.id)))return false
+    if(!q)return true
+    const label=fold(a.opt.textContent.replace(/★/g,''))
+    const haystack=label+(a.id>=0?' '+fold(country(a.id)):'')
+    return q.split(/\s+/).every(token=>haystack.includes(token))
+   })
+   const keep=all.find(a=>a.v===current&&!matches.includes(a))
+   const shown=keep?[keep,...matches]:matches
+   select.replaceChildren(...shown.map(a=>a.opt.cloneNode(true)))
+   select.value=current
+   count.textContent=q||cb.checked?matches.length+' coincidencia'+(matches.length===1?'':'s')+(keep?' · Selección anterior conservada':''):''
+   choices.replaceChildren()
+   choices.hidden=!q||!matches.length
+   if(!choices.hidden)for(const a of matches.slice(0,8)){
+    const b=document.createElement('button');b.type='button'
+    b.textContent=a.opt.textContent
+    b.addEventListener('click',()=>choose(a.v))
+    choices.append(b)
+   }
+  }
+  input.addEventListener('input',refresh);cb.addEventListener('change',refresh)
+  input.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){
+    e.preventDefault()
+    if(matches.length===1)choose(matches[0].v)
+    else if(matches.length)select.focus()
+   }
+   if(e.key==='ArrowDown'){e.preventDefault();select.focus()}
+  })
+  select.addEventListener('change',()=>{if(select.isConnected){input.value='';cb.checked=false;refresh()}})
+  refresh()
+ }
 }

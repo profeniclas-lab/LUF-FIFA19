@@ -117,7 +117,7 @@ function squadExtras23(i){
  return '<article>Intransferibles · <b id="locks23">'+protected23(i)+' / 4</b> · Última columna del plantel'+(yr()&&injured.length?'<h3>Servicio médico</h3>'+injured.map(p=>who(p.k)+' · '+p.hurt+' días').join(' · '):'')+'</article>'
 }
 function bidStatus23(o){
- const text=o.status==='Aceptada'?'Concretada':o.status!=='Pendiente'?o.status:o.stage23?['','Aceptada por el club','Aceptada por el jugador','Acordada · firma al cierre'][o.stage23]:o.approved?'Autorizada':'Pendiente'
+ const text=o.status==='Aceptada'?'Concretada':o.status!=='Pendiente'?o.status:o.stage23?['',o.from<0?'Pendiente · respuesta del jugador':'Aceptada por el club','Aceptada por el jugador','Acordada · firma al cierre'][o.stage23]:o.approved?'Autorizada':'Pendiente'
  return text+(o.reason23?'<br>'+esc(o.reason23):'')
 }
 function marketTick23(close,fast=false){
@@ -132,7 +132,7 @@ function marketTick23(close,fast=false){
   if(!o.stage23){
    if(j>=0&&!o.approved&&!C(j).accept)continue
    if(j>=0&&!o.approved&&o.cost+(q?.v||0)<p.v*sellerRatio(i,p,lineup(j,'L').includes(o.k),q)){reject('El club rechazó el importe');continue}
-   o.stage23=1;if(!fast)continue
+   o.stage23=1;if(j>=0&&!fast)continue
   }
   if(o.stage23===1){
    const wants=(a,t)=>a.o<=stats[t].o+10&&interestMargin(t,a)+randomInt(-9,12)>=0

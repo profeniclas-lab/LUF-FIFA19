@@ -1,4 +1,4 @@
-# LUF 2.5.0 · Liga Universal de Fútbol
+# LUF 2.5.1 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -11,6 +11,12 @@ Cerrá las pestañas viejas después de guardar la partida más avanzada. En **B
 Dos o más pestañas pueden consultar la misma partida. Una vez que una guarda, las que quedaron atrás muestran un aviso. **Exportar esta pestaña** descarga el estado de esa pestaña a un JSON independiente. Los datos que todavía estás escribiendo en un formulario sin confirmar quedan fuera. **Cargar partida actualizada** descarta los cambios locales sin guardar y lee la última partida confirmada en ese navegador. Las partidas no se combinan.
 
 La aplicación comprueba la revisión de la partida en la misma transacción de IndexedDB que guarda los cambios y los escudos. El control funciona aunque se retrase el aviso entre pestañas. La revisión es local y se mantiene fuera de los archivos JSON. Esta protección no sincroniza distintos dispositivos, perfiles de navegador ni copias de Google Drive.
+
+## Cambios 2.5.1
+
+En Jugadores y Dirección del club, combiná edad, global y valor de mercado con los filtros existentes. Los límites vacíos no restringen la búsqueda. Los selectores largos de clubes admiten escritura por cualquier parte del nombre, sin distinguir acentos ni mayúsculas, y filtro de favoritos. Desde la ficha de un jugador con contrato podés abrir la ficha de su club y regresar al jugador.
+
+Las ofertas a libres pasan directamente a la respuesta del jugador, sin aprobación ficticia de un vendedor. El acuerdo sigue sujeto a presupuesto, cupos y cierre del día.
 
 ## Primera partida
 
@@ -163,15 +169,26 @@ En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actu
 
 En **Finanzas → Ampliar estadio** podés elegir una inversión o delegar la decisión. Los favoritos empiezan en modo manual y el resto en automático. La elección explícita de cada club se conserva al cambiar de temporada.
 
-El precio base se multiplica por un factor de división entre 0,60 y 1, por 0,70 más el global dividido por 200 y por un factor de aforo de 0,35 más 1,75 × (aforo / 80.000) elevado a 1,55. El precio se redondea al millar y se fija al contratar la obra.
+El coste de una obra nueva es localidades adicionales × precio de entrada de la división × 25 × factor de capacidad × factor de ampliación, redondeado al euro.
 
-| Localidades adicionales | Inversión de referencia | Jornadas de Liga Universal |
-|---:|---:|---:|
-| 1.000 | €3.000.000 | 5 |
-| 2.500 | €8.000.000 | 10 |
-| 5.000 | €18.000.000 | 15 |
-| 10.000 | €40.000.000 | 25 |
-| 20.000 | €90.000.000 | 40 |
+| Aforo actual | Factor de capacidad |
+|---:|---:|
+| Hasta 10.000 | 1,00 |
+| Hasta 20.000 | 1,10 |
+| Hasta 40.000 | 1,20 |
+| Hasta 60.000 | 1,30 |
+| Hasta 80.000 | 1,40 |
+| Más de 80.000 | 1,50 |
+
+| Localidades nuevas sobre el aforo actual | Factor de ampliación |
+|---:|---:|
+| Hasta 10 % | 1,00 |
+| Hasta 20 % | 1,10 |
+| Hasta 30 % | 1,20 |
+| Hasta 50 % | 1,35 |
+| Más de 50 % | 1,50 |
+
+Las obras ya contratadas conservan su coste, capacidad adicional y plazo. Las opciones existentes siguen siendo 1.000, 2.500, 5.000, 10.000 y 20.000 localidades.
 
 El pago es al comenzar, con una obra por club y hasta 120.000 localidades. Durante los trabajos se habilita el 90 % del estadio. Cada día cerrado, incluidos descansos y selecciones, descuenta un día de obra. La gestión automática evalúa las últimas cinco localías de liga sin obras, requiere una media de ocupación de al menos 85 % y deja en caja al menos el 75 % del saldo anterior y diez gastos de plantel. La sección Noticias registra el inicio y la inauguración.
 
