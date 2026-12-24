@@ -28,7 +28,7 @@ function validate26(){
  if(!a.original||!a.manual||!a.climate||!a.award||!Array.isArray(a.awardHistory)||!Array.isArray(a.coverage))throw Error('Registro 2.6 incompleto')
  for(const c of pro().clubs){
   if(!Number.isFinite(c.debtBase26)||!Number.isFinite(c.startCash26)||!Number.isFinite(c.startValue26)||!c.board26||!Number.isInteger(c.board26.rank))throw Error('Finanzas 2.6 inválidas')
-  if(c.refi26&&(!Number.isFinite(c.refi26.left)||c.refi26.left<0||!Number.isInteger(c.refi26.matches)||c.refi26.matches<1||c.refi26.matches>100))throw Error('Refinanciación inválida')
+  if(c.refi26&&(!Number.isFinite(c.refi26.left)||c.refi26.left<0||!Number.isInteger(c.refi26.matches)||c.refi26.matches<0||c.refi26.matches>100||!Number.isFinite(c.refi26.due??0)||(c.refi26.due??0)<0||(c.refi26.due??0)>c.refi26.left))throw Error('Refinanciación inválida')
  }
  for(const p of P())if(p.formIndex26!=null&&(!Number.isFinite(p.formIndex26)||p.formIndex26<.7-1e-8||p.formIndex26>1.3+1e-8))throw Error('Valoración inválida')
 }
@@ -198,7 +198,8 @@ function candidatePrice26(i,p){
 function autoMarket26(early=false){
  const u=pro(),list=early?u.early:u.offers,byRole={}
  const pool=P().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
- for(const r of roles26)byRole[r]=pool.filter(p=>natural(p,r))
+ const distress={}
+ for(const r of roles26){byRole[r]=pool.filter(p=>natural(p,r));distress[r]=byRole[r].filter(p=>p.i>=0&&p.sale23===1&&C(p.i).cash<0)}
  const offersBy=Array.from({length:651},()=>[])
  list.forEach(o=>offersBy[o.to].push(o))
  for(const i of ids){
@@ -223,7 +224,7 @@ function autoMarket26(early=false){
    const candidates=byRole[n.r]
    // Muestreo acotado por posición, para que el mercado de 651 clubes siga ágil.
    for(let z=0;z<55&&candidates.length;z++){
-    const p=pick(candidates)
+    const p=pick(z%3===0&&distress[n.r].length?distress[n.r]:candidates)
     if(seen.has(p.k)||p.i===i||p.o>stats[i].o+8||p.o<stats[i].o-(priority?12:3)||!priority&&p.o<=stats[i].o&&p.o<=n.reserve)continue
     seen.add(p.k)
     if(!eligible(i,null,p,true)||p.i>=0&&!eligible(p.i,p,null,true))continue
@@ -344,7 +345,7 @@ function valuation26(p,j){
  p.formIndex26=clamp(index*(1+seasonal/100),.70,1.30)
  p.expiryDiscount26=expiry;p.valuePeriod26=[0,0,0,0];delete p.available26;delete p.intlStar26;delete p.injury26
 }
-function debtSeverity26(i){return Math.max(0,-C(i).cash)/Math.max(1,teamValue(i))}
+function debtSeverity26(i){const c=C(i);return (Math.max(0,-c.cash)+(c.refi26?.due||0))/Math.max(1,teamValue(i))}
 function debtRate26(f,a,d,visit){return f>a&&visit&&d<0?10:ayuda24(f,a,d,visit)}
 function debtStart26(i,n,f,a,diff,date){
  const c=C(i)
@@ -353,12 +354,20 @@ function debtStart26(i,n,f,a,diff,date){
   const fine=Math.round(base*.05),rate=debtRate26(f,a,diff,n),aid=Math.round(fine*rate/100)
   if(fine){c.deuda24.push([yr().day,fine,aid]);money(i,-fine,'Multa · 5 % del saldo negativo anterior · '+date22(yr().day),date,'multa24');money(i,aid,'Ayuda deportiva · '+rate+' %',date,'ayuda24')}
  }
- if(c.refi26){
-  const loan=c.refi26,part=Math.round(loan.left/loan.matches)
-  money(i,-part,'Cuota de refinanciación · '+(101-loan.matches)+'/100',date,'refiPago26')
-  loan.left-=part;loan.matches--
-  if(!loan.matches)delete c.refi26
+ // Cada partido hace vencer una cuota. El impago queda en la deuda
+ // refinanciada (no pasa a la caja operativa ni devenga otra multa).
+ if(c.refi26&&c.refi26.matches){
+  const loan=c.refi26;loan.due??=0
+  loan.due+=Math.round((loan.left-loan.due)/loan.matches)
+  loan.matches--
  }
+}
+function repay26(i){
+ const c=C(i),loan=c.refi26
+ if(!loan)return
+ const part=Math.min(loan.due||0,Math.max(0,Math.floor(c.cash)))
+ if(part){money(i,-part,'Pago de cuotas de refinanciación',pro().j,'refiPago26');loan.left-=part;loan.due-=part}
+ if(!loan.left)delete c.refi26
 }
 function canRefi26(i){
  const c=C(i)
@@ -366,12 +375,12 @@ function canRefi26(i){
 }
 function refinance26(i){
  const c=C(i);if(!canRefi26(i))return false
- const principal=Math.ceil(-c.cash);c.refi26={left:Math.round(principal*1.10),matches:100};c.refiYear26=season()
+ const principal=Math.ceil(-c.cash);c.refi26={left:Math.round(principal*1.10),matches:100,due:0};c.refiYear26=season()
  money(i,principal,'Refinanciación · principal de deuda',pro().j,'refiCapital26')
  return true
 }
 function debtEnd26(i){
- const c=C(i);c.debtBase26=c.cash
+ const c=C(i);repay26(i);c.debtBase26=c.cash
  if(c.auto&&canRefi26(i))refinance26(i)
  const severity=debtSeverity26(i)
  if(severity>=.15&&c.auto){
@@ -383,7 +392,7 @@ function debtEnd26(i){
 function recovery26(i){
  const c=C(i),debt=debtSeverity26(i)
  return '<article><h3>Recuperación económica</h3><p>'+['Saldo positivo','Alerta de deuda','Priorizar ventas y libres','Inversiones voluntarias restringidas','Plan obligatorio de recuperación','Emergencia económica'][debt>=.5?5:debt>=.30?4:debt>=.15?3:debt>=.05?2:debt>0?1:0]+' · '+number20(debt*100)+' % del valor del plantel</p>'+
- (c.refi26?'<p>Deuda refinanciada '+cash20(c.refi26.left)+' · '+c.refi26.matches+' cuotas pendientes por partido.</p>':canRefi26(i)?tag20('Refinanciar en 100 partidos (+10 % de interés)','if(confirm(&quot;¿Refinanciar la deuda?&quot;)){refinance26('+i+');change20()}'):c.refiYear26?'<p>Última refinanciación: T'+c.refiYear26+'</p>':'')+'</article>'
+ (c.refi26?'<p>Deuda refinanciada '+cash20(c.refi26.left)+' · '+c.refi26.matches+' cuotas aún por vencer · Vencido sin pagar '+cash20(c.refi26.due||0)+'.</p>':canRefi26(i)?tag20('Refinanciar en 100 partidos (+10 % de interés)','if(confirm(&quot;¿Refinanciar la deuda?&quot;)){refinance26('+i+');change20()}'):c.refiYear26?'<p>Última refinanciación: T'+c.refiYear26+'</p>':'')+'</article>'
 }
 function releaseFee26(p){return Math.round(p.v*Math.min(25,5*Math.max(0,p.years))/100)}
 function releaseCard26(p){

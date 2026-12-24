@@ -56,7 +56,7 @@ function test(){
  C(i).cash=100;len=C(i).ledger.length;debtStart26(i,0,0,4,0,pro().j);assert.equal(C(i).ledger.length,len)
  const principal=Math.ceil(teamValue(i)*.5);C(i).cash=-principal;C(i).refiYear26=0;delete C(i).refi26
  assert(refinance26(i));assert.equal(C(i).cash,0);assert.equal(C(i).refi26.left,Math.round(principal*1.1))
- const payment=Math.round(C(i).refi26.left/100);debtStart26(i,0,0,0,0,pro().j);assert.equal(C(i).refi26.matches,99);assert.equal(C(i).cash,-payment)
+ const payment=Math.round(C(i).refi26.left/100);debtStart26(i,0,0,0,0,pro().j);assert.equal(C(i).refi26.matches,99);assert.equal(C(i).cash,0);assert.equal(C(i).refi26.due,payment);C(i).cash=payment;repay26(i);assert.equal(C(i).cash,0);assert.equal(C(i).refi26.due,0)
  // Precio de reserva, vendedor único y segunda propuesta del comprador.
  const to=1;C(to).cash=1e9;C(to).buy=0;pro().offers=[]
  const p=P().find(p=>p.i>=0&&p.i!==to&&p.o<70&&p.o>=60&&p.rol24===0&&!p.moved&&eligible(p.i,p,null)&&eligible(to,null,p))
