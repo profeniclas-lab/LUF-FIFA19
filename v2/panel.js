@@ -627,7 +627,7 @@ function expansionCard(i){
    '<progress aria-label="Avance de la obra" value="'+(plan.days-work.left)+'" max="'+plan.days+'"></progress>'+
    '<p>Quedan '+work.left+' de '+plan.days+(pro().v24?' días':' jornadas de Liga Universal')+'. Ya se pagaron '+cash20(work.cost??plan.cost)+'.</p>'
  }else if(cap<maxVenue){
-  h+='<p>El precio depende de la entrada de tu división, el aforo actual y la proporción de la ampliación. Una obra por vez · Aforo temporal del 90 % · Máximo de 120.000</p><div class="plans20">'+constructionPlans.map((plan,index)=>{
+  h+='<p>'+(pro().v24?'El precio depende de la entrada de tu división, el aforo actual y la proporción de la ampliación.':'El precio depende de división, global y aforo actual.')+' Una obra por vez · Aforo temporal del 90 % · Máximo de 120.000</p><div class="plans20">'+constructionPlans.map((plan,index)=>{
    const disabled=!mayBuild(i,plan);plan=plan22(i,plan)
    return '<button '+(disabled?'disabled':'onclick="orderExpansion('+i+','+index+')"')+'><strong>+'+number20(plan.seats)+'</strong><small>'+plan.days+(pro().v24?' días':' jornadas')+'</small><b>'+cash20(plan.cost)+'</b><small>'+(cap+plan.seats>maxVenue?'Excede 120.000':disabled?'Falta saldo':'Iniciar obra')+'</small></button>'
   }).join('')+'</div>'

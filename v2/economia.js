@@ -183,6 +183,11 @@ const maxVenue=120000
 const openSeats=i=>C(i).work?Math.floor(venue(i)*.9):venue(i)
 const managedVenue=i=>C(i).venueMode?C(i).venueMode==='auto':!fav(i)
 function plan22(i,plan){
+ // Las partidas clásicas conservan su economía y sus reglas de plantel.
+ if(!pro().v24){
+  const factor=(.60+.40*(13-div(i))/12)*(.7+stats[i].o/200)*(.35+1.75*(venue(i)/80000)**1.55)
+  return {...plan,cost:Math.round(plan.cost*factor/1000)*1000}
+ }
  const cap=venue(i),price=ticketRates[div(i)-1],ratio=plan.seats/cap
  const size=cap<=10000?1:cap<=20000?1.10:cap<=40000?1.20:cap<=60000?1.30:cap<=80000?1.40:1.50
  const expansion=ratio<=.10?1:ratio<=.20?1.10:ratio<=.30?1.20:ratio<=.50?1.35:1.50

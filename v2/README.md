@@ -169,7 +169,7 @@ En **Finanzas → Estadios** podés descargar un TSV con todos los aforos y actu
 
 En **Finanzas → Ampliar estadio** podés elegir una inversión o delegar la decisión. Los favoritos empiezan en modo manual y el resto en automático. La elección explícita de cada club se conserva al cambiar de temporada.
 
-El coste de una obra nueva es localidades adicionales × precio de entrada de la división × 25 × factor de capacidad × factor de ampliación, redondeado al euro.
+En partidas con las reglas de LUF 2.4 o posteriores, el coste de una obra nueva es localidades adicionales × precio de entrada de la división × 25 × factor de capacidad × factor de ampliación, redondeado al euro.
 
 | Aforo actual | Factor de capacidad |
 |---:|---:|
@@ -188,7 +188,7 @@ El coste de una obra nueva es localidades adicionales × precio de entrada de la
 | Hasta 50 % | 1,35 |
 | Más de 50 % | 1,50 |
 
-Las obras ya contratadas conservan su coste, capacidad adicional y plazo. Las opciones existentes siguen siendo 1.000, 2.500, 5.000, 10.000 y 20.000 localidades.
+Las partidas clásicas conservan la fórmula anterior. Las obras ya contratadas conservan su coste, capacidad adicional y plazo. Las opciones existentes siguen siendo 1.000, 2.500, 5.000, 10.000 y 20.000 localidades.
 
 El pago es al comenzar, con una obra por club y hasta 120.000 localidades. Durante los trabajos se habilita el 90 % del estadio. Cada día cerrado, incluidos descansos y selecciones, descuenta un día de obra. La gestión automática evalúa las últimas cinco localías de liga sin obras, requiere una media de ocupación de al menos 85 % y deja en caja al menos el 75 % del saldo anterior y diez gastos de plantel. La sección Noticias registra el inicio y la inauguración.
 
