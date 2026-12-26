@@ -117,7 +117,8 @@ with sync_playwright() as pw:
  p.wait_for_function('pendingSaves===0')
  p.reload()
  p.wait_for_selector('main h1')
- assert p.evaluate("C(focus20).venueName==='Estadio de prueba' && C(focus20).coachName==='DT de prueba'")
+ assert p.evaluate("C(focus20).venueName==='Estadio de prueba'")
+ assert p.evaluate('coachName22(C(focus20).dt.k)')==coach
  assert not errors,errors
  print('LUF 2.2 · Ficha FIFA, navegación y restauración verificadas')
  # Aislar estas pruebas. Las tres pestañas comparten un origen y un IndexedDB.
