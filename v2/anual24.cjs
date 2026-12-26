@@ -60,7 +60,12 @@ function test(){
    assert.ok(Math.max(...counts.values())<=15)
   }
   console.log('Deuda · clubes al cierre, mínimo, multas, tamaño JSON',ids.filter(i=>C(i).cash<0).length,Math.min(...ids.map(i=>C(i).cash)),sum(ids.map(i=>C(i).deuda24.length)),JSON.stringify(state).length)
+  const podium=tableAwards26(null,'*').prizes.map(x=>x[1]?.k)
+  assert.ok(podium.every(Number.isInteger))
   startSeason();assert.equal(season(),t+1)
+  const archived=pro().v26.awardHistory.at(-1)
+  assert.equal(archived.season,t)
+  assert.deepEqual(tableAwards26(archived,'*').prizes.map(x=>x[1]?.k),podium)
   for(let g=0;g<3;g++){
    assert.equal(l.groups[g].filter(i=>before[g+1].includes(i)).length,15)
    assert.equal(l.groups[g+1].filter(i=>before[g].includes(i)).length,15)

@@ -645,10 +645,10 @@ function expansionCard(i){
 }
 
 const edition20=y=>y===26?'FC 26':'FIFA 19'
-const venueName20=i=>esc(C(i).venueName||venueData(i)[1].replace(/^_/,''))
+const venueName20=i=>esc(C(i).venueName||nombresSedes26[teams[i][3]]||venueData(i)[1].replace(/^_/,''))
 function venueSource20(i){
  const [capacity,name,y]=venueData(i)
- return (C(i).venueName?'Nombre editado':edition20(y))+(!C(i).venueName&&name.startsWith('_')?' · Estadio genérico del juego':'')+(capacity!==venue(i)?' · Aforo de la partida':'')
+ return (C(i).venueName?'Nombre editado':nombresSedes26[teams[i][3]]?'Estadio histórico de referencia':edition20(y))+(capacity!==venue(i)?' · Aforo de la partida':'')
 }
 function coach20(i){
  const c=C(i),k=c.dt.k

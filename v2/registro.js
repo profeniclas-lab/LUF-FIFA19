@@ -176,7 +176,7 @@ function editIdentity(i){
  const c=C(i),[capacity,name,year,coach]=venueData(i)
  const options=ids.filter(j=>j!==i).sort((a,b)=>level(i,b,state.days.length)-level(i,a,state.days.length)||collator20.compare(nameOf(a),nameOf(b)))
  box.innerHTML='<form id="identity21" class="form21"><small>'+place20(i)+'</small><h2>Datos del club</h2>'+
- '<label>Estadio<input maxlength="90" id="stadium21" value="'+esc(c.venueName||'')+'" placeholder="'+esc(name.replace(/^_/,''))+'"></label>'+
+ '<label>Estadio<input maxlength="90" id="stadium21" value="'+esc(c.venueName||'')+'" placeholder="'+esc(nombresSedes26[teams[i][3]]||name.replace(/^_/,''))+'"></label>'+
  '<p>Dejá un nombre en blanco para recuperar el original. El aforo y las obras se conservan.</p>'+
  '<div><label for="rival21">Rival principal</label><select data-club-picker="id" id="rival21">'+op20(-1,'Automático · clásico de mayor intensidad',c.principal==null)+options.map(j=>op20(j,(level(i,j,state.days.length)?'★ ':'')+nameOf(j),c.principal===j)).join('')+'</select></div>'+
  '<p>En caso de empate se elige al rival de mayor global inicial. Tu selección sirve para archivar partidos, sin cambiar la intensidad de los clásicos.</p>'+

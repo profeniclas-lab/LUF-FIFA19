@@ -486,3 +486,130 @@ function archiveAwards26(){
  a.awardHistory.push({season:season(),coverage:a.coverage,players:player,detail:a.award,nations:lun24()?.players||{}})
  a.award={}
 }
+
+// Fase 2. El archivo es la fuente de los premios cerrados. Consultarlo no modifica la partida.
+let scopeAwards26='*',yearAwards26=0
+const scopeLabels26={'*':'Universales',...Object.fromEntries(Array.from({length:13},(_,i)=>['L'+(i+1),'División '+(i+1)])),K:'Copa Universal',F:'Favoritos',A:'Copa Alternativa',C:'Campeones',N:'Naciones'}
+const families26=['POR','LD','LI','DFC','MC','MCO','MD','MI','DC']
+function tableAwards26(snapshot,scope){
+ const ledger=snapshot?.detail||pro().v26.award,rows=new Map()
+ for(const [code,list] of Object.entries(ledger)){
+  if(scope!=='*'&&scope!==code)continue
+  for(const [id,v] of Object.entries(list)){
+   if(!v[1])continue
+   const k=+id,p=P()[k],past=snapshot?.players[k]
+   if(!p||snapshot&&!past)continue
+   const split=code==='N'?(snapshot?snapshot.nations:lun24().players)[k]:(past?past[6]:p.splits)[code]
+   const r=rows.get(k)||{k,age:past?past[2]:p.age,start:past?past[3]:p.startO26??p.o,end:past?past[4]:p.o,m:0,g:0,a:0,weighted:0,context:0,slots:Array(9).fill(0),max:0}
+   r.m+=v[1];r.weighted+=v[3]/100;r.context+=v[4]/1000+(v[5]-v[1])*.5+v[6]
+   r.g+=split?.[2]||0;r.a+=split?.[3]||0
+   r.slots.forEach((n,i)=>r.slots[i]+=v[8+i])
+   if(v[1]>r.max){r.max=v[1];r.team=v[17];r.national=code==='N'}
+   rows.set(k,r)
+  }
+ }
+ let max=0
+ for(const r of rows.values()){
+  r.pos=families26[r.slots.indexOf(Math.max(...r.slots))]
+  r.mark=r.weighted/r.m;r.gain=r.end-r.start;max=Math.max(max,r.m)
+  r.score=r.mark+.1*r.context/r.m
+ }
+ const all=[...rows.values()],minimum=Math.ceil(max*.25)
+ const compare=(x,y)=>y.score-x.score||y.m-x.m||x.k-y.k
+ const pool=all.filter(r=>r.m>=minimum).sort(compare)
+ const best=(pick,score)=>pick.sort((x,y)=>score(y)-score(x)||compare(x,y))[0]
+ const median=pool.map(r=>r.start).sort((a,b)=>a-b)[Math.floor(pool.length/2)]
+ const prizes=[
+  [scope==='*'?'Balón de Oro':'Mejor jugador',pool[0]],
+  ...[['Arquero',['POR']],['Defensor',['DFC','LD','LI']],['Mediocampista',['MC','MCO','MI','MD']],['Delantero',['DC']]].map(([label,ps])=>[label,pool.find(r=>ps.includes(r.pos))]),
+  ['Goleador',best(all.filter(r=>r.g>0),r=>r.g),'g'],['Asistente',best(all.filter(r=>r.a>0),r=>r.a),'a'],
+  ['Joven sub-22',pool.find(r=>r.age<=21)],['Revelación',pool.find(r=>r.start<median&&r.gain>0)],
+  ['Mayor evolución',best(pool.filter(r=>r.gain>0),r=>r.gain),'gain']
+ ]
+ const used=new Set(),eleven=positions.map(pos=>{
+  const r=pool.find(x=>x.pos===pos&&!used.has(x.k))
+  if(r)used.add(r.k)
+  return [pos,r]
+ })
+ return {prizes,eleven,minimum,count:all.length}
+}
+function awardsPanel26(){
+ const a=pro().v26,history=a.awardHistory,snap=history.find(s=>s.season===yearAwards26)
+ const final=!!snap||yr()?.day===365&&yr().phase===3
+ const coverage=snap?.coverage||a.coverage
+ const data=tableAwards26(snap,scopeAwards26)
+ const selector='<div class="bar"><select aria-label="Temporada de premios" onchange="yearAwards26=+this.value;render()">'+op20(0,'Actual · T'+season(),snap?yearAwards26:0)+history.slice().reverse().map(s=>op20(s.season,'Temporada '+s.season,yearAwards26)).join('')+'</select><select aria-label="Ámbito de premios" onchange="scopeAwards26=this.value;render()">'+Object.entries(scopeLabels26).map(([code,label])=>op20(code,label,scopeAwards26)).join('')+'</select></div>'
+ const head=selector+'<article><small>'+(final?'PALMARÉS FINAL':'CLASIFICACIÓN PROVISIONAL')+' · '+data.count+' participantes</small><h2>'+scopeLabels26[scopeAwards26]+'</h2><p>Notas desde el día '+coverage[1]+' de T'+coverage[0]+'. Los goles y las asistencias incluyen los registros de la temporada disponibles para esos participantes.</p></article>'
+ if(!data.count)return head+'<p>Esta competición todavía no tiene minutos registrados en el período elegido.</p>'
+ function card([label,r,stat]){
+  if(!r)return '<article><small>'+label+'</small><p>Sin candidato</p></article>'
+  const side=r.national?nNombre24(r.team):nameOf(r.team)
+  return '<article><small>'+label.toUpperCase()+'</small><h3>'+tag20(esc(playerName(r.k)),'profile20('+r.k+')')+'</h3><p>'+esc(side)+' · '+r.pos+' · '+r.age+' años</p><b>'+(stat==='g'?r.g+' goles':stat==='a'?r.a+' asistencias':stat==='gain'?'+'+r.gain.toFixed(2)+' de global':r.score.toFixed(2)+' puntos')+'</b><p>'+r.m+' min · Nota '+r.mark.toFixed(2)+' · '+r.g+' G · '+r.a+' A</p><small>Global '+r.start.toFixed(1)+' → '+r.end.toFixed(1)+'</small></article>'
+ }
+ return head+'<details><summary>Criterios de elección</summary><p>Nota ponderada por minutos, más 0,01 por punto de diferencia a favor del rival (hasta ±30), 0,05 por unidad extra de importancia y 0,10 por victoria o 0,05 por empate. Se promedian los ajustes por minuto. Desempate por minutos e ID. El equipo corresponde al último del torneo con más minutos.</p><p>Mínimo de '+data.minimum+' minutos (25 % del máximo), salvo goles y asistencias. En esos dos premios y en evolución desempata el puntaje. Revelación exige mejora y global inicial inferior a la mediana. La evolución es la de toda la temporada. El once usa el puesto más jugado y no repite jugadores.</p></details><div class="premios26">'+data.prizes.map(card).join('')+'</div><h2>Once ideal</h2><div class="premios26">'+data.eleven.map(card).join('')+'</div>'
+}
+
+let section26='Grandes titulares',pageNews26=0,onlyNews26=false
+function headline26(p,type,text,extra=0,other=-1){
+ const a=pro()?.v26
+ if(!a||!yr())return
+ const i=p.i,day=yr().day,s=season(),weight=(p.o-60)*.7+(p.rol24||0)*2+Math.min(8,p.v/4000000)+(i>=0?(14-div(i))*.6:0)+extra
+ const score=Math.round(weight+(fav(i)||fav(other)?15:0))
+ if(score<15)return
+ const feed=a.feed??={}
+ const list=feed[type]??=[]
+ if(list.some(n=>n.s===s&&n.d===day&&n.k===p.k&&n.text===text))return
+ const item={s,d:day,k:p.k,i,other,text,score,type}
+ list.unshift(item)
+ if(list.length>100)list.pop()
+ const top=feed['Grandes titulares']??=[]
+ const same=top.findIndex(n=>n.s===s&&n.d===day&&n.k===p.k)
+ if(same>=0&&top[same].score>=score)return
+ if(same>=0)top.splice(same,1)
+ top.push(item);top.sort((x,y)=>y.s-x.s||y.d-x.d||y.score-x.score||x.k-y.k)
+ const limit=top.findIndex((n,j)=>j>=5&&n.s===s&&n.d===day)
+ if(limit>=0)top.splice(limit,1)
+ if(top.length>100)top.pop()
+}
+function newsPlayers26(){
+ const list=(pro().v26.feed?.[section26]||[]).filter(n=>!onlyNews26||fav(n.i)||fav(n.other))
+ const categories=['Grandes titulares','Mercado','Rendimiento','Lesiones','Contratos','Selecciones']
+ pageNews26=clamp(pageNews26,0,Math.max(0,Math.ceil(list.length/10)-1))
+ const start=10*pageNews26
+ return '<h2>Noticias de jugadores</h2><div class="bar"><select aria-label="Noticias de jugadores" onchange="section26=this.value;pageNews26=0;render()">'+categories.map(k=>op20(k,k,section26)).join('')+'</select><label><input type="checkbox" '+(onlyNews26?'checked':'')+' onchange="onlyNews26=this.checked;pageNews26=0;render()"> Solo favoritos</label></div>'+
+ (list.slice(start,start+10).map(n=>'<article><small>T'+n.s+' · '+date22(n.d)+' · '+esc(n.type)+'</small><p>'+tag20(esc(playerName(n.k)),'profile20('+Number(n.k)+')')+' '+esc(n.text)+'</p></article>').join('')||'<p>Sin novedades para este filtro desde la actualización.</p>')+
+ (start?tag20('Más recientes','pageNews26--;render()'):'')+(start+10<list.length?tag20('Ver anteriores','pageNews26++;render()'):'')
+}
+
+// No se añaden al diccionario histórico: setDerby conserva la fecha de activación.
+const researched26=[
+ [470,620,'Derbi de Lincolnshire'],[41,421,'Derbi de la M1'],[147,270,'Derbi de Hamburgo'],
+ [15,25,'Derbi del Rin'],[15,62,'Derbi del Rin'],[62,124,'Derbi del Rin'],[25,124,'Derbi del Rin'],
+ [207,209,'Atlantic Cup'],[234,329,'Cascadia Cup'],[180,329,'Cascadia Cup'],[311,369,'Texas Derby'],
+ [317,368,'Rocky Mountain Cup'],[178,233,'401 Derby'],[212,278,'California Clásico'],
+ [214,135,'Derby della Scala'],[331,390,'Derbi de Viena'],[420,461,'Derbi de Zúrich'],
+ [308,371,'Derbi de Estocolmo'],[371,434,'Derbi de Estocolmo'],[423,176,'Derbi de Yorkshire del Sur'],
+]
+const neighbors26=['Argentina Brasil','Argentina Chile','Brasil Colombia','España Portugal','España Francia','Francia Bélgica','Francia Alemania','Francia Italia','Francia Suiza','Bélgica Países Bajos','Alemania Países Bajos','Alemania Austria','Alemania Suiza','Alemania Dinamarca','Alemania Chequia','Alemania Polonia','Austria Chequia','Suiza Austria','Suiza Italia','Italia Austria','Chequia Polonia','Dinamarca Suecia','Suecia Noruega','Finlandia Suecia','Noruega Finlandia','Inglaterra Escocia','Inglaterra Gales','Irlanda Irlanda del Norte','Estados Unidos Canadá','Estados Unidos México','Grecia Turquía','Polonia Ucrania','Rusia China','Finlandia Rusia']
+function proposals26(){
+ const busy=new Set(),rows=[],known=(x,y)=>state.rivals?.[derbyKey(x,y)]||classicNames[derbyKey(x,y)]
+ for(const k of Object.keys({...classicNames,...state.rivals}))if(level(...k.split('-').map(Number),state.days.length))k.split('-').forEach(i=>busy.add(+i))
+ for(const [x,y,title] of researched26)if(!known(x,y)){rows.push([x,y,2,title]);busy.add(x);busy.add(y)}
+ const order=ids.slice().sort((x,y)=>stats[y].o-stats[x].o||x-y)
+ for(const max of [3,6,10,Infinity])for(const x of order){
+  if(busy.has(x))continue
+  const gap=y=>Math.abs(stats[x].o-stats[y].o)
+  const near=y=>neighbors26.includes(country(x)+' '+country(y))||neighbors26.includes(country(y)+' '+country(x))
+  const options=order.filter(y=>x!==y&&!known(x,y)&&gap(y)<=max&&(max===Infinity?country(x)!==country(y):country(x)===country(y)))
+  const rank=y=>gap(y)+(busy.has(y)?2:0)+(max===Infinity&&near(y)?-3:0)
+  const y=options.sort((i,j)=>rank(i)-rank(j)||i-j)[0]
+  if(y===undefined)continue
+  rows.push([x,y,max===Infinity?1:1.5,max===Infinity?'Internacional · 50 %':'Nacional · 75 %'])
+  busy.add(x);busy.add(y)
+ }
+ return rows
+}
+function rivalsPanel26(){
+ const rows=proposals26()
+ return '<details><summary>Clásicos documentados y rivales propuestos · '+rows.length+'</summary><p>Para clubes sin clásico se busca en el mismo país con brechas de hasta 3, 6 y 10 puntos. Después se priorizan países cercanos y nivel similar. Solo se aplica desde la fecha abierta si aceptás.</p>'+rows.map(([x,y,n,label])=>'<article><small>'+label+' · ±'+(n*2)+' de ánimo</small><p>'+club(x)+' × '+club(y)+'</p>'+tag20('Activar','setDerby('+x+','+y+','+n+')')+'</article>').join('')+'</details>'
+}

@@ -653,3 +653,546 @@ const sedesLUF={
  113876:[6500,"_Town Park",19,"Johan Sandahl",19],
  113948:[18555,"_Estadio de las Artes (Generic Stadium NG)",19,null,null],
 }
+
+// Denominaciones históricas independientes de aforo, obras y ediciones manuales.
+const nombresSedes26={
+ 241:"Camp Nou", // FC Barcelona
+ 21:"Allianz Arena", // FC Bayern München
+ 48:"Stadio San Paolo", // Napoli
+ 69:"Stade Louis II", // AS Monaco
+ 237:"Estádio José Alvalade", // Sporting CP
+ 39:"Stadio Atleti Azzurri d'Italia", // Atalanta
+ 54:"Stadio Olimpico Grande Torino", // Torino
+ 327:"Vodafone Park", // Beşiktaş JK
+ 100765:"RZD Arena", // FC Lokomotiv
+ 1819:"Stade Geoffroy-Guichard", // AS Saint-Étienne
+ 110374:"Stadio Artemio Franchi", // Fiorentina
+ 1837:"Stadio Luigi Ferraris", // Sampdoria
+ 65:"Stade Pierre-Mauroy", // Lille OSC
+ 325:"Türk Telekom Stadium", // Galatasaray SK
+ 326:"Şükrü Saracoğlu Stadium", // Fenerbahçe SK
+ 1876:"Monumental Antonio Vespucio Liberti", // River Plate
+ 1896:"Estádio Municipal de Braga", // Sporting Clube de Braga
+ 101014:"Başakşehir Fatih Terim Stadyumu", // Medipol Başakşehir FK
+ 1032:"Estadio BBVA", // Monterrey
+ 280:"Georgios Karaiskakis", // Olympiacos FC
+ 1842:"Sardegna Arena", // Cagliari
+ 55:"Stadio Friuli", // Udinese
+ 70:"Stade de la Mosson", // Montpellier HSC
+ 71:"Stade de la Beaujoire", // FC Nantes
+ 72:"Allianz Riviera", // OGC Nice
+ 74:"Roazhon Park", // Stade Rennais FC
+ 1629:"Arena do Grêmio", // Grêmio
+ 111974:"Mapei Stadium – Città del Tricolore", // Sassuolo
+ 393:"Toumba", // PAOK
+ 1970:"Estadio Universitario", // Tigres UANL
+ 101047:"NSC Olimpiyskiy", // Dynamo Kyiv
+ 189:"Stadio Renato Dall'Ara", // Bologna
+ 231:"Jan Breydel Stadium", // Club Brugge KV
+ 1035:"Mineirão", // Atlético Mineiro
+ 1048:"Beira-Rio", // Internacional
+ 59:"Matmut Atlantique", // FC Girondins de Bordeaux
+ 315:"VEB Arena", // PFC CSKA
+ 76:"Stade de la Meinau", // RC Strasbourg Alsace
+ 78:"Celtic Park", // Celtic
+ 1887:"Estádio D. Afonso Henriques", // Vitória SC
+ 379:"Stade Auguste Delaune", // Stade de Reims
+ 112791:"Stadio Paolo Mazza", // SPAL
+ 673:"Luminus Arena", // KRC Genk
+ 191:"Red Bull Arena", // FC Red Bull Salzburg
+ 110556:"Stadio Luigi Ferraris", // Genoa
+ 246:"De Kuip", // Feyenoord
+ 1530:"Stade Raymond Kopa", // Angers SCO
+ 266:"Eden Arena", // SK Slavia Praha
+ 1809:"Stadium Municipal", // Toulouse FC
+ 278:"Estadio Olímpico de Atenas", // AEK Athens
+ 1816:"Stade de la Licorne", // Amiens SC
+ 50:"Stadio Ennio Tardini", // Parma
+ 567:"Maracanã", // Fluminense
+ 568:"Mineirão", // Cruzeiro
+ 62:"Stade du Roudourou", // En Avant Guingamp
+ 86:"Ibrox Stadium", // Rangers FC
+ 896:"St. Jakob-Park", // FC Basel 1893
+ 192:"Stadio Marc'Antonio Bentegodi", // AC ChievoVerona
+ 224:"Stade des Costières", // Nîmes Olympique
+ 232:"Stade Maurice Dufrasne", // Standard de Liège
+ 517:"Estádio Nilton Santos", // Botafogo
+ 112139:"King Fahd International Stadium", // Al Nassr
+ 111657:"Stadio Benito Stirpe", // Frosinone
+ 110144:"Estadio Corona", // Santos Laguna
+ 110147:"Estadio Hidalgo", // Pachuca
+ 110406:"Brigadier General Estanislao López", // Colón
+ 1882:"Nemesio Díez", // Toluca
+ 111710:"Norberto \"Tito\" Tomaghello", // Defensa y Justicia
+ 1900:"Parque de Jogos Comendador Joaquim de Almeida Freitas", // Moreirense FC
+ 1903:"Stadion Galgenwaard", // FC Utrecht
+ 1906:"AFAS Stadion", // AZ Alkmaar
+ 110468:"Doosan Arena", // Viktoria Plzeň
+ 674:"Ghelamco Arena", // KAA Gent
+ 101026:"Bornova Stadium", // Göztepe SK
+ 436:"Şenol Güneş Sports Complex", // Trabzonspor
+ 459:"El Molinón – Enrique Castro Quini", // Real Sporting de Gijón
+ 210:"Stade Michel d’Ornano", // Stade Malherbe Caen
+ 1746:"Stadio Carlo Castellani", // Empoli
+ 211:"Stadion Maksimir", // Dinamo Zagreb
+ 229:"Constant Vanden Stock Stadium", // RSC Anderlecht
+ 230:"Bosuilstadion", // Royal Antwerp FC
+ 110569:"Stade Gaston Gérard", // Dijon FCO
+ 1013:"Pedro Bidegain", // San Lorenzo de Almagro
+ 113142:"Bahçeşehir Okulları Stadium", // Alanyaspor
+ 267:"Stadion Letná", // Sparta Praha
+ 1807:"Hillsborough Stadium", // Sheffield Wednesday
+ 1053:"Vila Belmiro", // Santos
+ 111651:"BMO Field", // Toronto FC
+ 819:"Parken", // FC København
+ 1843:"Stadio Renzo Barbera", // Palermo FC
+ 110395:"Ciudad de Lanús - Néstor Díaz Pérez", // Lanús
+ 1598:"Arena Fonte Nova", // Bahia
+ 1854:"Carlos Belmonte", // Albacete Balompié
+ 68:"Stade Saint-Symphorien", // FC Metz
+ 1880:"Estadio Akron", // Guadalajara
+ 91:"Pride Park Stadium", // Derby County
+ 1884:"Apostolos Nikolaidis", // Panathinaikos FC
+ 112476:"Arena Condá", // Chapecoense
+ 111711:"Tomás Adolfo Ducó", // Huracán
+ 1889:"Estádio Nacional do Jamor", // B-SAD
+ 1898:"Estádio do Bessa", // Boavista FC
+ 1909:"GelreDome", // Vitesse
+ 110975:"San Carlos de Apoquindo", // Universidad Católica
+ 112001:"Independência", // América Mineiro
+ 900:"Stade de Suisse", // BSC Young Boys
+ 110980:"Monumental David Arellano", // Colo-Colo
+ 112026:"Stadio Ciro Vigorito", // Benevento
+ 101020:"Kadir Has Stadium", // Kayserispor
+ 101033:"Konya Büyükşehir Stadium", // Konyaspor
+ 101037:"Yeni Rize Şehir Stadı", // Çaykur Rizespor
+ 687:"Mapfre Stadium", // Columbus Crew
+ 688:"Audi Field", // DC United
+ 1719:"Barradão", // Vitória
+ 696:"Children’s Mercy Park", // Sporting Kansas City
+ 110781:"Estadio León", // León
+ 206:"Stadio Marc'Antonio Bentegodi", // Hellas Verona FC
+ 111839:"Tianhe Stadium", // Guangzhou FC
+ 101088:"José Amalfitani", // Vélez Sarsfield
+ 742:"Büyüksehir Belediyesi Stadium", // Bursaspor
+ 744:"Estádio dos Arcos", // Rio Ave FC
+ 110827:"Carlos Tartiere", // Real Oviedo
+ 111339:"Recep Tayyip Erdoğan Stadium", // Kasımpaşa SK
+ 101100:"Atanasio Girardot", // Atlético Nacional
+ 101101:"Metropolitano Roberto Meléndez", // Junior FC
+ 1793:"Madejski Stadium", // Reading FC
+ 260:"Heliodoro Rodríguez López", // CD Tenerife
+ 518:"Estádio Municipal Eng. Manuel Branco Teixeira", // GD Chaves
+ 112134:"Talen Energy Stadium", // Philadelphia Union
+ 1801:"Deepdale", // Preston North End
+ 1039:"Arena da Baixada", // Club Athletico Paranaense
+ 101146:"Noevir Stadium Kobe", // Vissel Kobe
+ 111138:"Allianz Field", // Minnesota United FC
+ 111139:"Stade Saputo", // CF Montréal
+ 298:"Lerkendal Stadion", // Rosenborg BK
+ 111678:"Estadio Caliente", // Tijuana
+ 320:"Stadion", // Malmö FF
+ 110150:"La Corregidora", // Querétaro
+ 110152:"Estadio Cuauhtémoc", // Puebla FC
+ 88:"St Andrew's", // Birmingham City
+ 1881:"Olímpico Universitario", // Pumas UNAM
+ 111708:"Monumental José Fierro", // Atlético Tucumán
+ 111715:"José Dellagiovanna", // Tigre
+ 1893:"Estádio do Marítimo", // Marítimo
+ 113259:"Malatya Stadium", // Yeni Malatyaspor
+ 111730:"Todoroki Athletics Stadium", // Kawasaki Frontale
+ 1919:"Ashton Gate", // Bristol City
+ 111239:"Audi Sportpark", // FC Ingolstadt 04
+ 101007:"Eryaman Stadium", // MKE Ankaragücü
+ 15005:"Regenboogstadion", // SV Zulte Waregem
+ 670:"Stade du Pays de Charleroi", // Royal Charleroi Sporting Club
+ 1438:"Estádio de São Miguel", // Santa Clara
+ 160:"Ruhrstadion", // VfL Bochum 1848
+ 110502:"Merck-Stadion am Böllenfalltor", // SV Darmstadt 98
+ 680:"Stayen", // Sint-Truidense VV
+ 101041:"4 Eylül Stadium", // Sivasspor
+ 693:"Toyota Park", // Chicago Fire
+ 112828:"Yankee Stadium", // New York City FC
+ 190:"Stadio Mario Rigamonti", // Brescia
+ 199:"Stadio Renato Curi", // Perugia
+ 111048:"Vila Capanema", // Paraná
+ 111057:"Ilha do Retiro", // Sport Club do Recife
+ 100831:"Santo Domingo", // AD Alcorcón
+ 1516:"MCH Arena", // FC Midtjylland
+ 111340:"Akhisar Stadyumu", // Akhisar Belediyespor
+ 110831:"Anxo Carro", // CD Lugo
+ 244:"La Romareda", // Real Zaragoza
+ 110580:"Dr. Lisandro de la Torre", // Rosario Central
+ 110329:"Millerntor-Stadion", // FC St. Pauli
+ 1028:"Estadio Morelos", // Atlético Morelia
+ 112670:"Mario Alberto Kempes", // Talleres
+ 110373:"Stadio Arechi", // US Salernitana 1919
+ 112168:"Stadio San Vito-Gigi Marulla", // Cosenza
+ 10031:"Estádio Municipal de Portimão", // Portimonense SC
+ 111928:"Avaya Stadium", // San Jose Earthquakes
+ 111674:"King Fahd International Stadium", // Al Shabab
+ 110396:"Marcelo Bielsa", // Newell's Old Boys
+ 576:"Holstein-Stadion", // Holstein Kiel
+ 110404:"Florencio Sola", // CA Banfield
+ 111434:"Stadio Giovanni Zini", // Cremonese
+ 1871:"Stadion Wojska Polskiego", // Legia Warszawa
+ 110929:"FNB Stadium", // Kaizer Chiefs
+ 111706:"Malvinas Argentinas", // Godoy Cruz
+ 97:"The Den", // Millwall FC
+ 110178:"BWT-Stadion am Hardtwald", // SV Sandhausen
+ 1891:"Estádio da Madeira", // CD Nacional
+ 111716:"15 de Abril", // Club Atlético Unión
+ 111722:"Manuel Murillo Toro", // Deportes Tolima
+ 378:"Stade Francis-Le Blé", // Stade Brestois 29
+ 1915:"Noordlease Stadion", // FC Groningen
+ 1917:"DW Stadium", // Wigan Athletic
+ 111235:"Voith-Arena", // 1. FC Heidenheim 1846
+ 112516:"Estádio João Cardoso", // CD Tondela
+ 650:"Cars Jeans Stadion", // ADO Den Haag
+ 110734:"Stadio Ezio Scida", // Crotone
+ 111768:"Workers’ Stadium", // Beijing Guoan
+ 665:"Estádio do Bonfim", // Vitória FC
+ 666:"Estádio do Clube Desportivo das Aves", // CD Aves
+ 112540:"Shanghai Stadium", // Shanghai Port
+ 417:"Aker Stadion", // Molde FK
+ 682:"Versluys Arena", // KV Oostende
+ 111019:"Diego Armando Maradona", // Argentinos Juniors
+ 433:"Friends Arena", // AIK
+ 691:"Gillette Stadium", // New England Revolution
+ 15029:"Nacional Julio Martínez Prádanos", // Universidad de Chile
+ 695:"Toyota Stadium", // FC Dallas
+ 1473:"Ulsan Munsu Football Stadium", // Ulsan HD FC
+ 1477:"Jeonju World Cup Stadium", // Jeonbuk Hyundai Motors
+ 200:"Stadio Adriatico-Giovanni Cornacchia", // Pescara
+ 111575:"Saitama Stadium 2002", // Urawa Red Diamonds
+ 111065:"Rio Tinto Stadium", // Real Salt Lake
+ 101083:"Jorge Luis Hirschi", // Estudiantes de La Plata
+ 101084:"Juan Carmelo Zerillo", // Gimnasia y Esgrima La Plata
+ 477:"Los Pajaritos", // CD Numancia
+ 112606:"Orlando City Stadium", // Orlando City SC
+ 741:"Antalya Stadium", // Antalyaspor
+ 101102:"Estadio Deportivo Cali", // Deportivo Cali
+ 101103:"Atanasio Girardot", // Independiente Medellín
+ 101104:"El Campín", // Independiente Santa Fe
+ 100081:"Guldensporen Stadion", // KV Kortrijk
+ 101105:"El Campín", // Millonarios FC
+ 101114:"Estadio Jalisco", // Atlas FC
+ 254:"Allianz Stadion", // SK Rapid
+ 101121:"Estadio Victoria", // Necaxa
+ 3:"Ewood Park", // Blackburn Rovers
+ 4:"University of Bolton Stadium", // Bolton Wanderers
+ 269:"Brøndby Stadium", // Brøndby IF
+ 100634:"Polman Stadion", // Heracles Almelo
+ 101147:"Kashima Soccer Stadium", // Kashima Antlers
+ 101148:"Yanmar Stadium Nagai", // Cerezo Osaka
+ 101150:"Ajinomoto Stadium", // FC Tokyo
+ 543:"Continental Arena", // SSV Jahn Regensburg
+ 1825:"MSV-Arena", // MSV Duisburg
+ 10019:"Estádio Marcolino de Castro", // CD Feirense
+ 294:"Stade de l'Aube", // ESTAC Troyes
+ 1847:"Stadio Cino e Lillo Del Duca", // Ascoli
+ 57:"Stade de l'Abbé-Deschamps", // AJ Auxerre
+ 110911:"Stadio Pino Zaccheria", // Foggia
+ 64:"Stade Bollaert-Delelis", // RC Lens
+ 110912:"Stadio Euganeo", // Padova
+ 1861:"Estadio de los Juegos Mediterráneos", // UD Almería
+ 77:"Pittodrie Stadium", // Aberdeen
+ 82:"Rugby Park", // Kilmarnock
+ 110930:"Orlando Stadium", // Orlando Pirates
+ 347:"Stadio Via del Mare", // Lecce
+ 111707:"José María Minella", // CA Aldosivi
+ 94:"Portman Road", // Ipswich Town
+ 873:"Stadion Lecha", // Lech Poznań
+ 111724:"Jinan Olympic Sports Center", // Shandong Taishan
+ 1913:"Abe Lenstra Stadion", // SC Heerenveen
+ 111993:"Stadio Pier Cesare Tombolato", // Cittadella
+ 634:"Fortuna Sittard Stadion", // Fortuna Sittard
+ 1914:"MAC³PARK Stadion", // PEC Zwolle
+ 110741:"Stadio Alberto Picco", // Spezia
+ 112535:"Nicolás Chahuán Nazar", // Unión La Calera
+ 15019:"Nou Estadi de Tarragona", // Gimnàstic de Tarragona
+ 111022:"Julio César Villagra", // Belgrano de Córdoba
+ 110770:"Stade Tourbillon", // FC Sion
+ 694:"Dick’s Sporting Goods Park", // Colorado Rapids
+ 698:"BBVA Compass Stadium", // Houston Dynamo
+ 112578:"Alberto Grisales", // Águilas Doradas
+ 708:"Tele2 Arena", // Hammarby Fotboll
+ 111817:"Stade Charléty", // Paris FC
+ 111059:"Arena Castelão", // Ceará Sporting Club
+ 468:"Manuel Martínez Valero", // Elche CF
+ 469:"Francisco de la Hera", // Extremadura UD
+ 1750:"Jan Breydel Stadium", // Cercle Brugge KSV
+ 2007:"Daknamstadion", // KSC Lokeren Oost-Vlaanderen
+ 217:"Stade du Moustoir", // FC Lorient
+ 112092:"Toyota Stadium", // Nagoya Grampus
+ 2013:"Kehrweg Stadion", // AS Eupen
+ 101099:"Pascual Guerrero", // América de Cali
+ 749:"Kazım Karabekir Stadyumu", // Erzurumspor FK
+ 110066:"Cerro del Espino", // Rayo Majadahonda
+ 111091:"Stadion Energa Gdańsk", // Lechia Gdańsk
+ 110581:"Presbítero Bartolomé Grella", // Patronato
+ 503:"Rudolf-Harbig-Stadion", // Dynamo Dresden
+ 506:"Erzgebirgsstadion", // FC Erzgebirge Aue
+ 252:"Waldstadion Pasching", // LASK Linz
+ 110588:"MDCC-Arena", // 1. FC Magdeburg
+ 256:"Generali Arena", // FK Austria Wien
+ 1797:"New York Stadium", // Rotherham United
+ 113157:"Edion Stadium Hiroshima", // Sanfrecce Hiroshima
+ 112393:"King Abdullah Sport City Stadium", // Al Taawoun FC
+ 272:"Nature Energy Park", // Odense Boldklub
+ 1815:"Stade Gabriel Montpied", // Clermont Foot 63
+ 112408:"King Abdulaziz Sports City", // Al Wahda
+ 112409:"Stadio Sandro Cabassi", // Carpi
+ 1823:"Stade Marcel Picot", // AS Nancy Lorraine
+ 101151:"Nissan Stadium", // Yokohama F. Marinos
+ 111400:"Sydney Football Stadium", // Sydney FC
+ 100651:"Seacon Stadion – De Koel", // VVV-Venlo
+ 112429:"Yuexiushan Stadium", // Guangzhou City
+ 1844:"Stadio Armando Picchi", // Livorno
+ 112444:"Sapporo Dome", // Consadole Sapporo
+ 110145:"Luis Pirata Fuente", // CD Veracruz
+ 110913:"Freethiel Stadion", // Waasland-Beveren
+ 1867:"Nuevo Arcángel", // Córdoba CF
+ 80:"Tynecastle Park", // Hearts
+ 81:"Easter Road", // Hibernian
+ 112978:"Langfang Stadium", // Hebei FC
+ 89:"The Valley", // Charlton Athletic
+ 112992:"Alfonso López", // Atlético Bucaramanga
+ 111713:"Ingeniero Hilario Sánchez", // Club Atlético San Martín
+ 614:"Stade François Coty", // AC Ajaccio
+ 110955:"Hongkou Football Stadium", // Shanghai Shenhua
+ 111723:"Departamental Libertad", // Deportivo Pasto
+ 1904:"Rat Verlegh Stadion", // NAC Breda
+ 1907:"Koning Willem II Stadion", // Willem II
+ 110456:"Stade du Hainaut", // Valenciennes FC
+ 894:"Letzigrund", // FC Zürich
+ 1923:"Kenilworth Road", // Luton Town
+ 112523:"Metropolitano de Techo", // La Equidad
+ 1932:"Oakwell", // Barnsley
+ 112527:"La Independencia", // Patriotas Boyacá
+ 112533:"Regional Calvo y Bascuñán", // CD Antofagasta
+ 112534:"Ester Roa Rebolledo", // CD Universidad de Concepción
+ 919:"Brann Stadion", // SK Brann
+ 920:"Intility Arena", // Vålerenga Fotball
+ 110745:"Stadion Jagiellonii", // Jagiellonia Białystok
+ 165:"Sportpark Ronhof Thomas Sommer", // SpVgg Greuther Fürth
+ 1971:"Van Donge & De Roo Stadion", // Excelsior
+ 111035:"Estadio Universitario BUAP", // Lobos BUAP
+ 702:"Nya Parken", // IFK Norrköping
+ 710:"Tele2 Arena", // Djurgårdens IF
+ 111560:"Stade Le Canonnier", // Royal Excel Mouscron
+ 1738:"Stade Océane", // Le Havre AC
+ 205:"Stadio Pier Luigi Penzo", // Venezia
+ 209:"Merkur-Arena", // SK Sturm Graz
+ 982:"Seoul World Cup Stadium", // FC Seoul
+ 983:"Suwon World Cup Stadium", // Suwon Samsung Bluewings
+ 111327:"Estadio CAP", // CD Huachipato
+ 112096:"Prince Mohamed bin Fahd Stadium", // Al Ettifaq
+ 226:"Stade Auguste Bonal", // FC Sochaux-Montbéliard
+ 101106:"Palogrande", // Once Caldas
+ 112378:"Dalian Sports Center", // Dalian Professional
+ 112389:"King Salman Sport City Stadium", // Al Faisaly
+ 112391:"Prince Saud bin Jalawi Stadium", // Al Qadsiah FC
+ 112392:"King Abdullah Sport City Stadium", // Al Raed
+ 113160:"Best Amenity Stadium", // Sagan Tosu
+ 1805:"Stade des Alpes", // Grenoble Foot 38
+ 100628:"De Oude Meerdijk", // FC Emmen
+ 1813:"Stade René Gaillard", // Chamois Niortais FC
+ 101144:"Yamaha Stadium", // Júbilo Iwata
+ 101149:"IAI Stadium Nihondaira", // Shimizu S-Pulse
+ 112162:"Nanjing Olympic Sports Center", // Jiangsu FC
+ 111399:"Perth Oval", // Perth Glory
+ 1832:"Wildparkstadion", // Karlsruher SC
+ 10032:"Stadio Cornaredo", // FC Lugano
+ 820:"Aalborg Portland Park", // Aalborg Boldspilklub
+ 319:"Gamla Ullevi", // IFK Göteborg
+ 322:"Letzigrund", // Grasshopper Club Zürich
+ 112199:"Sarpsborg Stadion", // Sarpsborg 08 FF
+ 83:"Fir Park", // Motherwell FC
+ 111714:"La Ciudadela", // San Martín de Tucumán
+ 635:"De Vijverberg", // De Graafschap
+ 897:"Swissporarena", // FC Luzern
+ 110977:"Santa Laura – Universidad SEK", // Unión Española
+ 112531:"Tierra de Campeones", // Deportes Iquique
+ 110746:"Stadion im. Floriana Krygiera", // Pogoń Szczecin
+ 1949:"Glanford Park", // Scunthorpe United
+ 1951:"Kassam Stadium", // Oxford United
+ 113057:"King Salman Sport City Stadium", // Al Fayha
+ 167:"MSV-Arena", // KFC Uerdingen 05
+ 700:"Borås Arena", // IF Elfsborg
+ 1474:"Pohang Steel Yard", // Pohang Steelers
+ 1475:"Gwangyang Football Stadium", // Jeonnam Dragons
+ 112579:"Daniel Villa Zapata", // Alianza FC
+ 1478:"Jeju World Cup Stadium", // Jeju United FC
+ 711:"Bravida Arena", // BK Häcken
+ 111328:"Municipal de La Cisterna", // CD Palestino
+ 487:"Stadion an der Bremer Brücke", // VfL Osnabrück
+ 101097:"Bicentenario de La Florida", // Audax Italiano
+ 492:"BRITA-Arena", // SV Wehen Wiesbaden
+ 110316:"Stade Ange Casanova", // GFC Ajaccio
+ 111086:"Arena Gliwice", // Piast Gliwice
+ 112115:"Chuncheon Songam Sports Town", // Gangwon FC
+ 112116:"El Teniente", // CD O'Higgins
+ 1788:"Right to Dream Park", // FC Nordsjælland
+ 110597:"Hänsch-Arena", // SV Meppen
+ 1798:"Stadium MK", // Milton Keynes Dons
+ 112390:"Prince Abdullah bin Jalawi Stadium", // Al Fateh
+ 2055:"Gimcheon Stadium", // Gimcheon Sangmu FC
+ 2056:"DGB Daegu Bank Park", // Daegu FC
+ 1804:"Valley Parade", // Bradford City
+ 271:"Ceres Park", // Aarhus Gymnastikforening
+ 112655:"La Granja", // Curicó Unido
+ 27:"Ostseestadion", // FC Hansa Rostock
+ 113948:"Stade de la Méditerranée", // AS Béziers
+ 29:"Fritz-Walter-Stadion", // 1. FC Kaiserslautern
+ 1569:"Stadion im. Kazimierza Górskiego", // Wisła Płock
+ 111393:"Hindmarsh Stadium", // Adelaide United
+ 111397:"AAMI Park", // Melbourne Victory
+ 550:"Ostalb Arena", // VfR Aalen
+ 112427:"Western Sydney Stadium", // Western Sydney Wanderers
+ 113458:"Studenternas IP", // IK Sirius
+ 1596:"Idrottsparken", // GIF Sundsvall
+ 113219:"Prince Mohammed bin Abdulaziz Stadium", // Ohod Club
+ 113222:"Al-Hazem Club Stadium", // Al Hazem FC
+ 1873:"Stadion im. Henryka Reymana", // Wisła Kraków
+ 112983:"Haihe Education Park Stadium", // Tianjin Tianhai FC
+ 112224:"AAMI Park", // Melbourne City FC
+ 110197:"Flyeralarm Arena", // FC Würzburger Kickers
+ 112505:"Stadion im. Orła Białego", // Miedź Legnica
+ 127:"New Meadow", // Shrewsbury Town
+ 898:"kybunpark", // FC St.Gallen 1879
+ 112260:"Highbury Stadium", // Fleetwood Town
+ 1929:"Home Park", // Plymouth Argyle
+ 142:"Keepmoat Stadium", // Doncaster Rovers
+ 1938:"ABAX Stadium", // Peterborough United
+ 1940:"Field Mill", // Mansfield Town
+ 112276:"Stade de la Source", // US Orléans Loiret Football
+ 149:"Sincil Bank", // Lincoln City
+ 111766:"Westpac Stadium", // Wellington Phoenix
+ 110747:"Stadion im. Józefa Piłsudskiego", // Cracovia
+ 110749:"Stadion Zagłębia", // Zagłębie Lubin
+ 111774:"Tianjin Olympic Center Stadium", // Tianjin Jinmen Tiger
+ 15009:"Stadion Schnabelholz", // SC Rheindorf Altach
+ 1954:"Roots Hall", // Southend United
+ 420:"Stadion im. Ernesta Pohla", // Górnik Zabrze
+ 110500:"Eintracht-Stadion", // Eintracht Braunschweig
+ 172:"Sportpark Unterhaching", // SpVgg Unterhaching
+ 110765:"Incheon Football Stadium", // Incheon United FC
+ 1456:"Skagerak Arena", // Odds Ballklubb
+ 100804:"McDiarmid Park", // St Johnstone FC
+ 112836:"Yurtec Stadium Sendai", // Vegalta Sendai
+ 112584:"Sausalito", // CD Everton de Viña del Mar
+ 111821:"BSFZ-Arena", // Admira Wacker
+ 111822:"Lavanttal-Arena", // Wolfsberger AC
+ 212:"Stade Gaston Petit", // La Berrichonne de Châteauroux
+ 111588:"Changwon Football Center", // Gyeongnam FC
+ 111082:"Stadion GOSiR", // Arka Gdynia
+ 111092:"Stadion Wrocław", // Śląsk Wrocław
+ 1785:"Pappelstadion", // SV Mattersburg
+ 2045:"Tivoli-Neu", // FC Wacker Innsbruck
+ 110592:"Stadion Zwickau", // FSV Zwickau
+ 112903:"Jaraguay", // Jaguares de Córdoba
+ 1800:"Ricoh Arena", // Coventry City
+ 113161:"Shonan BMW Stadium Hiratsuka", // Shonan Bellmare
+ 1802:"Priestfield Stadium", // Gillingham
+ 1803:"Bescot Stadium", // Walsall
+ 531:"Preußenstadion", // SC Preußen Münster
+ 113173:"Jämtkraft Arena", // Östersunds FK
+ 101145:"Sankyo Frontier Kashiwa Stadium", // Kashiwa Reysol
+ 33:"Grünwalder Stadion", // TSV 1860 München
+ 111395:"Suncorp Stadium", // Brisbane Roar
+ 112165:"Chongqing Olympic Sports Center", // Chongqing Dangdai Lifan
+ 111398:"McDonald Jones Stadium", // Newcastle Jets
+ 299:"Åråsen Stadion", // Lillestrøm SK
+ 111660:"Nord Energi Arena", // Vendsyssel FF
+ 113459:"Kristiansund Stadion", // Kristiansund BK
+ 822:"Vejle Stadium", // Vejle Boldklub
+ 837:"Oriel Park", // Dundalk
+ 112709:"Germán Becker", // Deportes Temuco
+ 110169:"Südstadion", // SC Fortuna Köln
+ 112990:"Al-Batin Club Stadium", // Al Batin
+ 110700:"Sportpark am Lotter Kreuz", // Sportfreunde Lotte
+ 621:"Almondvale Stadium", // Livingston FC
+ 1926:"Bloomfield Road", // Blackpool FC
+ 1933:"Adams Park", // Wycombe Wanderers
+ 112526:"Polideportivo Sur", // Envigado
+ 1935:"Colchester Community Stadium", // Colchester United
+ 112528:"Guillermo Plazas Alcid", // Atlético Huila
+ 110482:"Erdgas Sportpark", // Hallescher FC
+ 917:"Nadderud Stadion", // Stabæk Fotball
+ 918:"Aspmyra Stadion", // FK Bodø/Glimt
+ 1945:"Gigg Lane", // Bury
+ 922:"Marienlyst Stadion", // Strømsgodset IF
+ 1439:"Guldfågeln Arena", // Kalmar FF
+ 418:"Alfheim Stadion", // Tromsø IL
+ 1955:"Spotland Stadium", // Rochdale
+ 111779:"Zhengzhou Hanghai Stadium", // Henan FC
+ 1445:"Blue Water Arena", // Esbjerg fB
+ 1447:"Sydbank Park", // Sønderjyske Fodbold
+ 15015:"Pirelli Stadium", // Burton Albion
+ 111273:"Stade Pierre Brisson", // Red Star FC
+ 1962:"Memorial Stadium", // Bristol Rovers
+ 435:"Stade de la Maladière", // Neuchâtel Xamax
+ 1715:"Stockhorn Arena", // FC Thun
+ 1463:"Haugesund Stadion", // FK Haugesund
+ 705:"Behrn Arena", // Örebro SK
+ 112075:"NV Arena", // SKN St. Pölten
+ 111083:"Suzuki Arena", // Korona Kielce
+ 1786:"BioNutria Park Randers", // Randers FC
+ 111379:"Mechatronik Arena", // SG Sonnenhof Großaspach
+ 111396:"Central Coast Stadium", // Central Coast Mariners
+ 112425:"DS Arena", // Hobro
+ 561:"The New Lawn", // Forest Green Rovers
+ 306:"Tallaght Stadium", // Shamrock Rovers
+ 112977:"Guiyang Olympic Sports Center", // Guizhou FC
+ 1920:"Boundary Park", // Oldham Athletic
+ 112259:"Plough Lane", // AFC Wimbledon
+ 143:"St James Park", // Exeter City
+ 1937:"Meadow Lane", // Notts County
+ 112537:"Beijing Fengtai Stadium", // Beijing Renhe
+ 162:"Stadion der Freundschaft", // FC Energie Cottbus
+ 1446:"CASA Arena Horsens", // AC Horsens
+ 180:"Dens Park", // Dundee FC
+ 1480:"Brunton Park", // Carlisle United
+ 15048:"Prenton Park", // Tranmere Rovers
+ 1757:"Komplett Arena", // Sandefjord Fotball
+ 2017:"Stadion Hartberg", // TSV Hartberg
+ 100325:"Telia 5G -areena", // HJK Helsinki
+ 110313:"Crown Ground", // Accrington Stanley
+ 111089:"Stadion Ludowy", // Zagłębie Sosnowiec
+ 110591:"Ernst-Abbe-Sportfeld", // FC Carl Zeiss Jena
+ 110890:"Broadfield Stadium", // Crawley Town
+ 112448:"Transcosmos Stadium Nagasaki", // V-Varen Nagasaki
+ 112200:"EXTRA Arena", // Ranheim Fotball
+ 92:"Blundell Park", // Grimsby Town
+ 112254:"Rodney Parade", // Newport County
+ 1928:"Vale Park", // Port Vale
+ 1930:"Sixfields Stadium", // Northampton Town
+ 1934:"County Ground", // Swindon Town
+ 1936:"Whaddon Road", // Cheltenham Town
+ 112019:"La Independencia", // Boyacá Chicó FC
+ 184:"New Douglas Park", // Hamilton Academical FC
+ 100805:"St Mirren Park", // St. Mirren
+ 1524:"Sør Arena", // IK Start
+ 110854:"Estadi Municipal de Reus", // CF Reus Deportiu
+ 346:"Huish Park", // Yeovil Town
+ 361:"Broadhall Way", // Stevenage
+ 111769:"Changchun Stadium", // Changchun Yatai
+ 422:"Turners Cross", // Cork City
+ 423:"Richmond Park", // St Patrick's Athletic FC
+ 1959:"Moss Rose", // Macclesfield Town
+ 703:"Vångavallen", // Trelleborgs FF
+ 112668:"Lucio Fariña Fernández", // San Luis de Quillota
+ 305:"Dalymount Park", // Bohemian FC
+ 112970:"Metropolitano Ciudad de Itagüí", // Leones FC
+ 111705:"Grimsta IP", // IF Brommapojkarna
+ 357:"Globe Arena", // Morecambe
+ 121:"Gresty Road", // Crewe Alexandra
+ 1944:"Abbey Stadium", // Cambridge United
+ 113876:"Gavlevallen", // Dalkurd FF
+ 563:"The Showgrounds", // Sligo Rovers
+ 445:"The Brandywell", // Derry City
+ 753:"RSC", // Waterford FC
+ 111285:"Markets Field", // Limerick FC
+ 838:"Carlisle Grounds", // Bray Wanderers
+}

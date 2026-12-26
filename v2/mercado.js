@@ -76,6 +76,7 @@ function updateStrength(i,old){
 }
 function discard(p,expired=false){
  if(pro().v26&&!expired&&p.i>=0&&p.years>0)money(p.i,-releaseFee26(p),'Indemnización · '+playerName(p.k),pro().j,'indemnizacion26')
+ if(pro().v26)headline26(p,"Contratos","queda libre tras salir de "+nameOf(p.i))
  unpin22(p.i,p.k);delete p.sale23;delete p.review22;delete p.cut22;delete p.yearsWanted22;delete p.renew;delete p.interest22
  const c=C(p.i);c.ids.splice(c.ids.indexOf(p.k),1)
  pro().deals.push([season(),pro().j,p.k,p.i,-1,0])
@@ -159,7 +160,7 @@ function offer(to,k,cost,swap=null,bonus=null,years=1){
  }else if(!possible(o))return false
  if(pro().v24){o.fecha24=yr().day;o.ventana24=early?nextWindow():special()?0:Math.floor(pro().j/30)*30}
  list.push(o)
- if(pro().v24)for(const [a,d] of [[p,to],[P()[swap],from]])if(a?.o>80)titular25(nameOf(d)+' presenta una oferta por '+playerName(a.k)+' · Global '+a.o)
+ if(pro().v24)for(const [a,d] of [[p,to],[P()[swap],from]])if(a&&pro().v26)headline26(a,"Mercado","recibió una oferta de "+nameOf(d),0,d);else if(a?.o>80)titular25(nameOf(d)+' presenta una oferta por '+playerName(a.k)+' · Global '+a.o)
  return true
 }
 function sellerRatio(to,p,starter,q){
@@ -190,6 +191,7 @@ function decide(o,accept,manual=false){
  const old=teamStrength(to),prev=from>=0?teamStrength(from):0
  if(pro().v24){llegada24(p,to,q);if(q)llegada24(q,from,p)}
  function move(a,i,v){
+  if(pro().v26)headline26(a,"Mercado","firmó con "+nameOf(i)+(a.i>=0?" desde "+nameOf(a.i):" como libre"),10+(a.i>=0?Math.abs(gap22(a.i,i)):0),i)
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
   if(a.i>=0){unpin22(a.i,a.k);let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
@@ -215,7 +217,7 @@ function decide(o,accept,manual=false){
  pro().deals[pro().deals.length-(q?2:1)].push(bonusOf(o),p.v)
  updateStrength(to,old)
  if(from>=0){money(from,cost,'Venta · '+playerName(k),pro().j,'pases');updateStrength(from,prev)}
- if(pro().v24){jerarquia24(to);if(from>=0)jerarquia24(from);o.firma24=yr().day;for(const a of [p,q])if(a?.o>80)titular25(playerName(a.k)+" firma con "+nameOf(a.i)+" · Global "+a.o)}
+ if(pro().v24){jerarquia24(to);if(from>=0)jerarquia24(from);o.firma24=yr().day;for(const a of [p,q])if(!pro().v26&&a?.o>80)titular25(playerName(a.k)+" firma con "+nameOf(a.i)+" · Global "+a.o)}
  o.status='Aceptada'
  for(const rival of pro().offers)if(rival.status==='Pendiente'&&(rival.k===k||rival.swap===k||q&&(rival.k===q.k||rival.swap===q.k)))rival.status='Rechazada'
  if(pro().tracked.includes(k)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))

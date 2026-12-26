@@ -262,7 +262,14 @@ with sync_playwright() as pw:
  const before=pos();grid.scrollLeft=900
  return row.children[2].textContent.includes('Global')&&row.lastChild.textContent.includes('Transferible')&&pos().every((x,n)=>Math.abs(x-before[n])<2)
  }""")
+ old.evaluate('go(39)')
+ assert old.locator('main h1').inner_text()=='Premios individuales'
+ old.locator('[aria-label="Ámbito de premios"]').select_option('L1')
+ assert old.locator('main h2').first.inner_text()=='División 1'
  old.evaluate('go(4)')
+ sections=old.locator('main').inner_text()
+ assert sections.index('Noticias de competiciones')<sections.index('Noticias de jugadores')
+ old.locator('select[aria-label="Noticias de jugadores"]').select_option('Contratos')
  old.locator('.notice23 summary').click()
  old.locator('.notice23').get_by_text('Ninguno',exact=True).click()
  old.get_by_text('Guardar selección',exact=True).click()

@@ -203,7 +203,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   const min=minutes.get(k)
   // Un suplente puede entrar y marcar en el 90 sin completar un minuto.
   if(!min&&!entered.has(k))continue
-  if(b.h){if(pro().v26)p.injury26=(p.injury26||0)+b.h;delete p.treated23;if(pro().v24&&p.o>80)titular25(playerName(k)+" · "+nameOf(i)+" · lesión de "+b.h+" días")}
+  if(b.h){if(pro().v26)p.injury26=(p.injury26||0)+b.h;delete p.treated23;if(pro().v26)headline26(p,"Lesiones","se lesionó en "+nameOf(i)+" · "+b.h+" días",b.h);else if(pro().v24&&p.o>80)titular25(playerName(k)+" · "+nameOf(i)+" · lesión de "+b.h+" días")}
   p.hurt=Math.max(p.hurt,b.h)
   p.yellow[t]=(p.yellow[t]||0)+b.y
   if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}
@@ -230,6 +230,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
    const l=p.learn[r]??=[0,0];l[0]+=min;l[1]+=min*mark
    if(l[0]>=900&&l[1]>=l[0]*6.5){p.extra.push(r);note20(fichas[k][1]+' aprendió a jugar de '+r+' en '+nameOf(i))}
   }
+  if(pro().v26&&(mark>=9||b.g>=3||b.a>=3))headline26(p,"Rendimiento","destacó con "+nameOf(i)+" · "+b.g+" goles, "+b.a+" asistencias · nota "+mark.toFixed(1),Math.max(0,diff)+b.g*3+b.a*2)
   results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h,positions.indexOf(r)])
  }
  return results

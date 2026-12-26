@@ -258,6 +258,7 @@ function renewContract22(p,y){
  const bill=annualFee22(p.v,y)
  if(C(p.i).cash<bill&&y>1){if(p.yearsWanted22)note20(playerName(p.k)+' · Renovación reducida a un año por falta de saldo');y=1}
  money(p.i,-annualFee22(p.v,y),'Renovación · '+playerName(p.k)+' · '+y+' año(s)',pro().j,'contrato')
+ if(pro().v26)headline26(p,"Contratos","renovó con "+nameOf(p.i)+" por "+y+" temporada(s)")
  p.years=y;p.next22=season()+1;delete p.yearsWanted22
  for(const o of pro().early)if(o.k===p.k&&o.status==='Pendiente')o.status='Vencida'
 }

@@ -132,10 +132,11 @@ function jugarN24(i,f,a,delta){
   if(!a&&r==='POR'&&min>=60)s[5]++
   if(r!=='POR'&&Math.random()<.003){p.ban.N=1;s[6]++}
   if(Math.random()<.07){s[7]++;if(s[7]%5===0)p.ban.N=(p.ban.N||0)+1}
-  if(r!=='POR'&&Math.random()<riesgo24(p)*min/90){p.hurt=randomInt(1,10);delete p.treated23;if(p.o>80)titular25(playerName(k)+" se lesiona con "+nNombre24(i)+" · "+p.hurt+" días")}
+  if(r!=='POR'&&Math.random()<riesgo24(p)*min/90){p.hurt=randomInt(1,10);delete p.treated23;if(pro().v26)headline26(p,"Lesiones","se lesionó con "+nNombre24(i)+" · "+p.hurt+" días",p.hurt);else if(p.o>80)titular25(playerName(k)+" se lesiona con "+nNombre24(i)+" · "+p.hurt+" días")}
   p.energy=Math.max(0,p.energy-gasto24(r,min));p.m=dec(clamp(p.m+3*Math.sign(f-a)+mark-6.5,0,100))
   p.period[0]+=min/2;p.period[1]+=mark*min/2;p.period[2]+=.5
   if(mark>=7.5&&delta>=4)p.period[3]+=.5
+  if(pro().v26&&(mark>=8.5||g>=2||ass>=2))headline26(p,"Selecciones","brilló con "+nNombre24(i)+" · "+g+" goles, "+ass+" asistencias · nota "+mark.toFixed(1),Math.max(0,delta)+g*3+ass*2)
   if(pro().v26){awardRow26('N',k,positions.indexOf(r),min,mark,delta,1,f>a?1:f===a?.5:0,i);const v=p.valuePeriod26??=[0,0,0,0];v[0]+=min/2;v[1]+=mark*min/2;v[2]+=.5}
  }
  addLeague(t,f,a)

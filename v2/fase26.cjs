@@ -36,6 +36,30 @@ function test(){
  assert(pending13.some(a=>a.x===x&&a.y===y))
  assert(Object.keys(pro().v26.award).some(k=>k.startsWith('L')))
  assert(!pro().v26.original['L-0-1'])
+ {
+ // Solo lectura, instantáneas por torneo y once sin duplicados.
+ const phase2=JSON.stringify(state),ranking=tableAwards26(null,'*')
+ assert.ok(ranking.count>100 && awardsPanel26().includes('BALÓN DE ORO'))
+ assert.equal(new Set(ranking.eleven.map(x=>x[1]?.k)).size,11)
+ assert.equal(ranking.eleven.filter(x=>x[1]).length,11)
+ assert.equal(ids.filter(i=>venueData(i)[1].startsWith('_')&&!nombresSedes26[teams[i][3]]).length,0)
+ assert.equal(venueName20(470),'Glanford Park');assert.equal(venueName20(421),'Kenilworth Road')
+ const suggestions=proposals26()
+ assert.ok(suggestions.some(([x,y])=>x===470&&y===620))
+ assert.equal(JSON.stringify(state),phase2)
+ const [u,v,l]=suggestions.find(x=>x[2]===1.5)
+ setDerby(u,v,l);assert.equal(level(u,v,state.days.length-1),0);assert.equal(level(u,v,state.days.length),1.5)
+ assert(!proposals26().some(([x,y])=>derbyKey(x,y)===derbyKey(u,v)))
+ const starPlayer=P()[ranking.prizes[0][1].k]
+ for(let j=0;j<2;j++)headline26(starPlayer,'Contratos','prueba de renovación',80)
+ assert.equal(pro().v26.feed.Contratos.filter(n=>n.text==='prueba de renovación').length,1)
+ archiveAwards26();const past=pro().v26.awardHistory.at(-1)
+ assert.deepEqual(tableAwards26(past,'*'),ranking)
+ persist13();restore(JSON.parse(JSON.stringify(state)))
+ assert.equal(level(u,v,state.days.length),1.5)
+ restore(JSON.parse(phase2))
+ console.log('OK · Fase 2: once, premios, archivo, sedes, titulares y rivalidades')
+ }
  // Migración a partir de una estructura anterior, con saldo y estadísticas intactos.
  persist13();const old=JSON.parse(JSON.stringify(state));delete old.pro.v26
  const ledger=JSON.stringify(old.pro.clubs.map(c=>c.ledger)),scores=JSON.stringify(old.days),before=old.pro.clubs.map(c=>c.cash)

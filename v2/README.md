@@ -272,3 +272,11 @@ La partida de 2.5.1 se abre en el mismo almacenamiento. La migración añade met
 * **Preparación de premios:** se conservan acumuladores compactos por competición y temporada desde la actualización, incluyendo minutos, nota, puesto, contexto y selección. El archivo previo no se completa con datos ficticios. La elección de premios y su presentación, noticias de jugadores, estadios y rivalidades corresponden a la Fase 2. Auditoría general, Fase 3.
 
 Pruebas: `fase26.cjs`, regresiones de versiones anteriores con `pruebas.cjs`, simulación de tres temporadas en `anual24.cjs` y comprobaciones de navegación/edición en `browser.py`.
+
+## 2.6.0 · Fase 2
+
+* Trayectoria → Premios individuales. Con el calendario anual activo, la pantalla calcula diez premios y el once ideal por división, torneo y en conjunto. Muestra los criterios y la fecha de cobertura. La renovación guarda los datos del cierre. Las distinciones no alteran contratos, dinero ni globales. El corte sub-22 y el mínimo del 25 % son criterios de esta versión.
+* Noticias prioriza las competiciones. Desde esta actualización se registran hasta 100 novedades por sección de jugadores y cinco titulares al día. Se puede filtrar por favoritos y abrir la ficha del protagonista.
+* [Estadios](SEDES.md) recoge las 539 sustituciones de nombres genéricos. Se mantiene el nombre elegido por el usuario. Se preservan las capacidades, las obras y los nombres de la base original. Los nombres históricos no pretenden reproducir los patrocinios de hoy.
+* Rivalidades permite activar individualmente clásicos y propuestas para equipos sin rival. Se preservan los clásicos del catálogo y las decisiones anteriores. Los cruces nacionales generados afectan el ánimo en ±3 y los internacionales en ±2 frente a ±4 del clásico importante. Las propuestas se recalculan según globales y países, sin reescribir fechas anteriores.
+* Referencias de clásicos: [MLS](https://www.mlssoccer.com/news/mls-rivalries-schedule), [derbis del Rin](https://www.bundesliga.com/en/bundesliga/news/rhine-derbies-explained-borussia-monchengladbach-cologne-bayer-leverkusen-17674), [norte de Alemania](https://www.bundesliga.com/en/bundesliga/news/hamburg-werder-bremen-a-history-of-the-nordderby-north-germany-19024/).
