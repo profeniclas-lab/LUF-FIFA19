@@ -549,17 +549,22 @@ function awardsPanel26(){
  return head+'<details><summary>Criterios de elección</summary><p>Nota ponderada por minutos, más 0,01 por punto de diferencia a favor del rival (hasta ±30), 0,05 por unidad extra de importancia y 0,10 por victoria o 0,05 por empate. Se promedian los ajustes por minuto. Desempate por minutos e ID. El equipo corresponde al último del torneo con más minutos.</p><p>Mínimo de '+data.minimum+' minutos (25 % del máximo), salvo goles y asistencias. En esos dos premios y en evolución desempata el puntaje. Revelación exige mejora y global inicial inferior a la mediana. La evolución es la de toda la temporada. El once usa el puesto más jugado y no repite jugadores.</p></details><div class="premios26">'+data.prizes.map(card).join('')+'</div><h2>Once ideal</h2><div class="premios26">'+data.eleven.map(card).join('')+'</div>'
 }
 
-let section26='Grandes titulares',pageNews26=0,onlyNews26=false
+let section26='Grandes titulares',pageNews26=0,onlyNews26=false,followingNews27=false
 function headline26(p,type,text,extra=0,other=-1){
  const a=pro()?.v26
  if(!a||!yr())return
  const i=p.i,day=yr().day,s=season(),weight=(p.o-60)*.7+(p.rol24||0)*2+Math.min(8,p.v/4000000)+(i>=0?(14-div(i))*.6:0)+extra
- const score=Math.round(weight+(fav(i)||fav(other)?15:0))
- if(score<15)return
+ const following=tracked27(p,other),score=Math.round(weight+(fav(i)||fav(other)?15:0)+(following?20:0))
+ if(score<15&&!following)return
  const feed=a.feed??={}
  const list=feed[type]??=[]
  if(list.some(n=>n.s===s&&n.d===day&&n.k===p.k&&n.text===text))return
- const item={s,d:day,k:p.k,i,other,text,score,type}
+ const item={s,d:day,k:p.k,i,other,text,score,type,...(following?{following27:true}:{})}
+ if(following){
+  const tracked=feed['Seguimiento']??=[]
+  tracked.unshift(item)
+  if(tracked.length>300)tracked.pop()
+ }
  list.unshift(item)
  if(list.length>100)list.pop()
  const top=feed['Grandes titulares']??=[]
@@ -572,11 +577,11 @@ function headline26(p,type,text,extra=0,other=-1){
  if(top.length>100)top.pop()
 }
 function newsPlayers26(){
- const list=(pro().v26.feed?.[section26]||[]).filter(n=>!onlyNews26||fav(n.i)||fav(n.other))
- const categories=['Grandes titulares','Mercado','Rendimiento','Lesiones','Contratos','Selecciones']
+ const list=(pro().v26.feed?.[section26]||[]).filter(n=>(!onlyNews26||fav(n.i)||fav(n.other))&&(!followingNews27||n.following27||tracked27(P()[n.k],n.other)))
+ const categories=['Grandes titulares','Seguimiento','Mercado','Rendimiento','Lesiones','Contratos','Selecciones']
  pageNews26=clamp(pageNews26,0,Math.max(0,Math.ceil(list.length/10)-1))
  const start=10*pageNews26
- return '<h2>Noticias de jugadores</h2><div class="bar"><select aria-label="Noticias de jugadores" onchange="section26=this.value;pageNews26=0;render()">'+categories.map(k=>op20(k,k,section26)).join('')+'</select><label><input type="checkbox" '+(onlyNews26?'checked':'')+' onchange="onlyNews26=this.checked;pageNews26=0;render()"> Solo favoritos</label></div>'+
+ return '<h2>Noticias de jugadores</h2><div class="bar"><select aria-label="Noticias de jugadores" onchange="section26=this.value;pageNews26=0;render()">'+categories.map(k=>op20(k,k,section26)).join('')+'</select><label><input type="checkbox" '+(onlyNews26?'checked':'')+' onchange="onlyNews26=this.checked;pageNews26=0;render()"> Solo favoritos</label><label><input type="checkbox" '+(followingNews27?'checked':'')+' onchange="followingNews27=this.checked;pageNews26=0;render()"> Solo jugadores seguidos</label></div>'+
  (list.slice(start,start+10).map(n=>'<article><small>T'+n.s+' · '+date22(n.d)+' · '+esc(n.type)+'</small><p>'+tag20(esc(playerName(n.k)),'profile20('+Number(n.k)+')')+' '+esc(n.text)+'</p></article>').join('')||'<p>Sin novedades para este filtro desde la actualización.</p>')+
  (start?tag20('Más recientes','pageNews26--;render()'):'')+(start+10<list.length?tag20('Ver anteriores','pageNews26++;render()'):'')
 }

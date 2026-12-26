@@ -2,7 +2,7 @@ const cash20=v=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'EUR',m
 let focus20=seedOrder[0],mode20='plantel',filter20='',page20=0,category20='Todos',record20=null
 const tag20=(label,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>'
 const op20=(n,v,active)=>'<option value="'+n+'" '+(active?'selected':'')+'>'+esc(String(v))+'</option>'
-const pick20=(items,active,r)=>items.map(k=>op20(k,pro().v24&&r?playerName(k)+' · '+P()[k].pos+' · Efectivo '+ovr(efectivo24(P()[k],r))+' · Energía '+fitEnergy23(P()[k])+'%':playerName(k)+' · '+P()[k].pos+' '+Math.round(P()[k].o),k===active)).join('')
+const pick20=(items,active,r)=>items.slice().sort((a,b)=>P()[b].o-P()[a].o||a-b).map(k=>op20(k,pro().v24&&r?playerName(k)+' · '+P()[k].pos+' · Global '+ovr(P()[k].o)+' · Efectivo '+ovr(efectivo24(P()[k],r))+' · Energía '+fitEnergy23(P()[k])+'%':playerName(k)+' · '+P()[k].pos+' · Global '+ovr(P()[k].o),k===active)).join('')
 const row20=(...args)=>'<tr>'+args.map(a=>'<td>'+a+'</td>').join('')+'</tr>'
 const change20=()=>{save();render()}
 const proLink=i=>(pro().v24?tag20('Dirección','focus20='+i+';go(30)'):'')+tag20('Plantel · '+C(i).ids.length,'focus20='+i+';go(26)','go')+tag20('Finanzas','focus20='+i+';go(28)')
@@ -36,7 +36,7 @@ const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
 function profile20(k){
  const p=P()[k]
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+(p.i>=0?tag20(crest(p.i)+place20(p.i),'playerClub251('+k+')','club playerClub251'):'Libre')+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
- (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p):'')+tag20(pro().tracked.includes(k)?'Dejar de seguir':'★ Seguir jugador','track20('+k+')')+
+ (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
  ((!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
@@ -192,7 +192,7 @@ function financeLedger(i){
  '<div class="parts20">'+byType.map(([key,n])=>'<div><small>'+key+'</small>'+signed20(n)+'</div>').join('')+'<div><small>Balance de temporada</small>'+signed20(total)+'</div></div>'+
  '<div class="bar"><select aria-label="Tipo de movimiento" onchange="ledgerFilter=this.value;ledgerPage=0;render()">'+op20('','Todos los movimientos',!ledgerFilter)+Object.entries(financeTypes).map(([k,n])=>op20(k,n,k===ledgerFilter)).join('')+'</select>'+
  (lastPage?tag20('←','ledgerPage--;render()')+' Página '+(ledgerPage+1)+' de '+(lastPage+1)+tag20('→','ledgerPage++;render()'):'')+'</div>'+
- (rows.length?table('J. de liga|Concepto y partido|Movimiento|Saldo',rows.slice(ledgerPage*50,ledgerPage*50+50).map(([s,j,l,v,w,type,gate])=>row20(j,esc(l)+(gate?'<br><small>'+number20(gate[0])+' / '+number20(gate[1])+' · '+number20(gate[3])+' % · '+cash20(gate[2])+' por entrada</small>':''),signed20(v),cash20(w))).join('')):'<article>Todavía no hay movimientos para esta selección.</article>')
+ (rows.length?table('Fecha|Concepto y partido|Movimiento|Saldo',rows.slice(ledgerPage*50,ledgerPage*50+50).map(([s,j,l,v,w,type,gate,count,day])=>row20(Number.isInteger(day)?date22(day):type==='saldo'||count?'Resumen anual':'— <small>J'+j+' · sin fecha</small>',esc(l)+(gate?'<br><small>'+number20(gate[0])+' / '+number20(gate[1])+' · '+number20(gate[3])+' % · '+cash20(gate[2])+' por entrada</small>':''),signed20(v),cash20(w))).join('')):'<article>Todavía no hay movimientos para esta selección.</article>')
 }
 function finance20(i){
  const c=C(i),books=valueSnapshot(),{pct,expense,solidarity,sponsor,net}=contract(i,books),{initial,goal}=sportTarget(i)
@@ -276,7 +276,7 @@ function search20(){
  a=a.filter(p=>insideRanges251(p))
  if(category20===cat[1])a=a.filter(p=>p.i<0)
  if(category20===cat[2])a=a.filter(p=>p.i>=0&&p.years===1)
- if(category20===cat[3])a=a.filter(p=>pro().tracked.includes(p.k))
+ if(category20===cat[3])a=a.filter(p=>tracked27(p))
  if(category20===cat[4])a=a.filter(p=>p.request)
  if(category20===cat[5])a=a.filter(p=>p.apps>=5).sort((p,r)=>(mark20(r)-r.o/30)-(mark20(p)-p.o/30))
  if(category20===cat[6])a=a.filter(p=>p.giant>0).sort((p,r)=>r.giant-p.giant)
@@ -652,10 +652,10 @@ function venueSource20(i){
 }
 function coach20(i){
  const c=C(i),k=c.dt.k
- return esc(c.coachName||coachName22(k))+' <small>· '+coachRating22(k)+' · Presión '+c.dt.run+'/9</small>'
+ return esc(c.coachName||coachName22(k))+' <small>· Global del DT '+coachRating22(k)+' · Presión '+c.dt.run+'/9</small>'
 }
 function clubData20(i){
- return '<p>DT · '+coach20(i)+' '+tag20('Entrenadores','focus20='+i+';go(33)')+'</p><p>'+venueName20(i)+' · '+number20(venue(i))+' localidades<br><small>'+venueSource20(i)+'</small></p>'+editClubLink(i)
+ return '<p>DT · '+coach20(i)+' '+tag20('Entrenadores','focus20='+i+';go(33)')+'</p><p>'+venueName20(i)+' · '+number20(venue(i))+' localidades<br><small>'+venueSource20(i)+'</small></p>'+editClubLink(i,false)
 }
 function byTournament20(p){
  const rows=Object.entries(tournamentNames20).map(([t,name])=>{

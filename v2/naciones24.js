@@ -136,7 +136,7 @@ function jugarN24(i,f,a,delta){
   p.energy=Math.max(0,p.energy-gasto24(r,min));p.m=dec(clamp(p.m+3*Math.sign(f-a)+mark-6.5,0,100))
   p.period[0]+=min/2;p.period[1]+=mark*min/2;p.period[2]+=.5
   if(mark>=7.5&&delta>=4)p.period[3]+=.5
-  if(pro().v26&&(mark>=8.5||g>=2||ass>=2))headline26(p,"Selecciones","brilló con "+nNombre24(i)+" · "+g+" goles, "+ass+" asistencias · nota "+mark.toFixed(1),Math.max(0,delta)+g*3+ass*2)
+  if(pro().v26&&(mark>=8.5||g>=2||ass>=2||tracked27(p)&&(mark>=8||g>=1||ass>=1)))headline26(p,"Selecciones","brilló con "+nNombre24(i)+" · "+g+" goles, "+ass+" asistencias · nota "+mark.toFixed(1),Math.max(0,delta)+g*3+ass*2)
   if(pro().v26){awardRow26('N',k,positions.indexOf(r),min,mark,delta,1,f>a?1:f===a?.5:0,i);const v=p.valuePeriod26??=[0,0,0,0];v[0]+=min/2;v[1]+=mark*min/2;v[2]+=.5}
  }
  addLeague(t,f,a)

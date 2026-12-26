@@ -190,3 +190,12 @@ En GitHub Pages, abrí Backup general → Conectar cuenta Google. Elegí la cuen
 ### LUF 2.6.0 — Fase 1
 
 Actualización compatible con partidas de 2.5.1: marcadores provisionales y oficiales en Mis clubes/ficha, modalidad FIFA por diferencia, rendimiento destacado de defensa y arqueros, mercado inteligente y contraofertas limitadas, revalorización por rendimiento, deuda sobre saldo negativo, refinanciación, indemnizaciones, objetivos y ventaja climática local. Brasil y Rusia se modelan por clima general nacional. Documentación: [reglamento y compatibilidad de la Fase 1](v2/README.md#luf-260--fase-1-reglamento-prospectivo). Premio individual, reorganización de noticias, nombres de estadios y rivalidades se reservan a Fase 2; auditoría final a Fase 3.
+
+### LUF 2.7.0 — Fase 1
+
+- Alineaciones y eventos: selectores ordenados por global general descendente; el efectivo de la posición sigue visible.
+- Ficha de club: global del DT identificado; estadio y rival de solo lectura en esta ficha (edición conservada en Finanzas).
+- Finanzas: la nueva columna Fecha muestra el día de calendario guardado en los nuevos movimientos. Los movimientos antiguos sin fecha y los resúmenes anuales conservan su referencia original; no se inventan fechas ni se modifica el saldo.
+- Análisis → Rendimiento de clubes: 651 clubes, todos los torneos de clubes, filtros por país, división, temporada, torneo, favoritos y Mis clubes, columnas ordenables, cantidades/porcentajes, goleadas de cuatro o más y penales como empate. Los puntos equivalentes se calculan sobre cinco posibles por encuentro, sin modificar las clasificaciones oficiales. Las temporadas anteriores conservan Liga y Copa si hay detalle archivado; desde esta versión, las otras competiciones se archivan también. Las coberturas parciales se identifican expresamente.
+- Noticias de jugadores: seguimiento automático según el plantel vigente de Mis clubes, independiente de las selecciones manuales. Incluye categoría Seguimiento y filtro de seguidos.
+- Sin cambios en la deuda, refinanciación, mercado o patrocinadores de la Fase 2. No se requiere reinicio de partida.

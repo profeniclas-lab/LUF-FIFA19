@@ -89,6 +89,8 @@ with sync_playwright() as pw:
  assert 'Estadio de prueba' in p.locator('main').inner_text()
  p.evaluate('openClub(focus20)')
  assert p.evaluate('coachName22(C(focus20).dt.k)')==coach
+ assert p.get_by_text('Editar estadio y rival',exact=True).count()==0
+ assert 'Global del DT' in p.locator('main').inner_text()
  p.evaluate('go(32)')
  p.select_option('#compareList0',index=1)
  p.select_option('#compareList1',index=1)
@@ -119,6 +121,8 @@ with sync_playwright() as pw:
  p.wait_for_selector('main h1')
  assert p.evaluate("C(focus20).venueName==='Estadio de prueba'")
  assert p.evaluate('coachName22(C(focus20).dt.k)')==coach
+ assert p.get_by_text('Editar estadio y rival',exact=True).count()==0
+ assert 'Global del DT' in p.locator('main').inner_text()
  assert not errors,errors
  print('LUF 2.2 · Ficha FIFA, navegación y restauración verificadas')
  # Aislar estas pruebas. Las tres pestañas comparten un origen y un IndexedDB.
@@ -262,6 +266,19 @@ with sync_playwright() as pw:
  const before=pos();grid.scrollLeft=900
  return row.children[2].textContent.includes('Global')&&row.lastChild.textContent.includes('Transferible')&&pos().every((x,n)=>Math.abs(x-before[n])<2)
  }""")
+ old.evaluate('go(40)')
+ assert old.locator('main h1').inner_text()=='Rendimiento de clubes'
+ assert old.locator('#performance27 tbody tr').count()==651
+ assert old.evaluate("document.querySelector('#performance27 thead th:last-child').textContent.includes('% Puntos')")
+ old.locator('select[aria-label="Competición"]').select_option('league')
+ old.locator('select[aria-label="División"]').select_option('1')
+ assert old.locator('#performance27 tbody tr').count()==51
+ old.locator('select[aria-label="División"]').select_option('0')
+ old.get_by_text('Solo favoritos',exact=True).click()
+ assert old.locator('#performance27 tbody tr').count()==160
+ old.get_by_text('Mostrar cantidades',exact=True).click()
+ old.locator('#performance27 th').filter(has_text='PJ').click()
+ assert old.locator('#performance27 th[aria-sort]').inner_text().startswith('PJ')
  old.evaluate('go(39)')
  assert old.locator('main h1').inner_text()=='Premios individuales'
  old.locator('[aria-label="Ámbito de premios"]').select_option('L1')

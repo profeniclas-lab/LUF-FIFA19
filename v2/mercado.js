@@ -37,7 +37,7 @@ function evolve(p,sector,j){
  }
  if(p.o>=p.cap&&!p.peak)p.peak=season()*3+j/30
  if(p.i>=0&&p.peak&&season()*3+j/30-p.peak>6&&p.o>65)p.o=dec(Math.max(65,before-randomInt(1,3)*.25))
- p.change=dec(p.o-before);if(p.change&&pro().tracked.includes(p.k))note20(playerName(p.k)+" · Global "+before+" → "+p.o);if(!pro().v24)p.moved=false;openValuation(p)
+ p.change=dec(p.o-before);if(p.change&&tracked27(p))note20(playerName(p.k)+" · Global "+before+" → "+p.o);if(!pro().v24)p.moved=false;openValuation(p)
 }
 function marketStart(j){
  const u=pro()
@@ -220,7 +220,7 @@ function decide(o,accept,manual=false){
  if(pro().v24){jerarquia24(to);if(from>=0)jerarquia24(from);o.firma24=yr().day;for(const a of [p,q])if(!pro().v26&&a?.o>80)titular25(playerName(a.k)+" firma con "+nameOf(a.i)+" · Global "+a.o)}
  o.status='Aceptada'
  for(const rival of pro().offers)if(rival.status==='Pendiente'&&(rival.k===k||rival.swap===k||q&&(rival.k===q.k||rival.swap===q.k)))rival.status='Rechazada'
- if(pro().tracked.includes(k)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))
+ if(tracked27(p,from)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))
 }
 function visibility(p){return (p.idealWindow||0)+(p.lastWindow||0)}
 function autoMarket(early=false){

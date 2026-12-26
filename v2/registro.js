@@ -168,9 +168,9 @@ function finishSelections(batches,t,d){
  }
 }
 
-function editClubLink(i){
+function editClubLink(i,editable=true){
  const r=C(i).archRival
- return '<p>Rival principal · '+(r>=0?place20(r):'Sin elegir')+'</p>'+tag20('Editar estadio y rival','editIdentity('+i+')','clubReturn20')
+ return '<p>Rival principal · '+(r>=0?place20(r):'Sin elegir')+'</p>'+ (editable?tag20('Editar estadio y rival','editIdentity('+i+')','clubReturn20'):'')
 }
 function editIdentity(i){
  const c=C(i),[capacity,name,year,coach]=venueData(i)

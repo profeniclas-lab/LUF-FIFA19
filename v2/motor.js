@@ -6,8 +6,12 @@ for(const i of ids){
  teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
 }
 pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores','Objetivos y comparador','Entrenadores','Liberados')
+pages[40]='Rendimiento de clubes'
 let rebuilding=false
 const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
+// El seguimiento manual permanece independiente de la pertenencia al plantel.
+const autoTrack27=(p,other=-1)=>!!pro().mis24?.some(i=>i===p.i||i===other)
+const tracked27=(p,other=-1)=>autoTrack27(p,other)||pro().tracked.includes(p.k)
 const randomInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[randomInt(0,a.length-1)]
 const sum=a=>a.reduce((t,x)=>t+x,0),avg=a=>sum(a)/(a.length||1),dec=x=>cents22(x)
 const basePay=d=>Math.round(200000/.9**(13-d)),cupPay=c=>200000*(c+1)
@@ -48,7 +52,7 @@ function validatePro(p){
 function note20(s){pro().news.unshift('T'+season()+' · J'+pro().j+' · '+s);pro().news.length=Math.min(150,pro().news.length)}
 function money(i,amount,label,j=pro().j,type="otros",gate=null){
  if(!amount)return
- const c=C(i);amount=Math.sign(amount)*Math.round(Math.abs(amount));c.cash+=amount;c.ledger.push([season(),j,label,amount,c.cash,type,...(gate?[gate]:[])])
+ const c=C(i);amount=Math.sign(amount)*Math.round(Math.abs(amount));c.cash+=amount;c.ledger.push(state.year23?[season(),j,label,amount,c.cash,type,gate,null,state.year23.day]:[season(),j,label,amount,c.cash,type,...(gate?[gate]:[])])
 }
 const fitEnergy23=p=>state.year23&&!closing23&&state.year23.phase!==3?Math.min(100,p.energy+(pro().v24&&!yr().ready&&plan23[yr().day]?.kind!=='N'?12:recharge23(p))):p.energy
 const fitScore=p=>p.o*.45+25*(p.last.length?avg(p.last):6.5)/10+.15*p.m+.05*fitEnergy23(p)
@@ -230,7 +234,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
    const l=p.learn[r]??=[0,0];l[0]+=min;l[1]+=min*mark
    if(l[0]>=900&&l[1]>=l[0]*6.5){p.extra.push(r);note20(fichas[k][1]+' aprendió a jugar de '+r+' en '+nameOf(i))}
   }
-  if(pro().v26&&(mark>=9||b.g>=3||b.a>=3))headline26(p,"Rendimiento","destacó con "+nameOf(i)+" · "+b.g+" goles, "+b.a+" asistencias · nota "+mark.toFixed(1),Math.max(0,diff)+b.g*3+b.a*2)
+  if(pro().v26&&(mark>=9||b.g>=3||b.a>=3||tracked27(p)&&(mark>=8||b.g>=1||b.a>=1)))headline26(p,"Rendimiento","destacó con "+nameOf(i)+" · "+b.g+" goles, "+b.a+" asistencias · nota "+mark.toFixed(1),Math.max(0,diff)+b.g*3+b.a*2)
   results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h,positions.indexOf(r)])
  }
  return results
