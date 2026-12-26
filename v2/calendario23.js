@@ -236,12 +236,16 @@ function step23(){
  const h=yr()
  if(h.phase===3){
   if(h.day===365)return startSeason()
+  // El día ya está cerrado: una oportunidad más, sin repetir los procesos diarios.
+  if(pro().v26)marketTick23(true)
   h.day++;h.phase=0;delete h.ready
   if(pro().v24&&monthEnds23.includes(h.day-1))convocar24()
  }else if(!h.phase){
   prepare23();h.phase=1
+  if(pro().v26)marketTick23(false)
  }else if(h.phase===1){
   scheduleScores23(true)
+  // Una respuesta por avance; las firmas esperan a que las actas estén cerradas.
   if(pro().v24||fixtures23(h.day).length||reservations23(h.day).length)marketTick23(false)
   h.phase=2
  }else{
@@ -253,6 +257,7 @@ function step23(){
    recover23();commitGames23()
    if(plan23[h.day].kind==='N')cerrarN24(plan23[h.day].d)
    if(pro().v24)progressVenues()
+   // leagueEnd procesa exactamente una oportunidad en la Liga (también al abrir/cerrar el mercado).
    if(!isLeague)marketTick23(true)
    if(sport||pro().v24)finish22(isLeague,true)
    else coachClose22()

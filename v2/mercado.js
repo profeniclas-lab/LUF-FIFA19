@@ -65,7 +65,7 @@ function marketStart(j){
  }
  u.offers=u.early
  u.early=[]
- if(state.year23)marketTick23(true,true);else settle()
+ if(state.year23)marketTick23(true,!u.v26);else settle()
  note20('Abrió el mercado. Se actualizaron los planteles y los valores.')
 }
 function updateStrength(i,old){
@@ -296,9 +296,10 @@ function leagueEnd(j){
   u.closing22=true
   try{
    if(state.year23){
-     if(openingPeriod)autoMarket()
-     marketTick23(true,openingPeriod?j===u.grace22:[34,64,94].includes(j))
-     if(openingPeriod&&j===u.grace22)for(let pass=0;pass<2;pass++){autoMarket();marketTick23(true,true)}
+     if(openingPeriod&&(!u.v26||j!==u.grace22))autoMarket()
+     // En el calendario actual no se encadenan varias respuestas en un solo cierre.
+     marketTick23(true,!u.v26&&(openingPeriod?j===u.grace22:[34,64,94].includes(j)))
+     if(!u.v26&&openingPeriod&&j===u.grace22)for(let pass=0;pass<2;pass++){autoMarket();marketTick23(true,true)}
     }
     else if(openingPeriod){for(let pass=0;pass<3;pass++){autoMarket();settle()}}
    else settle()

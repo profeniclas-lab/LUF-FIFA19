@@ -367,11 +367,37 @@ with sync_playwright() as pw:
  old.evaluate('leadersTournament20="N";go(31)')
  old.evaluate('go(0);browse23(plan23.findIndex(a=>a.kind==="N"))')
  assert old.locator('#games23 .pais24').count()>=180
+ # Disponibilidad según la lista del usuario, combinable con la búsqueda textual.
+ filt=old.get_by_role('combobox',name='Disponibilidad en FIFA 19')
+ for value in ('both','one','none','all'):
+  filt.select_option(value)
+  expected=old.evaluate('jornadaLun24[plan23[agendaDay23].d].filter(([x,y])=>matchesFifa24(x,y)).length')
+  assert old.locator('#games23 .pais24').count()==2*expected
+  assert filt.input_value()==value
+ filt.select_option('both')
+ old.get_by_role('searchbox',name='Buscar club o rival').fill('Estados Unidos')
+ expected=old.evaluate("jornadaLun24[plan23[agendaDay23].d].filter(([x,y])=>matchesFifa24(x,y)&&[x,y].some(i=>paises24[i][2]==='USA')).length")
+ assert old.locator('#games23 .pais24').count()==2*expected
+ old.get_by_role('searchbox',name='Buscar club o rival').fill('')
+ old.evaluate("abrirPais24(paises24.findIndex(p=>p[2]==='USA'))")
+ assert 'Disponible en FIFA 19 según tu lista' in old.locator('main .pitch').inner_text()
+ old.get_by_text('Partidos de Estados Unidos',exact=True).click()
+ old.get_by_role('combobox',name='Disponibilidad en FIFA 19').select_option('none')
+ assert 'No hay partidos' in old.locator('#paisMatches24').inner_text()
+ old.get_by_role('combobox',name='Disponibilidad en FIFA 19').select_option('one')
+ assert old.locator('#paisMatches24 button').count()>0
+ old.get_by_role('combobox',name='Disponibilidad en FIFA 19').select_option('all')
  old.evaluate('go(0);browse23(0)')
  old.wait_for_function('!pendingSaves && !working23')
+ # Dos clics mientras se guarda equivalen a un solo avance real.
+ old.evaluate("""async()=>{window.ticks2721=0;const original=marketTick26;marketTick26=(...args)=>{if(windowOpen())window.ticks2721++;return original(...args)};await Promise.all([advance23(),advance23()])}""")
+ assert old.evaluate('ticks2721===1 && yr().day===2 && yr().phase===1')
+ prior=old.evaluate('JSON.stringify(pro().offers)')
  old.reload()
  old.wait_for_function('storageReady && !pendingSaves')
  assert old.evaluate('pro().mis24.includes(1) && state.fav.length===160 && lun24().calls.length===1')
+ assert old.evaluate('yr().day===2 && yr().phase===1 && JSON.stringify(pro().offers)')==prior
+ print('LUF 2.7.0 Fase 2.1 · filtros FIFA, doble clic protegido y negociación preservada al recargar')
  assert not errors,errors
  print('LUF 2.4 · Reinicio, 160 favoritos, avance por etapas, guardado, columnas fijas y noticias')
  ctx.close()

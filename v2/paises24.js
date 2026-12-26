@@ -15,7 +15,7 @@ const paises24=[
 ["México", 77, "MEX", 2],
 ["Italia", 77, "ITA", 1],
 ["Croacia", 77, "CRO", 0],
-["Estados Unidos", 77, "USA", 0],
+["Estados Unidos", 77, "USA", 1],
 ["Japón", 76, "JPN", 0],
 ["Senegal", 75, "SEN", 0],
 ["Noruega", 74, "NOR", 2],

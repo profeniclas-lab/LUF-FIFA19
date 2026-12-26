@@ -172,6 +172,27 @@ function renovarN24(){
  l.groups=final.map((a,g)=>[...(g?final[g-1].slice(-15):[]),...a.slice(g?15:0,g<3?-15:undefined),...(g<3?final[g+1].slice(0,15):[])])
 }
 pages[36]='Liga Universal de Naciones';pages[37]='Mis clubes'
+// La bandera 2 conserva la prioridad de las selecciones favoritas; ambas banderas (1 y 2) son jugables.
+let fifaFilter24='all'
+const availableFifa24=i=>paises24[i][3]>0
+const fifaCount24=(x,y)=>Number(availableFifa24(x))+Number(availableFifa24(y))
+const matchesFifa24=(x,y,f=fifaFilter24)=>f==='both'?fifaCount24(x,y)===2:f==='one'?fifaCount24(x,y)>=1:f==='none'?fifaCount24(x,y)===0:true
+const fifaLabel24=(x,y)=>['Ninguna','Una','Ambas'][fifaCount24(x,y)]
+const fifaOptions24=[['all','Todos los partidos'],['both','Ambas selecciones disponibles en FIFA 19'],['one','Al menos una selección disponible'],['none','Ninguna selección disponible']]
+function fifaSelect24(scope){
+ return '<label>Disponibilidad en FIFA 19 <select aria-label="Disponibilidad en FIFA 19" onchange="fifaFilter24=this.value;'+(scope==null?'filterGames23()':'document.getElementById(\'paisMatches24\').innerHTML=nationMatches24('+scope+')')+'">'+fifaOptions24.map(([v,label])=>op20(v,label,v===fifaFilter24)).join('')+'</select></label>'
+}
+function nationMatches24(i){
+ const l=lun24(),rows=[]
+ for(const [day,v] of plan23.entries()){
+  if(v.kind!=='N')continue
+  const k=jornadaLun24[v.d].findIndex(a=>a.includes(i));if(k<0)continue
+  const [x,y]=jornadaLun24[v.d][k];if(!matchesFifa24(x,y))continue
+  const r=l.rounds[v.d]?.[k]
+  rows.push('<p>'+tag20(date22(day),'go(0);browse23('+day+')')+' '+esc(nNombre24(x))+' '+(r?r[0]+' – '+r[1]:'vs.')+' '+esc(nNombre24(y))+' · '+fifaLabel24(x,y)+'</p>')
+ }
+ return rows.length?'<p>'+rows.length+' partidos</p>'+rows.join(''):'<p>No hay partidos con este filtro.</p>'
+}
 const paisLink24=i=>'<button class="pais24" onclick="abrirPais24('+i+')"><img loading="lazy" width="23" height="18" alt="" src="https://api.fifa.com/api/v3/picture/flags-sq-2/'+paises24[i][2]+'"> '+esc(nNombre24(i))+(paises24[i][3]===2?' ★':'')+'</button>'
 function abrirPais24(i){
  selPais24=i;selDiv24=lun24().groups.findIndex(a=>a.includes(i));go(36)
@@ -190,12 +211,7 @@ function vistaN24(){
  return '<section class="pitch"><small>LIGA UNIVERSAL DE NACIONES · '+l.rounds.length+' / 55</small><h2>'+esc(country[0])+'</h2><div class="bar"><select aria-label="Elegir selección" onchange="abrirPais24(+this.value)">'+paises24.map((a,k)=>op20(k,a[0],k===i)).sort((a,b)=>a.split('>')[1].localeCompare(b.split('>')[1],'es')).join('')+'</select>'+upcoming+'</div><p>'+pool.length+' elegibles · 22 convocados · '+(country[3]?'Disponible en FIFA 19 según tu lista':'Simulación o resultado manual')+'</p></section>'+
  '<details><summary>Convocatoria de '+monthNames23[l.calls.length-1]+' · '+esc(country[0])+'</summary>'+table('Pos.|Jugador|Global|Energía|PJ|G|A|Estado',roster.map(k=>filaN24(k)).join(''))+'</details>'+
  '<details><summary>Todos los elegibles · '+pool.length+'</summary>'+table('Pos.|Jugador|Global|Energía|PJ|G|A|Estado',pick.map(k=>filaN24(k)).join(''))+'</details>'+
- '<details><summary>Partidos de '+esc(country[0])+'</summary>'+plan23.map((v,d)=>{
-  if(v.kind!=='N')return ''
-  const k=jornadaLun24[v.d].findIndex(a=>a.includes(i));if(k<0)return ''
-  const [x,y]=jornadaLun24[v.d][k],r=l.rounds[v.d]?.[k]
-  return '<p>'+tag20(date22(d),'go(0);browse23('+d+')')+' '+nNombre24(x)+' '+(r?r[0]+' – '+r[1]:'vs.')+' '+nNombre24(y)+'</p>'
- }).join('')+'</details>'+
+ '<details><summary>Partidos de '+esc(country[0])+'</summary>'+fifaSelect24(i)+'<div id="paisMatches24">'+nationMatches24(i)+'</div></details>'+
  '<div class="bar">'+l.groups.map((a,n)=>tag20('División '+(n+1),'abrirPais24('+a[0]+')',g===n?'go':'')).join('')+'</div><p>15 ascensos y 15 descensos donde corresponda. ★ Selecciones que marcaste para FIFA.</p>'+
  table('Pos.|Selección|Pts|PJ|G|E|P|GF|GC|Dif.|Global|Ánimo',rows)+(history?'<h2>Campeones</h2>'+table('T|D1|D2|D3|D4',history):'')
 }
@@ -206,11 +222,12 @@ function filaN24(k){
 function partidosN24(day){
  const d=plan23[day].d,l=lun24(),edit=day===yr().day&&yr().phase!==3
  const q=fold(agendaQuery23),a=jornadaLun24[d].map(([x,y],k)=>({x,y,k,div:l.groups.findIndex(a=>a.includes(x))+1}))
- return '<article><b>Naciones · Jornada '+(d+1)+'</b> '+tag20('Clasificaciones','go(36)')+'<p>★ Tus selecciones de FIFA aparecen primero. Los datos individuales se simulan al cierre.</p></article>'+
- table('Div.|Local|Marcador|Visitante|Acta',a.filter(({x,y})=>!q||fold(nNombre24(x)+' '+nNombre24(y)).includes(q)).sort((a,b)=>Math.max(paises24[b.x][3],paises24[b.y][3])-Math.max(paises24[a.x][3],paises24[a.y][3])).map(({x,y,k,div})=>{
+ const visible=a.filter(({x,y})=>matchesFifa24(x,y)&&(!q||fold(nNombre24(x)+' '+nNombre24(y)).includes(q))).sort((a,b)=>fifaCount24(b.x,b.y)-fifaCount24(a.x,a.y)||Math.max(paises24[b.x][3],paises24[b.y][3])-Math.max(paises24[a.x][3],paises24[a.y][3]))
+ return '<article><b>Naciones · Jornada '+(d+1)+'</b> '+tag20('Clasificaciones','go(36)')+'<p>★ Selecciones preferidas. Los datos individuales se simulan al cierre.</p><div class="bar">'+fifaSelect24(null)+'</div><p>'+visible.length+' de '+a.length+' partidos</p></article>'+
+ (visible.length?table('Div.|Local|Marcador|Visitante|Disponibilidad FIFA|Acta',visible.map(({x,y,k,div})=>{
   const r=l.rounds[d]?.[k]||(edit?l.scores[k]:null),s=r?r[0]+' – '+r[1]:'–'
-  return row20(div,paisLink24(x),edit?tag20(s+' ✎','editarN24('+k+')',r?.[2]?'go':''):s,paisLink24(y),l.rounds[d]?tag20('Ver','actaN24('+d+','+k+')'):r?.[2]?'FIFA':'')
- }).join(''))
+  return row20(div,paisLink24(x),edit?tag20(s+' ✎','editarN24('+k+')',r?.[2]?'go':''):s,paisLink24(y),fifaLabel24(x,y),l.rounds[d]?tag20('Ver','actaN24('+d+','+k+')'):r?.[2]?'FIFA':'')
+ }).join('')):'<article>No hay partidos con este filtro.</article>')
 }
 function editarN24(k){
  const h=yr(),v=plan23[h.day]
