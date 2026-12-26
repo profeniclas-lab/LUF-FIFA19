@@ -121,6 +121,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('main h1')
  assert p.evaluate("C(focus20).venueName==='Estadio de prueba'")
  assert p.evaluate('coachName22(C(focus20).dt.k)')==coach
+ p.evaluate('openClub(focus20)')
  assert p.get_by_text('Editar estadio y rival',exact=True).count()==0
  assert 'Global del DT' in p.locator('main').inner_text()
  assert not errors,errors
