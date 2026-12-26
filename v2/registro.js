@@ -47,7 +47,11 @@ function upgradeRecord(){
  for(const o of [...u.early,...u.offers]){
   if(!u.clubs[o.to]||o.from!==-1&&!u.clubs[o.from]||!P()[o.k]||o.swap!=null&&!P()[o.swap]||
      !Number.isSafeInteger(o.cost)||!['Pendiente','Aceptada','Rechazada','Vencida'].includes(o.status))throw Error('Propuesta inválida')
-  if(o.bonus!=null){
+  if(o.carry27!==undefined){
+   const terms=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isSafeInteger)&&a[0]>=1&&a[0]<=3&&a[1]>=0&&a[1]<=3&&a[2]>=1
+   if(o.carry27!==true||o.swap==null||o.from<0||!terms(o.terms27)||!terms(o.otherTerms27)||o.years22!==o.terms27[0]||
+      o.bonus!==0||o.otherBonus!==0||o.contract22!==0||o.otherContract22!==0||!Number.isSafeInteger(o.reference)||!Number.isSafeInteger(o.otherReference))throw Error('Intercambio con contrato vigente inválido')
+  }else if(o.bonus!=null){
    const rate=o.swap!=null?20:o.from<0?20:15
    const lo=Math.round(o.reference*rate/100),hi=Math.round(o.reference*rate*(o.swap!=null?1:2)/100)
    if(!Number.isSafeInteger(o.reference)||!Number.isSafeInteger(o.bonus)||o.bonus<lo||o.bonus>hi||

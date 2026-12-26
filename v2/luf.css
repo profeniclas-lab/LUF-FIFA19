@@ -215,3 +215,12 @@ button:disabled{opacity:.65;cursor:default}
 .performance27 td{font-variant-numeric:tabular-nums;white-space:nowrap}
 .performance27 .club{white-space:normal;text-align:left;max-width:calc(var(--club27) - 40px)}
 .performanceFilters27 label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+
+/* Búsqueda de intercambios con puestos y contratos vigentes. */
+.tradeFilters27 label{display:flex;gap:5px;flex-direction:column;min-width:130px;flex:1 1 155px}
+.tradeFilters27 select{max-width:100%;min-width:0}
+.tradeClub27{margin:.7rem 0}
+.tradeClub27 section{overflow:auto}
+.tradeClub27 td{vertical-align:middle}
+.tradeClub27 td small{display:block}
+.form21 [hidden]{display:none!important}

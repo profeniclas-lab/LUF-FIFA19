@@ -39,7 +39,7 @@ function profile20(k){
  (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
  ((!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
- '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
+ '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price,terms])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(terms?'<br>Contrato heredado · '+contractText27(terms):'')+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
  if(!box.open)box.showModal()
 }
 function track20(k){
@@ -66,8 +66,8 @@ function contractCell20(p){
 function playerColumns20(scout){
  return [['Pos.',positions20,null,1],nameColumn20,['Global',p=>p.o],...(scout?[
   ['Fichaje',p=>scout.get(p.k).chance,p=>{
-   const {chance,reason}=scout.get(p.k)
-   return (chance===null?'—':'<strong class="'+(chance>=70?'profit20':'')+'">'+chance+' %</strong>')+'<small>'+esc(reason)+'</small>'
+   const {chance,reason,blockedNow}=scout.get(p.k)
+   return (chance===null?'—':'<strong class="'+(chance>=70?'profit20':'')+'">'+chance+' %'+(blockedNow?' *':'')+'</strong>')+'<small>'+esc(reason)+'</small>'+(pro().v26&&P()[p.k].i!==focus20?tag20(C(focus20).targets.includes(p.k)?'✓ Objetivo':'Añadir objetivo','toggleTarget27('+p.k+')',C(focus20).targets.includes(p.k)?'on':''):'')
   }]]:[]),
   ['Club',currentClub20,null,1],['Edad',p=>p.age],['Cambio',p=>p.change],['Pot.',p=>p.cap],
   ['Ánimo',p=>p.m,p=>Math.round(p.m)],['Energía',p=>p.energy],...numbers20,
@@ -123,6 +123,7 @@ function pager20(total,leaders=false){
 }
 function renew20(k,v){
  const p=P()[k],n=+v
+ if(pro().v26&&(p.i<0||p.years!==1||![0,1,2,3,4].includes(n)))return
  if(n>=1&&n<=3&&C(p.i).cash<annualFee22(p.v,n)){alert('Saldo insuficiente para esa duración.');render();return}
  p.renew=n===0?undefined:n!==4
  if(p.renew)p.yearsWanted22=n
@@ -133,11 +134,11 @@ function settings20(i){
  return row20(club(i),cash20(C(i).cash),need(i),...['auto','accept'].map(a=>'<select onchange="C('+i+').'+a+'=this.value===\'1\';save()">'+op20(1,'Automático',C(i)[a])+op20(0,'Manual',!C(i)[a])+'</select>'))
 }
 function answer20(n,v){const o=pro().offers[n];if(v)o.approved=true;else o.status='Rechazada';change20()}
-function reglasPases25(){return '<details><summary>Primas y valoración de los fichajes</summary><p>El contrato suma un 5 % del valor previo por cada año firmado, también para libres e intercambios. '+(state.year23?'Los contratos vencen al abrir J30, J60 o J90. Cierre en J34, J64 o J94.':'Vencimientos al cierre del mercado en J34, J64 o J94.')+'</p><p>Libres · prima del 20 al 40 %. Su nuevo valor es cinco veces la prima. Si hay ofertas simultáneas se considera primero la mayor prima viable.</p><p>Compras · al pase se suma una prima del 15 al 30 %. El nuevo valor es el promedio del pase y la prima dividida por 0,15.</p><p>Intercambios · cada club paga el 20 % del valor recibido. Solo puede subir la valoración menor. Se promedia con el valor mayor ajustado por la compensación en dinero.</p></details>'}
+function reglasPases25(){return '<details><summary>Primas y valoración de los fichajes</summary><p>El contrato suma un 5 % del valor previo por cada año firmado en compras y libres.  '+(state.year23?'Los contratos vencen al abrir J30, J60 o J90. Cierre en J34, J64 o J94.':'Vencimientos al cierre del mercado en J34, J64 o J94.')+'</p><p>Libres · prima del 20 al 40 %. Su nuevo valor es cinco veces la prima. Si hay ofertas simultáneas se considera primero la mayor prima viable.</p><p>Compras · al pase se suma una prima del 15 al 30 %. El nuevo valor es el promedio del pase y la prima dividida por 0,15.</p><p>Intercambios · en LUF 2.7 se transfiere el contrato vigente con sus años restantes y vencimiento, sin prima ni coste de contrato nuevo. Los valores se mantienen y se puede negociar una compensación positiva o negativa. Las propuestas anteriores conservan sus condiciones.</p></details>'}
 function marketPanel(i){
  const u=pro(),c=C(i),clubs=[...new Set([i,...state.fav])]
  const offers=incoming=>offersTable21(clubs,incoming,false)
- return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?'Tres momentos para negociar con clubes. Los libres pasan directamente a la decisión del jugador. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.':'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','go(29)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Exportar cambios TSV','export20()')+'</article>'+
+ return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?'Tres momentos para negociar con clubes. Los libres pasan directamente a la decisión del jugador. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.':'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','searchRole20(&quot;&quot;)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Exportar cambios TSV','export20()')+'</article>'+
  reglasPases25()+
  earlyPanel21(clubs)+
  (windowOpen()||u.offers.length?'<h2>'+(windowOpen()?'Propuestas recibidas':'Último mercado · Recibidas')+' · Favoritos y club seleccionado</h2>'+offers(true)+'<h2>Propuestas enviadas</h2>'+offers(false):'')+
@@ -219,7 +220,7 @@ function finance20(i){
  '<p>El local recibe el 100 % en liga, 60 % en Copa y 70 % en Favoritos, Alternativa y Campeones. El visitante recibe el resto. En finales neutrales se divide por mitades.</p></details>'+
  '<details><summary>Patrocinio deportivo · Objetivo inicial '+initial+'º</summary><p>Plantel de referencia actual en la división · '+cash20(books.max[div(i)])+'. El importe definitivo se calcula al renovar, antes de los vencimientos.</p>'+
  '<p>Campeón 6 % · Ascenso del 2º al 5º 4 % · Demás ascensos 3 % · Otros puestos del 2º al 5º en primera 1 %.</p><p>'+(goal?'Si terminás '+goal+'º o mejor se suma un 2 %.':'El primer puesto inicial no se puede superar.')+' En Favoritos, Alternativa y Campeones se paga un cuarto de las tasas equivalentes. En Favoritos cuentan los grupos y el título reemplaza el premio de clasificación.</p>'+
- '<p>Copa · Cuartos 0,10 %, semifinal 0,15 %, final 0,20 % y título 0,40 %. Cada hito se paga sobre el plantel más caro del mundo.</p><p>Contra un rival al menos 12 puntos superior se cobra el 100 % del premio de victoria local por ganar o el 50 % por empatar. Se suman 25 % por marcar y 25 % por recibir hasta dos. Con más de 20 puntos se multiplica por 1,5 y con más de 30 por 2.</p><p>Patrocinio deportivo cobrado · '+cash20(c.sport22)+' de '+cash20(sportsLimit22)+' por temporada, sumando todos los torneos y primas por mérito.</p></details>'+
+ '<p>Copa · Cuartos 0,10 %, semifinal 0,15 %, final 0,20 % y título 0,40 %. Cada hito se paga sobre el plantel más caro del mundo.</p><p>En LUF 2.7, por vencer a un rival de 10 a menos de 20 puntos superior se cobra el 50 % del gasto propio del plantel por partido; desde 20, el 100 %. Se conservan los méritos por empatar, marcar y defender ante grandes rivales. Las incorporaciones de +5/+10/+15 puntos premian 5/10/15 % del valor previo del jugador, hasta cinco gastos de plantel por partido y sujeto al límite anual. Las condiciones de contratación no se relajan.</p><p>Patrocinio deportivo cobrado · '+cash20(c.sport22)+' de '+cash20(sportsLimit22)+' por temporada, sumando todos los torneos y primas por mérito.</p></details>'+
  '<details><summary>Premios por resultado y tarifas</summary><p>Victorias ante el top 4 (+75 %), en clásicos (+50 %) y por goleada (+30 %). Ante un rival superior en 4, 8 o 12 puntos se suma el 50 %, 100 % o 200 %. Favoritos, Alternativa y Campeones pagan la mitad.</p>'+
  table('Div.|Entrada|Victoria local|Victoria visitante|Empate visitante|Local en Favoritos, Alternativa o Campeones',ticketRates.map((price,d)=>row20(d+1,cash20(price),...[1,1.4,.4,.5].map(x=>cash20(basePay(d+1)*x)))).join(''))+
  table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details>'+financeLedger(i)+'</div>'
@@ -305,7 +306,7 @@ function search20(){
  '<p><strong>'+place20(focus20)+'</strong> · Global '+ovr(stats[focus20].o)+' · '+cash20(club.cash)+' · '+club.ids.length+' jugadores</p>'+
  '<details class="marketHelp20"><summary>'+(windowOpen()?'Mercado abierto · Estimación para una compra directa':'Mercado cerrado · Proyección con un cupo disponible')+'</summary>'+
  '<p>Se calcula el pase al precio sugerido según su rol en el club vendedor (valor de referencia en partidas clásicas), más la prima mínima del 15 %. Para un libre se usa la prima mínima del 20 %. En ambos casos se incluye un año del contrato al 5 %. Se revisan presupuesto, puestos protegidos, rivalidad y exigencias del vendedor. El interés depende del global, la posición que hace falta, la división, la clasificación, el avance en Copa y los resultados ante rivales fuertes.</p>'+
- '<p>Si el vendedor responde a mano, el porcentaje indica el interés del jugador si el club acepta. La estimación puede cambiar con el importe o un intercambio. Fuera de mercado se supone una vacante y los límites de operaciones renovados. La oferta real debe respetar todos los cupos.</p></details>'+
+ '<p>Si el vendedor responde a mano, el porcentaje indica el interés del jugador si el club acepta. La estimación puede cambiar con el importe o un intercambio. Fuera de mercado se supone una vacante y los límites de operaciones renovados. En LUF 2.7, si falta cupo, el porcentaje con asterisco es una estimación condicional para buscar objetivos futuros. No autoriza fichajes ahora. La oferta real debe respetar todos los cupos.</p></details>'+
  (a.length?pager20(a.length)+list20(a,false,scout):'<article>Sin coincidencias. Probá otra situación o cambiá la posibilidad de fichaje.</article>')
 }
 let leadersPage20=0,leadersTournament20='',leadersDivision20=0,leadersClub20=false
@@ -357,7 +358,7 @@ function technical20(i,s){
  (opening?'<p>Jornada '+opening+' · '+place20(i)+' · '+number20(youth.find(a=>a[0]===i)[1])+' puntos</p>'+table('Puesto|Club|Evolución hasta 23 años',youth.map(([k,v],n)=>row20(n+1,club(k),number20(v))).join('')):'<article>El primer informe de evolución de esta temporada aparece al cerrar la jornada 30.</article>')
 }
 function searchRole20(role){
- filter20=role;category20='Todos';chance20='';order20.search=['Fichaje',-1];page20=0;go(29)
+ filter20=role;category20='Todos';chance20='likely';ranges251=rangeFields251.map(()=>['','']);order20.search=['Global',-1];page20=0;go(29)
 }
 function proView(){
  const i=focus20

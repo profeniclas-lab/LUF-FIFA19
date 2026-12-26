@@ -6,7 +6,7 @@ for(const i of ids){
  teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
 }
 pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores','Objetivos y comparador','Entrenadores','Liberados')
-pages[40]='Rendimiento de clubes'
+pages[40]='Rendimiento de clubes';pages[41]='Buscar intercambios'
 let rebuilding=false
 const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
 // El seguimiento manual permanece independiente de la pertenencia al plantel.
@@ -127,7 +127,7 @@ function roundBegin(kind,d,games,scores){
    if(state.year23)challengeGame23(i,t,f,a,diff,win)
     if(t==='L'){c.games++;c.gf+=f;c.ga+=a}
    if(diff>=4&&f>=a)c.big+=f>a?1:.5
-   surprise22(i,j,diff,f,a,date)
+   surprise22(i,j,diff,f,a,date,contract(i,book).expense)
    money(i,-Math.round(coachValue22(c.dt.k)*.005),'DT · '+coachName22(c.dt.k),date,'tecnicos')
    coachGame22(i,j,f-a,diff,state.days.length)
    const rows=playTeam(i,t,f,a,diff,null,detail?.[n],key,n)

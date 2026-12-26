@@ -128,28 +128,35 @@ function swapPrices(first,other,cost){
 }
 const nextWindow=()=>[30,60,90].find(j=>j>pro().j)
 const mayPlan=p=>(!pro().v24||!p.moved)&&!windowOpen()&&!!nextWindow()&&p.i>=0&&p.sale23!==-1&&(p.years===1||p.sale23===1)
+const contractTerms27=p=>[p.years,p.window22,p.next22]
+const equalTerms27=(p,terms)=>Array.isArray(terms)&&contractTerms27(p).every((v,n)=>v===terms[n])
+const swapCarry27=o=>o.carry27===true
 function possible(o){
  const {to,from,k,swap,cost}=o,p=P()[k],q=P()[swap]
  return windowOpen()&&p.sale23!==-1&&q?.sale23!==-1&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
+  (!swapCarry27(o)||q&&equalTerms27(p,o.terms27)&&equalTerms27(q,o.otherTerms27))&&
   (totalOf(o)<=0||C(to).cash>=totalOf(o))&&(sellerNet(o)>=0||from>=0&&C(from).cash>=-sellerNet(o))&&
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
 function offer(to,k,cost,swap=null,bonus=null,years=1){
- if(![1,2,3].includes(years))return false
- const p=P()[k],from=p.i,early=!windowOpen()
+ const p=P()[k],from=p.i,early=!windowOpen(),carry=!!pro().v26&&swap!=null
+ if(!carry&&![1,2,3].includes(years))return false
  if(from===to||early&&(!mayPlan(p)||swap!=null)||from<0&&swap!=null)return false
  const [low,high]=feeRange(p)
  if(swap!=null){
   if(!P()[swap]||P()[swap].i!==to)return false
-  bonus=fee(p,20)
+  bonus=carry?0:fee(p,20)
  }
  else{
   bonus??=fee(p)
   if(!Number.isSafeInteger(bonus)||bonus<fee(p,low)||bonus>fee(p,high))return false
  }
  if(from<0)cost=0
- const o={to,k,from,cost,swap,bonus,reference:p.v,years22:years,contract22:annualFee22(p.v,years),status:'Pendiente'}
- if(swap!=null){o.otherReference=P()[swap].v;o.otherBonus=fee(P()[swap],20);o.otherContract22=annualFee22(P()[swap].v,years)}
+ const o={to,k,from,cost,swap,bonus,reference:p.v,years22:carry?p.years:years,contract22:carry?0:annualFee22(p.v,years),status:'Pendiente'}
+ if(swap!=null){
+  const q=P()[swap];o.otherReference=q.v;o.otherBonus=carry?0:fee(q,20);o.otherContract22=carry?0:annualFee22(q.v,years)
+  if(carry){o.carry27=true;o.terms27=contractTerms27(p);o.otherTerms27=contractTerms27(q)}
+ }
  const list=early?pro().early:pro().offers
  if(pro().v24&&(p.moved||list.filter(a=>a.to===to).length>=15))return false
  if(!Number.isSafeInteger(cost)||!Number.isSafeInteger(totalOf(o))||cost<0&&swap===null||
@@ -188,36 +195,40 @@ function decide(o,accept,manual=false){
   response=response&&cost+(q?.v||0)>=p.v*ratio
  }
  if(!response&&!o.agreed23){o.status='Rechazada';return}
- const old=teamStrength(to),prev=from>=0?teamStrength(from):0
+ const old=teamStrength(to),prev=from>=0?teamStrength(from):0,carry=swapCarry27(o)
+ // Premio sobre el valor y el global ANTES de la incorporación, no financia la oferta.
+ const signing=pro().v26?signingReward27(to,p):0,otherSigning=pro().v26&&q?signingReward27(from,q):0
  if(pro().v24){llegada24(p,to,q);if(q)llegada24(q,from,p)}
  function move(a,i,v){
-  if(pro().v26)headline26(a,"Mercado","firmó con "+nameOf(i)+(a.i>=0?" desde "+nameOf(a.i):" como libre"),10+(a.i>=0?Math.abs(gap22(a.i,i)):0),i)
+  if(pro().v26)headline26(a,"Mercado",(carry?"se incorporó con contrato vigente a ":"firmó con ")+nameOf(i)+(a.i>=0?" desde "+nameOf(a.i):" como libre"),10+(a.i>=0?Math.abs(gap22(a.i,i)):0),i)
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
   if(a.i>=0){unpin22(a.i,a.k);let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
-  C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;a.years=o.years22||1;a.request=false;a.idle=0;if(!pro().v24)a.m=55
-  a.window22=pro().v24&&special()?0:Math.max(1,Math.floor(pro().j/30));a.next22=season()+1;a.idleGames22=0
+  C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;if(!carry)a.years=o.years22||1;a.request=false;a.idle=0;if(!pro().v24)a.m=55
+  if(!carry){a.window22=pro().v24&&special()?0:Math.max(1,Math.floor(pro().j/30));a.next22=season()+1}a.idleGames22=0
   delete a.sale23;delete a.renew;delete a.yearsWanted22;delete a.cut22;delete a.review22;delete a.interest22
-  money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
+  if(!carry)money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
  }
  move(p,to,purchaseOf(o));if(q)move(q,from,-cost)
- if(from>=0)money(to,-cost,'Pase · '+playerName(k),pro().j,'pases')
+ if(from>=0)money(to,-cost,(carry?'Compensación de intercambio · ':'Pase · ')+playerName(k),pro().j,'pases')
  money(to,-bonusOf(o),'Prima · '+playerName(k),pro().j,'primas')
  if(o.bonus!=null){
   if(q){
    money(from,-o.otherBonus,'Prima · '+playerName(q.k),pro().j,'primas')
-   const values=swapPrices(p.v,q.v,cost)
+   if(!carry){const values=swapPrices(p.v,q.v,cost)
    if(values[0]!==p.v)entryPrice(p,values[0])
-   if(values[1]!==q.v)entryPrice(q,values[1])
+   if(values[1]!==q.v)entryPrice(q,values[1])}
    o.otherValue=q.v
-   pro().deals.at(-1).push(o.otherBonus,q.v)
+   pro().deals.at(-1).push(o.otherBonus,q.v,...(carry?[o.otherTerms27.slice()]:[]))
   }else entryPrice(p,directPrice(from<0,cost,o.bonus))
  }
  o.newValue=p.v
- pro().deals[pro().deals.length-(q?2:1)].push(bonusOf(o),p.v)
+ pro().deals[pro().deals.length-(q?2:1)].push(bonusOf(o),p.v,...(carry?[o.terms27.slice()]:[]))
  updateStrength(to,old)
- if(from>=0){money(from,cost,'Venta · '+playerName(k),pro().j,'pases');updateStrength(from,prev)}
+ if(from>=0){money(from,cost,(carry?'Compensación de intercambio · ':'Venta · ')+playerName(k),pro().j,'pases');updateStrength(from,prev)}
  if(pro().v24){jerarquia24(to);if(from>=0)jerarquia24(from);o.firma24=yr().day;for(const a of [p,q])if(!pro().v26&&a?.o>80)titular25(playerName(a.k)+" firma con "+nameOf(a.i)+" · Global "+a.o)}
+ if(signing)sports22(to,signing,'Patrocinio · Incorporación destacada · '+playerName(k),pro().j)
+ if(otherSigning)sports22(from,otherSigning,'Patrocinio · Incorporación destacada · '+playerName(q.k),pro().j)
  o.status='Aceptada'
  for(const rival of pro().offers)if(rival.status==='Pendiente'&&(rival.k===k||rival.swap===k||q&&(rival.k===q.k||rival.swap===q.k)))rival.status='Rechazada'
  if(tracked27(p,from)||fav(to)||fav(from)||p.o>=82)note20(playerName(k)+' se incorpora a '+nameOf(to))
@@ -329,10 +340,18 @@ function annual(){
 
 // Probabilidad condicional de compra directa. Una consulta no consume azar ni
 // cambia el mercado. En cada búsqueda se reutilizan los cálculos de cada club.
+function arrivalBlock27(to,p,projected,proposalCount=pro().offers.filter(o=>o.to===to).length){
+ const c=C(to),reasons=[]
+ if(c.ids.length>=35)reasons.push('plantel completo')
+ if(!projected&&c.buy>=4&&!(special()&&c.ids.length<18))reasons.push('límite de altas')
+ if(!projected&&proposalCount>=15)reasons.push('límite de propuestas')
+ if(p.pos==='POR'&&squad(to).filter(a=>a.pos==='POR').length>=3)reasons.push('cupo de arqueros')
+ return reasons.join(', ')
+}
 function scoutingContext(to){
  const projected=!windowOpen(),standings=projected?[]:pro().standings
  if(projected)for(let d=1;d<=13;d++)rank(d).forEach((i,n)=>standings[i]=n+1)
- const roles=[],starters=[],sent=new Set(pro().offers.filter(o=>o.to===to).map(o=>o.k))
+ const roles=[],starters=[],proposals=pro().offers.filter(o=>o.to===to),sent=new Set(proposals.map(o=>o.k))
  const context={standings,role:i=>roles[i]??=need(i)}
  return p=>{
   const from=p.i
@@ -343,7 +362,8 @@ function scoutingContext(to){
   if(pro().v24&&p.moved)return blocked("Ya se incorporó esta temporada")
   if(!projected&&(p.moved||sent.has(p.k)))return blocked(p.moved?'Ya cambió de club':'Ya hay una oferta')
   if(C(to).cash<(pro().v26&&from>=0?candidatePrice26(to,p)+fee(p)+annualFee22(p.v):signingCost(p)))return blocked('Falta presupuesto')
-  if(!eligible(to,null,p,projected))return blocked('Sin cupo de llegada')
+  const restriction=pro().v26?arrivalBlock27(to,p,projected,proposals.length):''
+  if(!eligible(to,null,p,projected)&&!restriction)return blocked('Sin cupo de llegada')
   if(from>=0){
    if(!eligible(from,p,null,projected))return blocked('Salida protegida')
    const xi=starters[from]??=new Set(lineup(from,'L'))
@@ -352,6 +372,7 @@ function scoutingContext(to){
   const margin=interestMargin(to,p,context)
   // El motor elige uno de los 22 enteros de -9 a +12 con la misma probabilidad.
   const chance=Math.round(100*clamp(13-Math.ceil(-margin),0,22)/22)
-  return {chance,reason:!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima mínima':pro().v26?'Pase sugerido y prima mínima':'Pase y prima mínima'}
+  const reason=!chance?'Sin interés':from>=0&&!C(from).accept?'Sujeto a decisión manual':from<0?'Con prima mínima':pro().v26?'Pase sugerido y prima mínima':'Pase y prima mínima'
+  return {chance,reason:restriction&&chance?'Condicional · '+restriction+' · objetivo futuro':reason,...(restriction?{blockedNow:true,restriction}:{})}
  }
 }

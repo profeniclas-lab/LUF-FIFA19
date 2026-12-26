@@ -66,30 +66,40 @@ function targetsPanel(i){
  const c=C(i),assess=scoutingContext(i)
  const list=c.targets.map(k=>{
   const p=P()[k],v=assess(p)
-  return row20(who(k),p.pos,place20(p.i),p.o,p.cap,p.i>=0?p.years:'Libre',cash20(p.v),cash20(signingCost(p)),v.chance===null?'—':v.chance+' %',tag20('Comparar','selectCompare('+k+')')+tag20('Quitar','removeTarget('+k+')'))
+  return row20(who(k),p.pos,place20(p.i),p.o,p.cap,p.i>=0?p.years:'Libre',cash20(p.v),cash20(signingCost(p)),v.chance===null?'—':v.chance+' %'+(v.blockedNow?' *<br><small>'+esc(v.reason)+'</small>':''),tag20('Comparar','selectCompare('+k+')')+tag20('Quitar','removeTarget('+k+')'))
  }).join('')
  const inputs=[0,1].map(n=>'<div class="form21"><label>Jugador '+(n+1)+'<input type="search" placeholder="Nombre, club o ID FIFA" value="'+esc(lookup21[n])+'" oninput="filterCompare('+n+',this.value)"></label>'+
  '<select id="compareList'+n+'" aria-label="Elegir jugador '+(n+1)+'" onchange="comparison21['+n+']=this.value===\'\'?null:+this.value;render()">'+optionsCompare(n)+'</select></div>').join('')
- return '<div class="bar"><h2>Objetivos de '+place20(i)+' · '+c.targets.length+'</h2>'+tag20('Buscar jugadores','go(29)','go')+'</div>'+
+ return '<div class="bar"><h2>Objetivos de '+place20(i)+' · '+c.targets.length+'</h2>'+tag20('Buscar jugadores','searchRole20(&quot;&quot;)','go')+(pro().v26?tag20('Buscar intercambios','go(41)'):'')+'</div>'+
  '<p>Agregá jugadores desde su ficha. La lista es privada de este club y se mantiene al cambiar de temporada. Marcar un objetivo no envía una oferta.</p>'+
  (list?table('Jugador|Pos.|Club|Global|Pot.|Contrato|Valor|Costo estimado|Probabilidad|Acciones',list):'')+
  '<div class="bar"><h2>Comparador</h2>'+tag20('Limpiar','comparison21=[null,null];lookup21=[\'\',\'\'];render()')+'</div><div class="duo">'+inputs+'</div>'+compareTable()
+}
+function toggleTarget27(k){
+ const c=C(focus20)
+ if(P()[k]?.i===focus20||!P()[k])return
+ c.targets=c.targets.includes(k)?c.targets.filter(j=>j!==k):[...c.targets,k]
+ change20()
 }
 function removeTarget(k){
  const c=C(focus20)
  c.targets=c.targets.filter(v=>v!==k);change20()
 }
 
-function bid20(k){
+function contractText27(terms){
+ const [years,window,next]=terms
+ return years+' año(s) · vence '+(window===0?'Inicio':'J'+window*30)+' / T'+(next+years-1)
+}
+function bid20(k,preferredSwap=null){
  const i=focus20,p=P()[k],free=p.i<0,plan=mayPlan(p),[lo,hi]=feeRange(p)
- const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>!pro().v24||!P()[k].moved))+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
+ const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>(!pro().v24||!P()[k].moved)&&P()[k].sale23!==-1),preferredSwap)+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
  box.innerHTML='<form class="form21" id="offer21"><small>'+(plan?'PROPUESTA ANTICIPADA · J'+nextWindow():'MERCADO ABIERTO')+'</small><h2>'+esc(playerName(k))+'</h2>'+
  '<p>'+place20(p.i)+' → '+place20(i)+'<br>Valor '+cash20(p.v)+' · Saldo '+cash20(C(i).cash)+'</p>'+(pro().v26&&!free?'<p>Rol del vendedor: '+nivel24[p.rol24??0]+' · Pase mínimo estimado '+cash20(Math.round(p.v*priceRatio26(i,p,null)))+' · Podés ofertar más. Una contraoferta del vendedor y una segunda propuesta final.</p>':'')+
  (plan?'<p>La oferta se evalúa al abrir el próximo mercado. En ese momento se comprueban saldo, cupos y autorizaciones. Los importes de tu oferta quedan fijos.</p>':'')+
  (free?'':'<label id="priceLabel21"><span id="caption21">Precio del pase · EUR</span><input required type="number" step="1" id="bid" min="0" value="'+(pro().v26?candidatePrice26(i,p):p.v)+'"></label>')+swap+
  '<div id="bonusGroup21"><label>Prima al jugador · EUR ('+lo+'–'+hi+' %)<input type="number" step="1" required id="bonus21" min="'+fee(p)+'" max="'+fee(p,hi)+'" value="'+fee(p)+'"></label>'+
  '<div class="bar">'+[lo,(lo+hi)/2,hi].map(rate=>'<button type="button" onclick="setBonus21('+k+','+rate+')">'+number20(rate)+' %</button>').join('')+'</div></div>'+
- '<label>Contrato · 5 % por año<select id="years22"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option></select></label>'+
+ '<label id="contractGroup27">Contrato · 5 % por año<select id="years22"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option></select></label>'+
  '<div class="quote21" id="quote21" aria-live="polite"></div><div class="bar"><button id="confirmBid21" class="go">Enviar propuesta</button><button type="button" onclick="box.close()">Cancelar</button></div></form>'
  const form=$('offer21')
  form.oninput=()=>quote21(k)
@@ -98,6 +108,7 @@ function bid20(k){
   quote21(k)
  }
  form.onsubmit=e=>{e.preventDefault();send20(k)}
+ if(preferredSwap!=null&&$('swap')&&$('swap').value===String(preferredSwap))$('bid').value=p.v-P()[preferredSwap].v
  quote21(k)
  if(!box.open)box.showModal()
 }
@@ -108,10 +119,11 @@ function setBonus21(k,rate){
 function bidFields21(k){
  const p=P()[k],raw=$('swap')?.value
  const q=raw?P()[+raw]:null
- return {p,q,cost:p.i<0?0:Number($('bid').value),bonus:q?fee(p,20):Number($('bonus21').value)}
+ return {p,q,cost:p.i<0?0:Number($('bid').value),bonus:q?pro().v26?0:fee(p,20):Number($('bonus21').value)}
 }
 function quote21(k){
- const {p,q,cost,bonus}=bidFields21(k)
+ const {p,q,cost,bonus}=bidFields21(k),carry=!!q&&!!pro().v26
+ $('contractGroup27').hidden=carry;$('years22').disabled=carry
  $('bonusGroup21').hidden=!!q
  $('bonus21').disabled=!!q
  if(p.i>=0){
@@ -121,14 +133,20 @@ function quote21(k){
  }
  const valid=Number.isSafeInteger(cost)&&Number.isSafeInteger(bonus)&&
   (q||cost>=0&&bonus>=fee(p)&&bonus<=fee(p,feeRange(p)[1]))
- const values=q?swapPrices(p.v,q.v,cost):[directPrice(p.i<0,cost,bonus)]
- const years=+$('years22').value,contract=annualFee22(p.v,years)
- const total=cost+bonus+contract,other=q?fee(q,20)+annualFee22(q.v,years)-cost:0
+ const values=carry?[p.v,q.v]:q?swapPrices(p.v,q.v,cost):[directPrice(p.i<0,cost,bonus)]
+ const years=+$('years22').value,contract=carry?0:annualFee22(p.v,years)
+ const total=cost+bonus+contract,other=q?(carry?0:fee(q,20)+annualFee22(q.v,years))-cost:0
  const issue=!valid?'Revisá los importes y el rango de la prima.':
   total>0&&total>C(focus20).cash?'Saldo insuficiente.':
-  q&&other>0&&other>C(p.i).cash?'El otro club no tiene saldo para su prima y compensación.':''
+  q&&other>0&&other>C(p.i).cash?'El otro club no tiene saldo para la compensación.':
+  pro().v26&&windowOpen()&&(!eligible(focus20,q,p)||p.i>=0&&!eligible(p.i,p,q))?'No disponible ahora · cupos o puestos protegidos. Podés marcar un objetivo.':''
  const line=(label,value)=>'<p>'+label+' <b>'+cash20(value)+'</b></p>'
- $('quote21').innerHTML=(valid?
+ $('quote21').innerHTML=(valid&&carry?
+  '<p><b>Contratos vigentes · sin primas ni coste de renovación</b></p><p>'+esc(playerName(k))+' · '+contractText27(contractTerms27(p))+'</p><p>'+esc(playerName(q.k))+' · '+contractText27(contractTerms27(q))+'</p>'+
+  line(total<0?'Compensación a recibir':total>0?'Compensación a pagar':'Sin compensación',Math.abs(total))+
+  line('Valor de '+esc(playerName(k)),p.v)+line('Valor de '+esc(playerName(q.k)),q.v)+
+  line('Mínimo estimado del vendedor (ajuste)',Math.round(p.v*priceRatio26(focus20,p,q))-q.v)+
+  '<p>El vendedor y ambos jugadores deben aceptar. Los contratos se renuevan únicamente en su vencimiento.</p>':valid?
   line('Prima para '+esc(playerName(k))+(q?' · 20 %':''),bonus)+line('Contrato · '+years+' año(s)',contract)+line(total<0?'Ingreso neto':'Costo total',Math.abs(total))+line('Nuevo valor del jugador',values[0])+
   (q?line('Prima a cargo del otro club · 20 %',fee(q,20))+line('Contrato a cargo del otro club',annualFee22(q.v,years))+line('Nuevo valor de '+esc(playerName(q.k)),values[1]):''):'')+
   (issue?'<p class="loss">'+issue+'</p>':'')+
@@ -156,18 +174,74 @@ function offersTable21(clubs,incoming,early){
    tag20(early?'Autorizar':'Aceptar',name+'('+n+',true)','go')+tag20('Rechazar',name+'('+n+',false)')+(pro().v26&&o.from>=0&&!o.second26?tag20('Contraoferta','manualCounter26('+n+','+early+')'):''):
    state.year23?bidStatus23(o):o.status==='Pendiente'&&o.approved?'Autorizada · '+(o.openAt?'J'+o.openAt:'al cierre'):esc(o.status)
   return row20(place20(o.to),place20(o.from),who(o.k),P()[o.k].pos,o.swap==null?'—':who(o.swap),
-   cash20(purchaseOf(o)),cash20(bonusOf(o)),o.swap==null?'—':cash20(o.otherBonus||0),cash20(o.contract22||0),cash20(totalOf(o)),action)
+   cash20(purchaseOf(o)),cash20(bonusOf(o)),o.swap==null?'—':cash20(o.otherBonus||0),(swapCarry27(o)?'Vigentes<br>'+contractText27(o.terms27)+'<br>'+contractText27(o.otherTerms27):cash20(o.contract22||0)),cash20(totalOf(o)),action)
  }).join('')
  return rows?table('Comprador|Vendedor|Jugador|Pos.|Intercambio|Pase o ajuste|Prima comprador|Prima vendedor|Contrato|Costo comprador|Estado',rows):'<p>Sin propuestas para mostrar.</p>'
 }
 function earlyPanel21(clubs){
  if(!nextWindow()||windowOpen())return ''
  return '<section class="early21"><article><small>PRÓXIMA APERTURA · J'+nextWindow()+'</small><h2>Ofertas anticipadas</h2><p>Podés presentar propuestas por transferibles o jugadores en su último año desde la ficha. Se resuelven al abrir el mercado si hay saldo, cupo y acuerdo de las partes. Una autorización manual todavía requiere el consentimiento del jugador.</p>'+
- tag20('Buscar contratos por vencer',"category20='Último año de contrato';chance20='';filter20='';page20=0;order20.search=['Global',-1];go(29)",'go')+'</article>'+
+ tag20('Buscar contratos por vencer',"category20='Último año de contrato';chance20='likely';filter20='';ranges251=rangeFields251.map(()=>['','']);page20=0;order20.search=['Global',-1];go(29)",'go')+'</article>'+
  '<details open><summary>Recibidas · Favoritos y club seleccionado</summary>'+offersTable21(clubs,true,true)+'</details>'+
  '<details open><summary>Enviadas</summary>'+offersTable21(clubs,false,true)+'</details></section>'
 }
 function dealHistory21(i){
- return table('T|J|Jugador|Pos.|Desde|Hacia|Pase o ajuste|Prima del destino|Valor al llegar',pro().deals.filter(d=>d[3]===i||d[4]===i).reverse().map(([s,j,k,a,b,v,bonus,price])=>
-  row20(s,j,who(k),P()[k].pos,place20(a),place20(b),cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price))).join(''))
+ return table('T|J|Jugador|Pos.|Desde|Hacia|Pase o ajuste|Prima del destino|Valor al llegar',pro().deals.filter(d=>d[3]===i||d[4]===i).reverse().map(([s,j,k,a,b,v,bonus,price,terms])=>
+  row20(s,j,who(k),P()[k].pos,place20(a),place20(b),cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price)+(terms?'<small>Contrato heredado · '+contractText27(terms)+'</small>':''))).join(''))
+}
+
+// Intercambios deportivos. Una búsqueda no consume azar, no ofrece jugadores
+// ni modifica los planteles. Las coberturas evitan contar un futbolista dos veces.
+let tradePlayer27=null,tradeRole27='DC',tradeMode27='either',tradePage27=0
+const tradeModes27={either:'Necesita mi puesto o tiene excedente',both:'Ambas condiciones',need:'Necesita mi puesto',surplus:'Tiene excedente del puesto buscado'}
+function exchangeCandidates27(to,q,role,mode='either'){
+ if(!q||q.i!==to||q.moved||q.sale23===-1||!roles26.includes(role))return []
+ const matches=[]
+ for(const i of ids){
+  if(i===to||q.o>stats[i].o+10)continue
+  const coverage=cover26(i),assigned=new Set(coverage.fill.filter(Boolean).map(p=>p.k))
+  const own=coverage.slots.flatMap((r,n)=>r===role?[coverage.fill[n]]:[])
+  const over=own.every(Boolean)?squad(i).filter(p=>natural(p,role)&&!assigned.has(p.k)):[],
+        surplus=new Set(over.map(p=>p.k))
+  const needs=roleNeeds26(i,!windowOpen()),target=needs.find(n=>n.r===q.pos)
+  const shortage=target&&(target.missing||target.backup||target.exit||needs[0].r===q.pos)
+  const want=!!shortage,excess=over.length>0
+  if(mode==='both'?!(want&&excess):mode==='need'?!want:mode==='surplus'?!excess:!want&&!excess)continue
+  const candidates=squad(i).filter(p=>natural(p,role)&&!p.moved&&p.sale23!==-1&&p.o<=stats[to].o+10&&eligible(to,q,p,true)&&eligible(i,p,q,true))
+   .map(p=>({p,excess:surplus.has(p.k),difference:p.v-q.v,minimum:Math.round(p.v*priceRatio26(to,p,q))-q.v}))
+   .sort((a,b)=>Number(b.excess)-Number(a.excess)||b.p.o-a.p.o||a.p.k-b.p.k)
+  matches.push({i,want,excess,over:over.length,target,candidates})
+ }
+ return matches.sort((a,b)=>Number(b.want&&b.excess)-Number(a.want&&a.excess)||Number(!!b.candidates.length)-Number(!!a.candidates.length)||b.over-a.over||
+  (b.candidates[0]?.p.o||0)-(a.candidates[0]?.p.o||0)||a.i-b.i)
+}
+function tradeFinder27(i){
+ const roster=squad(i).filter(p=>!p.moved&&p.sale23!==-1).sort((a,b)=>b.o-a.o||a.k-b.k)
+ if(!roster.some(p=>p.k===tradePlayer27))tradePlayer27=null
+ const q=P()[tradePlayer27],canOffer=windowOpen()&&C(i).buy<4&&pro().offers.filter(o=>o.to===i).length<15
+ const choices='<div class="bar tradeFilters27"><label>Mi club<select data-club-picker="id" aria-label="Club para intercambiar" onchange="focus20=+this.value;tradePlayer27=null;tradePage27=0;render()">'+
+  [...new Set([...pro().mis24,...state.fav,...seedOrder])].map(k=>op20(k,nameOf(k),k===i)).join('')+'</select></label>'+
+  '<label>Jugador que ofrezco<select aria-label="Jugador que ofrezco" onchange="tradePlayer27=this.value===&quot;&quot;?null:+this.value;tradePage27=0;render()">'+op20('','Elegí un jugador',tradePlayer27===null)+
+  roster.map(p=>op20(p.k,playerName(p.k)+' · '+p.pos+' · '+ovr(p.o)+' · '+cash20(p.v),p.k===tradePlayer27)).join('')+'</select></label>'+
+  '<label>Puesto que busco<select aria-label="Puesto que busco" onchange="tradeRole27=this.value;tradePage27=0;render()">'+roles26.map(r=>op20(r,r,tradeRole27===r)).join('')+'</select></label>'+
+  '<label>Coincidencia<select aria-label="Coincidencia de intercambio" onchange="tradeMode27=this.value;tradePage27=0;render()">'+Object.entries(tradeModes27).map(([v,n])=>op20(v,n,tradeMode27===v)).join('')+'</select></label></div>'
+ const info='<article><p>Se comparan las necesidades deportivas del club y los excedentes respecto de la cobertura de titulares y relevos naturales. Primero aparecen las coincidencias dobles. Las opciones que afectan puestos protegidos o exceden la diferencia máxima de global se excluyen de los candidatos.</p><p>'+(canOffer?'Mercado abierto · La propuesta requiere aprobación del otro club y de ambos jugadores.':'Planificación · Podés guardar candidatos como objetivos. Para negociar, esperá una ventana y cupos disponibles.')+'</p></article>'
+ if(!q)return choices+info+'<p>Elegí el jugador que querés ofrecer.</p>'
+ const list=exchangeCandidates27(i,q,tradeRole27,tradeMode27),pages=Math.max(1,Math.ceil(list.length/20))
+ tradePage27=clamp(tradePage27,0,pages-1)
+ const nav='<div class="bar pager20"><span>'+list.length+' clubes · Página '+(tradePage27+1)+' de '+pages+'</span>'+
+ (tradePage27?tag20('← Anterior','tradePage27--;render()'):'')+(tradePage27+1<pages?tag20('Siguiente →','tradePage27++;render()'):'')+'</div>'
+ const cards=list.slice(tradePage27*20,tradePage27*20+20).map(({i:j,want,excess,over,target,candidates})=>{
+  const reason=(want?'Busca '+q.pos+' · '+(target.missing?'Falta titular':target.backup?'Falta relevo':target.exit?'Posible baja':'Prioridad técnica'):'')+
+   (want&&excess?' · ':'')+(excess?over+' excedente(s) de '+tradeRole27:'')
+  const rows=candidates.map(({p,excess,difference,minimum})=>{
+   const now=canOffer&&eligible(i,q,p)&&eligible(j,p,q),selected=C(i).targets.includes(p.k)
+   return row20(who(p.k)+(excess?'<small>Excedente de cobertura</small>':''),ovr(p.o),cash20(p.v),contractText27(contractTerms27(p)),
+    (difference>0?'Pagás ':difference<0?'Recibís ':'')+cash20(Math.abs(difference)),cash20(minimum),
+    tag20(selected?'✓ Objetivo':'Añadir objetivo','toggleTarget27('+p.k+')',selected?'on':'')+(now?tag20('Negociar','bid20('+p.k+','+q.k+')','go'):''))
+  }).join('')
+  return '<article class="tradeClub27"><h3>'+club(j)+' · Global '+ovr(stats[j].o)+'</h3><p>'+esc(reason)+'</p>'+
+   (rows?table('Jugador|Global|Valor|Contrato vigente|Diferencia de valores|Ajuste mínimo estimado|Acciones',rows):'<p>Sin candidato elegible para el intercambio ahora. La necesidad deportiva se conserva como referencia.</p>')+'</article>'
+ }).join('')
+ return choices+info+'<article><strong>Ofrecés '+who(q.k)+'</strong> · '+q.pos+' · '+ovr(q.o)+' · '+cash20(q.v)+'<p>Contrato: '+contractText27(contractTerms27(q))+'</p></article>'+nav+cards+(list.length?'':'<p>Sin coincidencias. Probá otro jugador, puesto o tipo de coincidencia.</p>')
 }

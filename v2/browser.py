@@ -267,6 +267,32 @@ with sync_playwright() as pw:
  const before=pos();grid.scrollLeft=900
  return row.children[2].textContent.includes('Global')&&row.lastChild.textContent.includes('Transferible')&&pos().every((x,n)=>Math.abs(x-before[n])<2)
  }""")
+ old.evaluate('searchRole20("DC")')
+ assert old.locator('#chanceFilter20').input_value()=='likely'
+ assert old.evaluate("order20.search[0]==='Global' && order20.search[1]===-1")
+ old.evaluate('go(41)')
+ assert old.locator('main h1').inner_text()=='Buscar intercambios'
+ assert old.locator('select[aria-label="Coincidencia de intercambio"] option').count()==4
+ # Preparar sólo una cotización, sin mover ni contratar a ningún futbolista.
+ pair=old.evaluate("""()=>{
+  for(const i of seedOrder.slice(0,30))for(const q of squad(i).filter(p=>!p.moved&&p.sale23!==-1&&p.pos!=='POR')){
+   for(const j of seedOrder.slice(0,30))if(j!==i){
+    const p=squad(j).find(p=>!p.moved&&p.sale23!==-1&&p.pos===q.pos&&eligible(i,q,p,true)&&eligible(j,p,q,true))
+    if(p)return [i,q.k,p.k,q.pos]
+   }
+  }
+  return null
+ }""")
+ assert pair
+ old.evaluate(f'focus20={pair[0]};tradePlayer27={pair[1]};tradeRole27="{pair[3]}";go(41)')
+ assert old.locator('select[aria-label="Jugador que ofrezco"]').input_value()==str(pair[1])
+ old.locator('select[aria-label="Coincidencia de intercambio"]').select_option('both')
+ assert old.locator('select[aria-label="Coincidencia de intercambio"]').input_value()=='both'
+ old.evaluate(f'bid20({pair[2]},{pair[1]})')
+ assert old.locator('#contractGroup27').is_hidden()
+ assert old.locator('#bonusGroup21').is_hidden()
+ assert 'Contratos vigentes' in old.locator('#quote21').inner_text()
+ old.locator('#offer21 button').filter(has_text='Cancelar').click()
  old.evaluate('go(40)')
  assert old.locator('main h1').inner_text()=='Rendimiento de clubes'
  assert old.locator('#performance27 tbody tr').count()==651

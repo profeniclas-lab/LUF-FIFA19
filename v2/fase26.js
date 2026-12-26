@@ -246,7 +246,7 @@ function autoMarket26(early=false){
    if(!early&&p.request&&p.i>=0){
     const target=roleNeeds26(p.i)[0].r
     const q=squad(i).filter(a=>a.sale23!==-1&&!a.moved&&natural(a,target)&&a.o>=p.o-5&&a.rol24<4&&eligible(i,a,p,true)&&eligible(p.i,p,a,true)).sort((a,b)=>a.min-b.min)[0]
-    if(q&&cost-q.v+fee(p,20)+annualFee22(p.v,years)<=budget)swapped=offer(i,p.k,cost-q.v,q.k,null,years)
+    if(q&&cost-q.v<=budget)swapped=offer(i,p.k,cost-q.v,q.k,null,years)
    }
    if(swapped||offer(i,p.k,cost,null,bonus,years)){
     if(p.years===1||p.sale23===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
@@ -267,7 +267,7 @@ function counter26(o,amount){
 function counterReply26(o,amount){
  if(o.status!=='Pendiente'||o.counter26==null||o.second26||!Number.isSafeInteger(amount)||amount<o.cost)return false
  const proposed={...o,cost:amount}
- if(totalOf(proposed)>C(o.to).cash||sellerNet(proposed)<0&&C(o.from).cash< -sellerNet(proposed))return false
+ if(totalOf(proposed)>0&&totalOf(proposed)>C(o.to).cash||sellerNet(proposed)<0&&C(o.from).cash< -sellerNet(proposed))return false
  o.first26??=o.cost;o.second26=true;o.cost=amount
  o.approved=amount>=o.counter26
  o.counterAsked26=o.counter26;delete o.counter26
@@ -275,7 +275,7 @@ function counterReply26(o,amount){
 }
 function manualCounter26(n,early=false){
  const o=(early?pro().early:pro().offers)[n]
- const v=prompt('Contraoferta única del vendedor · EUR',Math.round(P()[o.k].v*priceRatio26(o.to,P()[o.k],P()[o.swap])))
+ const v=prompt('Contraoferta única del vendedor · EUR',Math.max(o.cost+1,Math.round(P()[o.k].v*priceRatio26(o.to,P()[o.k],P()[o.swap]))-(P()[o.swap]?.v||0)))
  if(v!==null){if(!counter26(o,+v))return alert('Importe inválido o ya se utilizó la contraoferta.');change20()}
 }
 function manualReply26(n,early=false){

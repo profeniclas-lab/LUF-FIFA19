@@ -219,10 +219,10 @@ function central25(){
  pagina25=clamp(pagina25,0,last)
  const list=rows.slice(pagina25*50,pagina25*50+50).map(o=>{
   if(operaciones25){
-   const [s,j,k,a,b,v,bonus,price]=o
-   return row20(who(k),place20(a),b<0?'Liberado':place20(b),P()[k].pos,s,j,cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price))
+   const [s,j,k,a,b,v,bonus,price,terms]=o
+   return row20(who(k),place20(a),b<0?'Liberado':place20(b),P()[k].pos,s,j,cash20(v),bonus==null?'—':cash20(bonus),price==null?'—':cash20(price)+(terms?'<small>Contrato heredado · '+contractText27(terms)+'</small>':''))
   }
-  return row20(who(o.k),place20(o.from),place20(o.to),P()[o.k].pos,bidStatus23(o),o.fecha24?date22(o.fecha24):'—',o.swap==null?'—':who(o.swap),cash20(purchaseOf(o)),cash20(bonusOf(o)),cash20(o.contract22||0),cash20(totalOf(o)))
+  return row20(who(o.k),place20(o.from),place20(o.to),P()[o.k].pos,bidStatus23(o),o.fecha24?date22(o.fecha24):'—',o.swap==null?'—':who(o.swap),cash20(purchaseOf(o)),cash20(bonusOf(o)),(swapCarry27(o)?'Vigentes':cash20(o.contract22||0)),cash20(totalOf(o)))
  }).join('')
  return '<article><small>'+ (windowOpen()?'MERCADO ABIERTO':'MERCADO CERRADO')+'</small><div class="bar">'+
  ['Propuestas','Movimientos históricos'].map((s,k)=>tag20(s,'operaciones25='+!!k+';pagina25=0;render()',!!k===operaciones25?'on':'')).join('')+
@@ -281,7 +281,7 @@ function gestion25(i){
   return [n<count?0:n<count*2?1:2,t?posicion24(t,r):0,r,first,second,n,count]
  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
  const jugador=(p,r)=>who(p.k)+' · '+ovr(posicion24(p,r))
- return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores</article>'+
+ return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores<div class="bar">'+(pro().v26?tag20('Buscar intercambios','go(41)','go'):'')+'</div></article>'+
  reglasPases25()+prioridades24(i)+squadExtras23(i)+'<h2>Prioridades de contratación</h2><p>Primero titulares, relevos naturales, próximas salidas y lesiones prolongadas. Con cobertura suficiente, prioridad a jugadores por encima del global del club. Abrí la ficha de un candidato para ver la mejora.</p>'+
  table('Puesto|Cobertura natural|Titulares|Relevos naturales|Buscar',puestos.map(([k,v,r,first,second,n,count])=>row20(r,['Falta titular','Falta relevo','Cubierto'][k]+' · '+n+'/'+2*count,first.map(p=>jugador(p,r)).join('<br>')||'—',second.slice(0,count).map(p=>jugador(p,r)).join('<br>')||'—',tag20('Buscar '+r,"searchRole20('"+r+"')"))).join(''))+
  '<h3>Solicitan salir</h3>'+(squad(i).filter(p=>p.request).map(p=>who(p.k)).join(' ')||'Sin solicitudes')+

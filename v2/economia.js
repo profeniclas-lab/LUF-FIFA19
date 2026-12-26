@@ -126,10 +126,19 @@ function sports22(i,value,label,date){
  const c=C(i),paid=Math.min(Math.max(0,sportsLimit22-c.sport22),Math.round(value))
  if(paid>0){money(i,paid,label,date,'deportivo');c.sport22+=paid}
 }
-function surprise22(i,j,gap,f,a,date){
+function upsetReward27(gap,expense){
+ return gap>=20?Math.round(expense):gap>=10?Math.round(expense*.5):0
+}
+function signingReward27(i,p){
+ const gap=dec(p.o-stats[i].o),rate=gap>=15?.15:gap>=10?.10:gap>=5?.05:0
+ return Math.min(Math.round(p.v*rate),5*Math.round(teamValue(i)*.005))
+}
+function surprise22(i,j,gap,f,a,date,expense){
+ const modern=!!pro().v26
+ if(modern&&f>a&&gap>=10)sports22(i,upsetReward27(gap,expense??Math.round(teamValue(i)*.005)),'Patrocinio · Victoria ante '+nameOf(j)+' · '+(gap>=20?'100':'50')+' % del plantel por partido',date)
  if(gap<12)return
  const scale=gap>30?2:gap>20?1.5:1
- const part=(f>a?1:f===a?.50:0)+(f>0?.25:0)+(a<=2?.25:0)
+ const part=(f>a&&!modern?1:f===a?.50:0)+(f>0?.25:0)+(a<=2?.25:0)
  if(part)sports22(i,basePay(div(i))*part*scale,'Mérito ante '+nameOf(j)+' · '+f+'–'+a,date)
 }
 function cupSponsor(i,phase,world,date){

@@ -10,6 +10,7 @@ function navigation23(nav){
  menuGroups[5][1]=pro()?.v26?[10,5,8,39]:[10,5,8]
  pages[38]='Finanzas globales'
  menuGroups[2][1]=pro()?.v24?[27,29,31,38,33,34,26,30,28,32]:[26,27,33,34,28,29,30,31,32]
+ if(pro()?.v26)menuGroups[2][1].push(41)
  menuGroups[0][1]=active?[18,0,20,23,4]:[18,0,20,23,1,19,9,4]
  menuGroups[1][1]=active?[1,3,21,35,22]:[21,3,22]
  if(pro()?.v24){menuGroups[0][1].splice(1,0,37);menuGroups[1][1].push(36)}
