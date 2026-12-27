@@ -389,6 +389,19 @@ function debtEnd26(i){
   for(const p of a.slice(0,severity>=.5?8:severity>=.30?6:3))p.sale23=1
  }
 }
+// Diagnóstico informativo: no modifica deuda, pagos, multas ni partidas.
+function precisionRisk270(i){
+ const c=C(i),amounts=[c.cash,c.debtBase26,c.refi26?.left??0,c.refi26?.due??0]
+ return amounts.some(v=>!Number.isSafeInteger(v))?2:amounts.some(v=>Math.abs(v)>=Number.MAX_SAFE_INTEGER*.9)?1:0
+}
+function precisionWarning270(){
+ const levels=ids.map(precisionRisk270),unsafe=levels.filter(v=>v===2).length,near=levels.filter(v=>v===1).length
+ if(!unsafe&&!near)return ''
+ return '<article class="loss" role="alert"><strong>Alerta de precisión contable</strong><p>'+
+ (unsafe?unsafe+' club(es) con importes fuera del rango de enteros exactos. ':'')+
+ (near?near+' club(es) se acercan al límite. ':'')+
+ 'Exportá un respaldo y revisá las finanzas antes de avanzar. Los importes existentes y el reglamento no se han modificado.</p></article>'
+}
 function recovery26(i){
  const c=C(i),debt=debtSeverity26(i)
  return '<article><h3>Recuperación económica</h3><p>'+['Saldo positivo','Alerta de deuda','Priorizar ventas y libres','Inversiones voluntarias restringidas','Plan obligatorio de recuperación','Emergencia económica'][debt>=.5?5:debt>=.30?4:debt>=.15?3:debt>=.05?2:debt>0?1:0]+' · '+number20(debt*100)+' % del valor del plantel</p>'+

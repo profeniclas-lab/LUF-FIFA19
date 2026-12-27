@@ -66,8 +66,25 @@ function validarLun24(){
  planLun24()
  for(const a of paisPool24)for(const r of roles24)if(a.filter(k=>P()[k].pos===r).length<5*principal24(r))throw Error('Nacionalidad incompleta')
  const h=yr(),n=plan23.slice(1,h.day+Number(h.phase===3)).filter(v=>v.kind==='N').length
- if(l.rounds.length!==n||l.rounds.some((a,j)=>a.length!==jornadaLun24[j].length||a.some(r=>!marcador24(r)))||
- l.calls.some(c=>c.length!==211||c.some((a,i)=>a.length!==22||new Set(a).size!==22||a.some(k=>l.pais[k]!==i))))throw Error('Fecha internacional inválida')
+ const calls=1+monthEnds23.filter(day=>day<h.day).length
+ if(!Array.isArray(l.rounds)||l.rounds.length!==n||l.rounds.some((a,j)=>!Array.isArray(a)||a.length!==jornadaLun24[j].length||a.some(r=>!marcador24(r)))||
+ !Array.isArray(l.calls)||l.calls.length!==calls||l.calls.some(c=>!Array.isArray(c)||c.length!==211||c.some((a,i)=>!Array.isArray(a)||a.length!==22||new Set(a).size!==22||a.some(k=>l.pais[k]!==i))))throw Error('Fecha internacional inválida')
+ // Un marcador provisional inválido bloqueaba el cierre y un acta ausente
+ // se aceptaba al cargar, pero fallaba al consultarla. No reconstruir datos.
+ const open=plan23[h.day]?.kind==='N'&&h.phase!==3?jornadaLun24[plan23[h.day].d]:null
+ if(!l.scores||typeof l.scores!=='object'||Array.isArray(l.scores)||Object.entries(l.scores).some(([k,r])=>String(+k)!==k||!Number.isInteger(+k)||!open?.[+k]||!marcador24(r)))throw Error('Marcador provisional de Naciones inválido')
+ if(!Array.isArray(l.table)||l.table.length!==211||l.table.some(t=>!t||!Number.isFinite(t.o)||t.o<40||t.o>99||!Number.isFinite(t.m)||t.m<0||t.m>100)||
+ !l.players||typeof l.players!=='object'||Array.isArray(l.players))throw Error('Estadísticas de Naciones inválidas')
+ const naturalNumber=v=>Number.isSafeInteger(v)&&v>=0
+ function validSide(rows,i){
+  return Array.isArray(rows)&&rows.length<=22&&rows.every(r=>Array.isArray(r)&&[6,10].includes(r.length)&&
+   Number.isInteger(r[0])&&l.pais[r[0]]===i&&Number.isInteger(r[1])&&r[1]>=0&&r[1]<=90&&naturalNumber(r[2])&&naturalNumber(r[3])&&
+   Number.isFinite(r[4])&&r[4]>=1&&r[4]<=10&&positions.includes(r[5])&&
+   (r.length===6||[0,1].includes(r[6])&&[0,1].includes(r[7])&&naturalNumber(r[8])&&naturalNumber(r[9])))&&
+   new Set(rows.map(r=>r[0])).size===rows.length
+ }
+ if(!Array.isArray(l.actas)||l.actas.length!==n||l.actas.some((round,j)=>!Array.isArray(round)||round.length!==jornadaLun24[j].length||
+  round.some((match,k)=>!Array.isArray(match)||match.length!==2||match.some((side,z)=>!validSide(side,jornadaLun24[j][k][z])))))throw Error('Acta de Naciones incompleta o inválida')
 }
 function llamar24(i){
  const sorted=paisPool24[i].map(k=>P()[k]).sort((a,b)=>Number(!!(a.hurt||a.ban.N))-Number(!!(b.hurt||b.ban.N))||efectivo24(b,b.pos)-efectivo24(a,a.pos)||a.k-b.k)
@@ -246,7 +263,8 @@ function editarN24(k){
 function guardarN24(k){
  const r=[$('golN240').valueAsNumber,$('golN241').valueAsNumber,1]
  if(!marcador24(r))return alert('Ingresá dos cantidades de goles válidas.')
- if(yr().phase===3||plan23[yr().day].kind!=='N')return
+ const day=plan23[yr().day]
+ if(yr().phase===3||day.kind!=='N'||!Number.isInteger(k)||!jornadaLun24[day.d]?.[k])return
  lun24().scores[k]=r;box.close();change20()
 }
 function actaN24(d,k){
