@@ -351,6 +351,8 @@ with sync_playwright() as pw:
  assert chooser.locator('select').input_value()=='6'
  assert chooser.locator('.clubMatches251 button').count()==0
  chooser.locator('input[type=search]').fill('')
+ # El intervalo se verifica por separado de la probabilidad deportiva del nuevo motor.
+ old.select_option('#chanceFilter20','')
  values=['18','25','65','75','100000','5000000']
  for n,val in enumerate(values):old.fill(f'#range251-{n//2}-{n%2}',val)
  old.locator('form.filters20').get_by_role('button',name='Buscar',exact=True).click()

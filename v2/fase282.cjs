@@ -50,7 +50,14 @@ function test(){
  marketTick26(false);assert.equal(o.stage23,1)
  marketTick26(false);assert.equal(o.status,'Rechazada');assert(o.reason23.includes(playerName(y.k)))
  assert.equal(x.i,b);assert.equal(y.i,a)
- pro().offers.splice(pro().offers.indexOf(o),1);assert(offer(a,x.k,cost,y.k));const yes=pro().offers.at(-1)
+ pro().offers.splice(pro().offers.indexOf(o),1)
+ // Paying the counterproposal is not a shortcut around the seller's sporting decision.
+ assert(offer(a,x.k,cost-200000,y.k));const counter=pro().offers.at(-1)
+ Math.random=()=>.999999;marketTick26(false);assert.equal(counter.counter26,cost)
+ assert(counterReply26(counter,cost));assert(!counter.approved)
+ marketTick26(false);assert.equal(counter.status,'Rechazada');assert.equal(x.i,b)
+ pro().offers.splice(pro().offers.indexOf(counter),1)
+ assert(offer(a,x.k,cost,y.k));const yes=pro().offers.at(-1)
  Math.random=()=>0
  marketTick26(false);assert.equal(yes.stage23,1)
  marketTick26(false);assert.equal(yes.stage23,2)

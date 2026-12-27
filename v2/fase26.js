@@ -299,7 +299,7 @@ function marketTick26(close,fast=false){
  if(!windowOpen())return
  const pending=pro().offers.filter(o=>o.status==='Pendiente'),interest=new Map(),context=marketContext282()
  const score=o=>{if(!interest.has(o))interest.set(o,playerBid282(o,context).chance);return interest.get(o)}
- pending.sort((a,b)=>bonusOf(b)-bonusOf(a)||score(b)-score(a))
+ pending.sort((a,b)=>score(b)-score(a)||bonusOf(b)-bonusOf(a))
  for(const o of pending){
   for(let step=0;step<(fast?6:1)&&o.status==='Pendiente';step++){
    const p=P()[o.k],q=P()[o.swap],i=o.to,j=o.from
