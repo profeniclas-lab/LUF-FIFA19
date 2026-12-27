@@ -398,6 +398,17 @@ with sync_playwright() as pw:
  assert old.evaluate('pro().mis24.includes(1) && state.fav.length===160 && lun24().calls.length===1')
  assert old.evaluate('yr().day===2 && yr().phase===1 && JSON.stringify(pro().offers)')==prior
  print('LUF 2.7.0 Fase 2.1 · filtros FIFA, doble clic protegido y negociación preservada al recargar')
+ # Fase 2.2: reglamento visible sin tocar la partida; actas antiguas y nuevas.
+ old.evaluate('go(6)')
+ old.get_by_text('Evaluación individual · Fase 2.2',exact=True).click()
+ assert 'Nota inicial 6,6' in old.locator('main').inner_text()
+ assert 'máximo conjunto +3,00' in old.locator('main').inner_text()
+ assert old.evaluate("""()=>{
+  const i=0,k=C(i).ids[0],base=[season(),'L-0-0','Liga',0,1,0,0,null,0,[k,90,6.6,0,0,0,0,0,0].join(',')]
+  const current=base.slice();current[9]+=',0,2'
+  return sheetDetails(i,base).includes('Intervenciones')&&sheetDetails(i,base).includes('—')&&sheetDetails(i,current).includes('<td>2</td>')
+ }""")
+ print('LUF 2.7.0 Fase 2.2 · reglamento y actas compatibles')
  assert not errors,errors
  print('LUF 2.4 · Reinicio, 160 favoritos, avance por etapas, guardado, columnas fijas y noticias')
  ctx.close()

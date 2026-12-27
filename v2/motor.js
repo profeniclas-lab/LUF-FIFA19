@@ -130,7 +130,7 @@ function roundBegin(kind,d,games,scores){
    surprise22(i,j,diff,f,a,date,contract(i,book).expense)
    money(i,-Math.round(coachValue22(c.dt.k)*.005),'DT · '+coachName22(c.dt.k),date,'tecnicos')
    coachGame22(i,j,f-a,diff,state.days.length)
-   const rows=playTeam(i,t,f,a,diff,null,detail?.[n],key,n)
+   const rows=playTeam(i,t,f,a,diff,null,detail?.[n],key,n,!r[2])
    registerSide(i,j,key,n,r,rows)
    recordPerformance(batches.get(dayKey(t,d,i)),t,i,j,rows,a,diff)
    if(pro().v26){
@@ -143,7 +143,47 @@ function roundBegin(kind,d,games,scores){
  })
  finishSelections(batches,t,d)
 }
-function playTeam(i,t,f,a,diff,frozen,manual,key,side){
+// Fase 2.2: una sola escala de evaluación para clubes y selecciones.
+const resultRating2722=(f,a)=>f-a>=4?1:f>a?.5:a-f>=4?-1:a>f?-.5:0
+const meritThresholds2722=[7,10,20,30,40]
+const meritRating2722=(f,a,diff)=>{
+ const tier=meritThresholds2722.findLastIndex(x=>Math.abs(diff)>=x)
+ if(tier<0)return 0
+ if(diff>0)return f>a?[.5,1,1.5,2,2.5][tier]:f===a?[.25,.5,1.25,1.75,2.25][tier]:a-f<=3?[.1,.25,1,1.25,1.5][tier]:0
+ return f>a?0:f===a?[-.25,-.5,-.75,-1,-1.25][tier]:[-.5,-.75,-1,-1.5,-2][tier]
+}
+const collectiveRating2722=(f,a,pos)=>{
+ const w=attack[pos]
+ return (1-w)*(a===0?1:-.32*a)+w*(f===0?-.65:.16*f)
+}
+const floorRating2722=(f,a,diff,min)=>min<45?0:f-a>=4?7:f>a?6.7:diff>=20?(f===a?7:a-f<=3?6.7:0):0
+function rating2722({f,a,diff,min,pos,lost=0,g=0,ass=0,y=0,r=0,duels=0,saves=0},noise=Math.random()*.8-.4){
+ const collective=6.6+Math.min(1,min/60)*(resultRating2722(f,a)+meritRating2722(f,a,diff)+collectiveRating2722(f,a,pos))+noise
+ const positive=g*1.5+ass*.75+Math.min(3,(duels+saves)*.75)
+ // El piso corrige el subtotal colectivo, no borra los actos individuales.
+ const floor=floorRating2722(f,a,diff,min)
+ const total=(floor?Math.max(collective,floor):collective)+positive-y*.22-r*1.5-Math.max(0,lost)/30
+ return clamp(Math.round(total*10)/10,1,10)
+}
+// Acciones destacadas (no el total de intervenciones): tres oportunidades
+// independientes, ponderadas por minutos, puesto y presión del rival.
+function highlights2722(pos,min,f,a,diff,manual,simulate=true){
+ if(manual)return manual.slice()
+ if(!simulate||min<=0||pos==='DC')return [0,0]
+ const pressure=clamp(1+diff/60+(a-f)*.04,.65,1.55)
+ const rate=pos==='POR'?.24:attack[pos]<=.25?.16:attack[pos]<=.5?.10:.055
+ let n=0
+ for(let j=0;j<3;j++)if(Math.random()<rate*pressure*Math.min(1,min/90))n++
+ return pos==='POR'?[0,n]:[n,0]
+}
+function ratingRules2722(){
+ return '<details><summary>Evaluación individual · Fase 2.2</summary><p>Nota inicial 6,6. Goles +1,50; asistencias +0,75; amarillas −0,22; rojas −1,50; pérdida de global por puesto −0,10 por cada 3 puntos. Azar de −0,40 a +0,40. Intervenciones defensivas y paradas destacadas +0,75 cada una (máximo conjunto +3,00). La nota no incluye directamente el ánimo.</p>'+
+ '<p>Resultado: +1 por ganar por 4 o más; +0,50 por otra victoria; 0 por empate (incluidos penales); −0,50 por derrota por hasta 3; −1 por goleada en contra. Se ponderan resultado, mérito y rendimiento ofensivo/defensivo por minutos, al 100 % desde los 60.</p>'+
+ table('Rival superior|Victoria|Empate|Derrota hasta 3|Derrota por 4 o más',[[7,.5,.25,.1,0],[10,1,.5,.25,0],[20,1.5,1.25,1,0],[30,2,1.75,1.25,0],[40,2.5,2.25,1.5,0]].map(row=>row20(...row)).join(''))+
+ table('Rival inferior|Victoria|Empate|Derrota',[[7,0,-.25,-.5],[10,0,-.5,-.75],[20,0,-.75,-1],[30,0,-1,-1.5],[40,0,-1.25,-2]].map(row=>row20(...row)).join(''))+
+ '<p>Las filas indican la diferencia mínima de global permanente. Desde 45 minutos, piso colectivo 6,7 en victoria normal, 7,0 en goleada, 7,0 en empate ante rival al menos 20 puntos superior y 6,7 al perder por hasta 3 ante ese rival. Después se suman y restan los actos individuales. Nota final entre 1 y 10, con un decimal. Las actas anteriores conservan sus notas.</p></details>'
+}
+function playTeam(i,t,f,a,diff,frozen,manual,key,side,simulateHighlights=!manual){
  const pool=squad(i),xi=manual?.xi||lineup(i,t)
  const available=pool.filter(p=>!p.hurt&&!p.ban[t])
  const events=manual?.events||[],minutes=new Map(),role=new Map()
@@ -198,7 +238,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
  }
  let results=[]
  for(const b of rows){
-  const {p,k}=b,r=role.get(k),w=attack[p.pos],played=minutes.get(k)
+  const {p,k}=b,r=role.get(k),played=minutes.get(k)
   if(!manual?.fixed&&!touched.has(k)){
    if(Math.random()<.083)b.y++
    if(Math.random()<.003&&p.pos!=='POR'){b.r=1;minutes.set(k,randomInt(1,Math.max(1,played)))}
@@ -212,9 +252,11 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
   p.yellow[t]=(p.yellow[t]||0)+b.y
   if(p.yellow[t]>=5){p.ban[t]=(p.ban[t]||0)+1;p.yellow[t]-=5}
   if(b.r)p.ban[t]=(p.ban[t]||0)+(b.y>=2?1:randomInt(2,3))
-  const impact=(1-w)*(a===0?1:-.32*a)+w*(f===0?-.65:.16*f)
-  let mark=clamp(Math.round((6.2+Math.sign(f-a)*.35+impact+b.g*.85+b.a*.5-b.r*1.8-b.y*.22+clamp(diff/24,-.4,.7)+(p.m-50)/130-penalty(p,r)*.1+Math.random()*1.6-.8)*10)/10,1,10)
-  if(pro().v26&&manual?.metrics26){const metrics=manual.metrics26[k];if(metrics)mark=dec(Math.min(10,mark+Math.min(1.5,.15*metrics[0]+.25*metrics[1])))}
+  const impact=collectiveRating2722(f,a,p.pos)
+  const modern=!!pro().v26
+  const [duels,saves]=modern?highlights2722(r,min,f,a,diff,manual?.metrics26?.[k],simulateHighlights):[0,0]
+  const mark=modern?rating2722({f,a,diff,min,pos:p.pos,lost:penalty(p,r),g:b.g,ass:b.a,y:b.y,r:b.r,duels,saves}):
+   clamp(Math.round((6.2+Math.sign(f-a)*.35+impact+b.g*.85+b.a*.5-b.r*1.8-b.y*.22+clamp(diff/24,-.4,.7)+(p.m-50)/130-penalty(p,r)*.1+Math.random()*1.6-.8)*10)/10,1,10)
   p.last.push(mark);if(p.last.length>5)p.last.shift()
   p.g+=b.g;p.a+=b.a;p.y+=b.y;p.r+=b.r;p.apps++;p.min+=min;p.marks+=mark
   const clean=Number(r==='POR'&&min>=60&&a===0)
@@ -235,7 +277,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side){
    if(l[0]>=900&&l[1]>=l[0]*6.5){p.extra.push(r);note20(fichas[k][1]+' aprendió a jugar de '+r+' en '+nameOf(i))}
   }
   if(pro().v26&&(mark>=9||b.g>=3||b.a>=3||tracked27(p)&&(mark>=8||b.g>=1||b.a>=1)))headline26(p,"Rendimiento","destacó con "+nameOf(i)+" · "+b.g+" goles, "+b.a+" asistencias · nota "+mark.toFixed(1),Math.max(0,diff)+b.g*3+b.a*2)
-  results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h,positions.indexOf(r)])
+  results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h,positions.indexOf(r),...(modern?[duels,saves]:[])])
  }
  return results
 }

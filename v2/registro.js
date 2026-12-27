@@ -206,7 +206,7 @@ function sheetDetails(i,sheet){
  const [s,key,label,side,j,f,a,pen,flag,packed]=sheet
  const score=side?place20(j)+' '+a+'–'+f+' '+place20(i):place20(i)+' '+f+'–'+a+' '+place20(j)
  const rows=packed.split('|').map(line=>line.split(',').map(Number))
- const detail=table('Jugador|Puesto|Min|Nota|G|A|TA|TR|Lesión',rows.map(([k,m,n,g,ass,y,r,h,pos])=>row20(who(k),positions[pos]||P()[k].pos,m,number20(n),g,ass,y,r,h?h+' PJ':'—')).join(''))
+ const detail=table('Jugador|Puesto|Min|Nota|G|A|TA|TR|Lesión|Intervenciones|Paradas',rows.map(([k,m,n,g,ass,y,r,h,pos,duels,saves])=>row20(who(k),positions[pos]||P()[k].pos,m,number20(n),g,ass,y,r,h?h+' PJ':'—',duels??'—',saves??'—')).join(''))
  return '<details><summary>T'+Number(s)+' · '+esc(label)+' · '+score+(pen!=null?' · Penales para '+place20(pen):'')+
  (flag&1?' <small> · Top 15</small>':'')+(flag&2?' <small> · Rival principal</small>':'')+'</summary>'+detail+'</details>'
 }

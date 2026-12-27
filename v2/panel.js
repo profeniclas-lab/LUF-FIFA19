@@ -485,7 +485,7 @@ function detailsFor(key,x,y){
   '<p>El minuto es opcional. Si lo dejás vacío, ≈ indica el minuto estimado. Podés cargar los cambios al final. Los goles que falten se simulan.</p>'+
   sets.map(({i,all,xi},n)=>'<details><summary>'+place20(i)+' <span id="sum'+n+'"></span></summary>'+
    (pro().v24?bajas24(i,t):'')+'<div class="xi20">'+positions.map((r,z)=>'<label>'+r+' <select class="sel'+n+'">'+(xi[z]===null?'<option value="">Vacante</option>':'')+pick20(all.filter(k=>(P()[k].pos==='POR')===(z===0)||z===0&&!all.some(q=>P()[q].pos==='POR')),xi[z],r)+'</select></label>').join('')+'</div>'+
-   (pro().v26?'<details><summary>Rendimiento destacado opcional</summary><div class="bar"><select id="metricPlayer'+n+'">'+pick20(all,xi[0])+'</select><label>Divididas <input id="duel'+n+'" type="number" min="0" max="100" value="0"></label><label>Atajadas <input id="save'+n+'" type="number" min="0" max="100" value="0"></label><button type="button" id="addMetric'+n+'">Registrar</button></div><div id="metrics26-'+n+'"></div></details>':'')+'<div id="ev'+n+'"></div><p class="count21" id="count'+n+'"></p><button type="button" id="add'+n+'">+ Acontecimiento</button>'+
+   (pro().v26?'<details><summary>Rendimiento destacado opcional</summary><p>Registrá intervenciones defensivas y paradas destacadas, no el total. +0,75 cada una (máximo conjunto +3,00).</p><div class="bar"><select id="metricPlayer'+n+'">'+pick20(all,xi[0])+'</select><label>Intervenciones defensivas <input id="duel'+n+'" type="number" min="0" max="100" value="0"></label><label>Paradas destacadas <input id="save'+n+'" type="number" min="0" max="100" value="0"></label><button type="button" id="addMetric'+n+'">Registrar</button></div><div id="metrics26-'+n+'"></div></details>':'')+'<div id="ev'+n+'"></div><p class="count21" id="count'+n+'"></p><button type="button" id="add'+n+'">+ Acontecimiento</button>'+
    '<p><label><input type="checkbox" id="fix'+n+'" '+(stored?.[n]?.fixed?'checked':'')+'> Completé cambios, tarjetas y lesiones</label></p></details>').join('')
  notice.className='issues21';notice.tabIndex=-1;notice.hidden=true
  notice.setAttribute('aria-live','polite')
@@ -494,8 +494,8 @@ function detailsFor(key,x,y){
  const metrics26=sets.map((_,n)=>({...stored?.[n]?.metrics26}))
  sets.forEach(({all,xi},n)=>{
   if(pro().v26){
-   const display=()=>{$('metrics26-'+n).innerHTML=Object.entries(metrics26[n]).map(([k,v])=>'<p>'+esc(playerName(+k))+' · '+v[0]+' divididas · '+v[1]+' atajadas</p>').join('')||'Sin datos';$('metricPlayer'+n).onchange=()=>{const v=metrics26[n][+$('metricPlayer'+n).value]||[0,0];$('duel'+n).value=v[0];$('save'+n).value=v[1]}}
-   $('addMetric'+n).onclick=()=>{const k=+$('metricPlayer'+n).value,p=P()[k],a=+$('duel'+n).value,b=+$('save'+n).value;if(![a,b].every(v=>Number.isInteger(v)&&v>=0&&v<=100)||a&&!['LD','LI','DFC','MC','MCO','MI','MD'].includes(p.pos)||b&&p.pos!=='POR')return alert('Divididas para defensores y mediocampistas; atajadas para arqueros.');if(a||b)metrics26[n][k]=[a,b];else delete metrics26[n][k];display();review()};display()
+   const display=()=>{$('metrics26-'+n).innerHTML=Object.entries(metrics26[n]).map(([k,v])=>'<p>'+esc(playerName(+k))+' · '+v[0]+' intervenciones · '+v[1]+' paradas</p>').join('')||'Sin datos';$('metricPlayer'+n).onchange=()=>{const v=metrics26[n][+$('metricPlayer'+n).value]||[0,0];$('duel'+n).value=v[0];$('save'+n).value=v[1]}}
+   $('addMetric'+n).onclick=()=>{const k=+$('metricPlayer'+n).value,p=P()[k],a=+$('duel'+n).value,b=+$('save'+n).value;if(![a,b].every(v=>Number.isInteger(v)&&v>=0&&v<=100)||a&&!['LD','LI','DFC','MC','MCO','MI','MD'].includes(p.pos)||b&&p.pos!=='POR')return alert('Intervenciones para defensores y mediocampistas; paradas para arqueros.');if(a||b)metrics26[n][k]=[a,b];else delete metrics26[n][k];display();review()};display()
   }
   const add=([type,k,m,b]=['gol',xi[10]??xi.find(v=>v!=null),null,null])=>{
    const line=document.createElement('div')
@@ -547,7 +547,7 @@ function detailsFor(key,x,y){
     }
     errors.push({msg,target:line||$('ev'+n).previousElementSibling})
    }
-   if(pro().v26){for(const k of Object.keys(metrics26[n]))if(!xi.includes(+k)&&!events.some(e=>e[0]==='sub'&&e[3]===+k))errors.push({msg:playerName(+k)+' no participó. Revisá sus divididas/atajadas.',target:$('metricPlayer'+n)})}
+   if(pro().v26){for(const k of Object.keys(metrics26[n]))if(!xi.includes(+k)&&!events.some(e=>e[0]==='sub'&&e[3]===+k))errors.push({msg:playerName(+k)+' no participó. Revisá sus intervenciones/paradas.',target:$('metricPlayer'+n)})}
    return {xi,events,fixed:$('fix'+n).checked,own:0,...(pro().v26&&Object.keys(metrics26[n]).length?{metrics26:metrics26[n]}:{})}
   })
   for(const n of [0,1]){

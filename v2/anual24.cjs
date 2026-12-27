@@ -60,6 +60,10 @@ function test(){
    assert.ok(Math.max(...counts.values())<=15)
   }
   console.log('Deuda · clubes al cierre, mínimo, multas, tamaño JSON',ids.filter(i=>C(i).cash<0).length,Math.min(...ids.map(i=>C(i).cash)),sum(ids.map(i=>C(i).deuda24.length)),JSON.stringify(state).length)
+  const players=P().filter(p=>p.apps),notes=sum(players.map(p=>p.marks)),apps=sum(players.map(p=>p.apps))
+  console.log('Evaluación · temporada, media clubes, media Naciones, global medio, jugadores en 99, valor medio, fichajes',
+   t,(notes/apps).toFixed(2),(sum(Object.values(l.players).map(a=>a[4]))/100/sum(Object.values(l.players).map(a=>a[0]))).toFixed(2),
+   avg(players.map(p=>p.o)).toFixed(2),players.filter(p=>p.o===99).length,Math.round(avg(players.map(p=>p.v))),moved.length)
   const podium=tableAwards26(null,'*').prizes.map(x=>x[1]?.k)
   assert.ok(podium.every(Number.isInteger))
   const universal=performance27(t)

@@ -126,12 +126,19 @@ function jugarN24(i,f,a,delta){
  }
  for(const b of rows){
   const [k,min,g,ass,,r]=b,p=P()[k],weight=attack[r]
-  const mark=b[4]=dec(clamp(6.5+.35*Math.sign(f-a)+g*.8+ass*.45+(1-weight)*(a===0?.6:-a*.24)+Math.random()-.5,1,10))
+  const modern=!!pro().v26
+  // Las tarjetas del acta se sortean una sola vez, antes de evaluar.
+  let red=0,yellow=0
+  if(modern){red=Number(r!=='POR'&&Math.random()<.003);yellow=Number(Math.random()<.07)}
+  const [duels,saves]=modern?highlights2722(r,min,f,a,delta):[0,0]
+  const mark=b[4]=modern?rating2722({f,a,diff:delta,min,pos:p.pos,lost:penalty(p,r),g,ass,y:yellow,r:red,duels,saves}):
+   dec(clamp(6.5+.35*Math.sign(f-a)+g*.8+ass*.45+(1-weight)*(a===0?.6:-a*.24)+Math.random()-.5,1,10))
+  if(modern)b.push(yellow,red,duels,saves)
   const s=l.players[k]??=[0,0,0,0,0,0,0,0]
   s[0]++;s[1]+=min;s[2]+=g;s[3]+=ass;s[4]+=Math.round(mark*100)
   if(!a&&r==='POR'&&min>=60)s[5]++
-  if(r!=='POR'&&Math.random()<.003){p.ban.N=1;s[6]++}
-  if(Math.random()<.07){s[7]++;if(s[7]%5===0)p.ban.N=(p.ban.N||0)+1}
+  if(modern?red:r!=='POR'&&Math.random()<.003){p.ban.N=1;s[6]++}
+  if(modern?yellow:Math.random()<.07){s[7]++;if(s[7]%5===0)p.ban.N=(p.ban.N||0)+1}
   if(r!=='POR'&&Math.random()<riesgo24(p)*min/90){p.hurt=randomInt(1,10);delete p.treated23;if(pro().v26)headline26(p,"Lesiones","se lesionó con "+nNombre24(i)+" · "+p.hurt+" días",p.hurt);else if(p.o>80)titular25(playerName(k)+" se lesiona con "+nNombre24(i)+" · "+p.hurt+" días")}
   p.energy=Math.max(0,p.energy-gasto24(r,min));p.m=dec(clamp(p.m+3*Math.sign(f-a)+mark-6.5,0,100))
   p.period[0]+=min/2;p.period[1]+=mark*min/2;p.period[2]+=.5
@@ -244,6 +251,6 @@ function guardarN24(k){
 }
 function actaN24(d,k){
  const l=lun24(),r=l.rounds[d][k]
- box.innerHTML='<h2>Jornada '+(d+1)+' · '+(r[2]?'FIFA':'Simulado')+'</h2>'+jornadaLun24[d][k].map((i,n)=>'<h3>'+nNombre24(i)+' · '+r[n]+'</h3>'+table('Pos.|Jugador|Min|G|A|Nota',l.actas[d][k][n].map(([j,m,g,a,v,pos])=>row20(pos,esc(playerName(j)),m,g,a,v)).join(''))).join('')+tag20('Cerrar','box.close()')
+ box.innerHTML='<h2>Jornada '+(d+1)+' · '+(r[2]?'FIFA':'Simulado')+'</h2>'+jornadaLun24[d][k].map((i,n)=>'<h3>'+nNombre24(i)+' · '+r[n]+'</h3>'+table('Pos.|Jugador|Min|G|A|Nota|TA|TR|Intervenciones|Paradas',l.actas[d][k][n].map(([j,m,g,a,v,pos,y,red,duels,saves])=>row20(pos,esc(playerName(j)),m,g,a,v,y??'—',red??'—',duels??'—',saves??'—')).join(''))).join('')+tag20('Cerrar','box.close()')
  box.showModal()
 }
