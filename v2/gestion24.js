@@ -68,7 +68,7 @@ function llegada24(p,i,out){
 }
 function renovacion24(){
  for(const p of P()){p.moved=false;delete p.emocion24}
- for(const i of ids){const c=C(i);c.buy=c.sell=0;c.inicial24=c.cash;c.deuda24=[];c.ayuda24=0;c.base25=0;c.form25=null;c.impuesto24=0}
+ for(const i of ids){const c=C(i);c.buy=c.swaps28=c.sell=0;c.inicial24=c.cash;c.deuda24=[];c.ayuda24=0;c.base25=0;c.form25=null;c.impuesto24=0}
  pro().grace22=4;pro().standings=ids.map(i=>group(div(i)).indexOf(i)+1)
  if(season()>1)expire22(0)
  for(const i of ids)jerarquia24(i)
@@ -76,7 +76,7 @@ function renovacion24(){
 function inicio24(){
  const u=pro()
  if(!u.v24){
-  u.v24=1;u.mis24=[];u.mov24=[];u.history24=[]
+  u.v24=1;u.mis24??=[];u.mov24=[];u.history24=[]
   for(const p of P()){
    p.pos=normal24(p.pos);p.extra=[...new Set(p.extra.map(normal24))].filter(r=>r!==p.pos)
    delete p.review22;delete p.cut22
@@ -134,7 +134,44 @@ function estado24(i){
 }
 function misClubes24(){
  const mine=pro().mis24
- return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+proLink(i)+resumen25(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
+ return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+positionMine28(i)+proLink(i)+resumen25(i)+fitnessReport28(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
+}
+function positionMine28(i){
+ const d=div(i),table=rank(d),pos=table.indexOf(i)+1,z=zone(d,pos,table.length)
+ return '<p><strong class="'+z+'">'+pos+'º / '+table.length+'</strong> · División '+d+' · '+stats[i].p+' pts · '+stats[i].g+' PJ'+(z==='up'?' · Ascenso':z==='down'?' · Descenso':'')+' <small>(oficial)</small></p>'
+}
+function fitnessReport28(i){
+ const xi=bestEleven22(i,false),first=xi.map(k=>P()[k]).filter(Boolean),s=squad(i),low=first.filter(p=>fitEnergy23(p)<70),hurt=first.filter(p=>p.hurt)
+ return '<details><summary>Condición física · '+Math.round(avg(first.map(fitEnergy23)))+' % en el once · '+low.length+' por debajo del 70 % · '+s.filter(p=>p.hurt).length+' lesionados</summary><p>Energía actual y estimada para la fecha (incluye la recuperación prevista si corresponde). Once de referencia por nivel, no cambia la alineación del partido.</p>'+
+ table('Posición|Jugador|Energía actual|Para la fecha|Global efectivo|Estado',xi.map((k,n)=>{
+  const p=P()[k];return row20(positions[n],p?who(k):'Sin cobertura',p?p.energy+' %':'—',p?fitEnergy23(p)+' %':'—',p?ovr(efectivo24(p,positions[n])):'—',p?status20(p):'—')
+ }).join(''))+'</details>'
+}
+function clubAlerts28(i){
+ const c=C(i),s=squad(i),order=rank(div(i)),pos=order.indexOf(i)+1,first=bestEleven22(i,false).map(k=>P()[k]).filter(Boolean),items=[]
+ const add=(label,page,critical=false)=>items.push({label,page,critical})
+ if(stats[i].g>=10&&pos>order.length-10)add('Entre los 10 últimos de su división ('+pos+'º)',1,true)
+ if(stats[i].m<40)add('Ánimo '+ovr(stats[i].m)+' / 100',37,stats[i].m<25)
+ const form=forms12[i]||[]
+ if(form.length>=3&&form.slice(-3).every(x=>x==='P'))add('Tres derrotas consecutivas',37)
+ if(form.length>=5&&form.slice(-5).every(x=>x==='G'||x==='E'))add('Cinco partidos sin perder',37)
+ const tired=first.filter(p=>fitEnergy23(p)<70).length,injured=first.filter(p=>p.hurt).length
+ if(tired>=4)add(tired+' titulares con energía menor al 70 %',26,true)
+ if(injured>=3)add(injured+' titulares lesionados',26,true)
+ const coverage=cover26(i),missing=roles26.filter(r=>coverage.fill.slice(0,11).some((p,n)=>coverage.slots[n]===r&&!p))
+ if(missing.length)add('Falta cobertura natural: '+missing.join(', '),26)
+ if(c.cash<0||c.refi26?.due>0)add('Saldo negativo o cuotas vencidas · '+cash20(c.cash),28,debtSeverity26(i)>=.15)
+ if(boardPressure26(i))add('Entrenador bajo presión de la directiva',30,true)
+ if(pro().sync28&&pro().sync28.rosters?.[i]!==rosterSync28(i))add('Cambios de plantel desde el último TSV generado',42)
+ const pending=pro().offers.filter(o=>o.status==='Pendiente'&&(o.to===i||o.from===i)).length
+ if(pending)add(pending+' propuesta(s) de mercado pendiente(s)',27)
+ const expiring=s.filter(p=>p.years===1&&(p.next22??season()+1)<=season()+1).length
+ if(expiring)add(expiring+' contrato(s) en último año',26)
+ return items
+}
+function mineAlerts28(){
+ const rows=(pro().mis24||[]).map(i=>[i,clubAlerts28(i)]).filter(([,a])=>a.length)
+ return '<h2>Avisos de Mis clubes</h2>'+((pro().mis24||[]).length&&!pro().sync28?'<p>'+tag20('Todavía no generaste el TSV de esta partida','go(42)')+'</p>':'')+(rows.length?rows.map(([i,a])=>'<article><h3>'+club(i)+'</h3>'+a.map(v=>'<p>'+tag20((v.critical?'⚠ ':'')+esc(v.label),'focus20='+i+';'+(v.page===1?'go(1);D='+div(i)+';render()':'go('+v.page+')'),v.critical?'held':'')+'</p>').join('')+'</article>').join(''):'<p>'+((pro().mis24||[]).length?'Sin avisos para tus clubes.':'Agregá clubes para recibir avisos.')+'</p>')+tag20('Ver Mis clubes','go(37)')
 }
 function miClub24(i,add){
  const u=pro()
@@ -226,7 +263,7 @@ function central25(){
  }).join('')
  return '<article><small>'+ (windowOpen()?'MERCADO ABIERTO':'MERCADO CERRADO')+'</small><div class="bar">'+
  ['Propuestas','Movimientos históricos'].map((s,k)=>tag20(s,'operaciones25='+!!k+';pagina25=0;render()',!!k===operaciones25?'on':'')).join('')+
- tag20('★ Solo favoritos','favoritos25=!favoritos25;pagina25=0;render()',favoritos25?'on':'')+(pro().v26&&!operaciones25?tag20('Solo concretadas','concretadas26=!concretadas26;pagina25=0;render()',concretadas26?'on':''):'')+tag20('Exportar TSV','export20()')+'</div><p>Para responder o presentar una oferta entrá en Dirección del club.</p>'+
+ tag20('★ Solo favoritos','favoritos25=!favoritos25;pagina25=0;render()',favoritos25?'on':'')+(pro().v26&&!operaciones25?tag20('Solo concretadas','concretadas26=!concretadas26;pagina25=0;render()',concretadas26?'on':''):'')+tag20('Sincronización FIFA 19','go(42)')+'</div><p>Para responder o presentar una oferta entrá en Dirección del club.</p>'+
  tag20('Dirección · '+place20(focus20),'go(30)','go')+tag20('Mis clubes','go(37)')+delegar25()+'</article><div class="bar">'+rows.length+' registros · Página '+(pagina25+1)+' de '+(last+1)+(pagina25?tag20('←','pagina25--;render()'):'')+(pagina25<last?tag20('→','pagina25++;render()'):'')+'</div><div class="fija25 mercado26">'+table('Jugador|Vendedor|Comprador|Pos.|'+(operaciones25?'Temporada|Jornada|Pase|Prima|Valor al llegar':'Estado|Fecha|Intercambio|Pase|Prima|Contrato|Costo total'),list)+'</div>'
 }
 function caja25(i){
@@ -281,7 +318,7 @@ function gestion25(i){
   return [n<count?0:n<count*2?1:2,t?posicion24(t,r):0,r,first,second,n,count]
  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
  const jugador=(p,r)=>who(p.k)+' · '+ovr(posicion24(p,r))
- return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores<div class="bar">'+(pro().v26?tag20('Buscar intercambios','go(41)','go'):'')+'</div></article>'+
+ return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+quotaText28(i)+' · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores<div class="bar">'+(pro().v26?tag20('Buscar intercambios','go(41)','go'):'')+'</div></article>'+
  reglasPases25()+prioridades24(i)+squadExtras23(i)+'<h2>Prioridades de contratación</h2><p>Primero titulares, relevos naturales, próximas salidas y lesiones prolongadas. Con cobertura suficiente, prioridad a jugadores por encima del global del club. Abrí la ficha de un candidato para ver la mejora.</p>'+
  table('Puesto|Cobertura natural|Titulares|Relevos naturales|Buscar',puestos.map(([k,v,r,first,second,n,count])=>row20(r,['Falta titular','Falta relevo','Cubierto'][k]+' · '+n+'/'+2*count,first.map(p=>jugador(p,r)).join('<br>')||'—',second.slice(0,count).map(p=>jugador(p,r)).join('<br>')||'—',tag20('Buscar '+r,"searchRole20('"+r+"')"))).join(''))+
  '<h3>Solicitan salir</h3>'+(squad(i).filter(p=>p.request).map(p=>who(p.k)).join(' ')||'Sin solicitudes')+

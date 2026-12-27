@@ -6,9 +6,14 @@ for(const i of ids){
  teams[i][0]=name;teams[i][1]=o;teams[i][4]=country
 }
 pages.push('Planteles','Central de mercado','Finanzas','Jugadores','Informes técnicos','Estadísticas de jugadores','Objetivos y comparador','Entrenadores','Liberados')
-pages[40]='Rendimiento de clubes';pages[41]='Buscar intercambios'
+pages[40]='Rendimiento de clubes';pages[41]='Buscar intercambios';pages[42]='Sincronización FIFA 19'
 let rebuilding=false
 const pro=()=>state.pro,P=()=>pro().players,C=i=>pro().clubs[i],squad=i=>C(i).ids.map(j=>P()[j])
+// The historical indices of the eligible prefix never change.
+const fifaCompatible28=k=>['club','libre'].includes(fichas[k]?.[8])
+const activeCount28=fichas.findIndex((_,k)=>!fifaCompatible28(k))
+if(activeCount28<0||fichas.slice(activeCount28).some((_,n)=>fifaCompatible28(activeCount28+n)))throw Error('Catálogo FIFA incompatible')
+const eligiblePlayers28=()=>P().filter(p=>fifaCompatible28(p.k))
 // El seguimiento manual permanece independiente de la pertenencia al plantel.
 const autoTrack27=(p,other=-1)=>!!pro().mis24?.some(i=>i===p.i||i===other)
 const tracked27=(p,other=-1)=>autoTrack27(p,other)||pro().tracked.includes(p.k)
@@ -21,14 +26,14 @@ const options20={POR:['POR'],LD:['LD','LI','DFC','MCD MC'],LI:['LI','LD','DFC','
 const attack={POR:0,DFC:.05,LD:.25,LI:.25,MCD:.2,MC:.5,MCO:.8,ED:.85,MD:.85,MI:.85,EI:.85,DC:.95}
 const natural=(p,r)=>pro()?.v24?p.pos===r||p.extra.includes(r):options20[r][0].split(' ').includes(p.pos)||p.extra.includes(r)
 function emptySeason(){return {min:0,g:0,a:0,apps:0,y:0,r:0,marks:0,giant:0,cs:0,splits:{}}}
-function initializePro(){
- const clubs=ids.map(i=>({ids:[],cash:catalogo[i][2],ledger:[],base:teams[i][1],buy:0,sell:0,games:0,gf:0,ga:0,big:0,stage:0,auto:true,accept:true}))
- const players=fichas.map(([id,n,o,i,pos,age,nat,v],k)=>{
+function initializePro(legacy=false){
+ const clubs=ids.map(i=>({ids:[],cash:catalogo[i][2],ledger:[],base:teams[i][1],buy:0,swaps28:0,sell:0,games:0,gf:0,ga:0,big:0,stage:0,auto:true,accept:true}))
+ const players=(legacy?fichas:fichas.slice(0,activeCount28)).map(([id,n,o,i,pos,age,nat,v],k)=>{
   if(i>=0)clubs[i].ids.push(k)
   const cap=o<65?randomInt(73,79)+(age<=23?5:0):Math.min(99,o+randomInt(10,20))
   return {k,i,o,pos,age,v,cap,extra:[],learn:{},years:i<0?0:randomInt(1,3),m:50,energy:100,hurt:0,ban:{},yellow:{},last:[],peak:0,idle:0,change:0,period:[0,0,0,0],...emptySeason()}
  })
- state.pro={format:2,j:0,statCoverage:{prior:0,mixed:false},players,clubs,details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
+ state.pro={format:2,j:0,statCoverage:{prior:0,mixed:false},players,clubs,mis24:[],details:{},frozen:{},adjust:{},news:[],deals:[],tracked:[],offers:[],logs:[],archives:[]}
  ensureVenues(pro())
  upgradeRecord()
  init22(true)
@@ -36,7 +41,7 @@ function initializePro(){
 function validatePro(p){
  ensureVenues(p)
  if(!Array.isArray(p.offers)||p.offers.some(o=>!["Pendiente","Vencida","Rechazada","Aceptada"].includes(o.status))||!p.details||!p.frozen||!p.adjust)throw Error("Guardado incompleto")
- if(p.format!==2||p.players.length!==fichas.length||p.clubs.length!==651||!Number.isInteger(p.j)||p.j<0||p.j>102)throw Error('Base incompatible')
+ if(p.format!==2||![activeCount28,fichas.length].includes(p.players.length)||p.clubs.length!==651||!Number.isInteger(p.j)||p.j<0||p.j>102)throw Error('Base incompatible')
  const seen=new Set()
  p.clubs.forEach((c,i)=>{
   validateInvestment(c,p.stadiums[teams[i][3]])

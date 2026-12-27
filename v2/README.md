@@ -1,4 +1,4 @@
-# LUF 2.5.1 · Liga Universal de Fútbol
+# LUF 2.8.1 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -6,7 +6,9 @@ Para jugar desde el ZIP extraé todas las carpetas y abrí `v2/index.html`. Una 
 
 ## Guardado con varias pestañas
 
-Cerrá las pestañas viejas después de guardar la partida más avanzada. En **Backup general** usá **Exportar favoritos** y **Reiniciar conservando favoritos**. Comprobá que se descargó la copia completa antes de confirmar. También podés importar una lista de favoritos en JSON.
+Cerrá las pestañas viejas después de guardar la partida más avanzada. En **Backup general** usá **Exportar favoritos y Mis clubes** y **Reiniciar conservando favoritos y Mis clubes**. Comprobá que se descargó la copia completa antes de confirmar. También podés importar el JSON de ambas listas; el formato antiguo de solo favoritos no modifica Mis clubes.
+
+Ver [LUF 2.8 Fase 1](../LUF-2.8-Fase1.md) para los nuevos cupos, el archivo de sincronización FIFA y la migración.
 
 Dos o más pestañas pueden consultar la misma partida. Una vez que una guarda, las que quedaron atrás muestran un aviso. **Exportar esta pestaña** descarga el estado de esa pestaña a un JSON independiente. Los datos que todavía estás escribiendo en un formulario sin confirmar quedan fuera. **Cargar partida actualizada** descarta los cambios locales sin guardar y lee la última partida confirmada en ese navegador. Las partidas no se combinan.
 

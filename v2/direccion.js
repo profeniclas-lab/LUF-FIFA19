@@ -8,7 +8,7 @@ function targetActions(p){
 }
 function targetPlayer(k){
  const c=C(focus20)
- if(P()[k].i===focus20)return
+ if(!P()[k]||!fifaCompatible28(k)||P()[k].i===focus20)return
  c.targets=c.targets.includes(k)?c.targets.filter(j=>j!==k):[...c.targets,k]
  change20();profile20(k)
 }
@@ -24,7 +24,7 @@ function optionsCompare(n){
  const list=[]
  if(current!=null)list.push(current)
  if(term){
-  for(const p of P()){
+  for(const p of eligiblePlayers28()){
    if(list.length>=60)break
    if(p.k!==other&&p.k!==current&&fold(playerName(p.k)+' '+currentClub20(p)+' '+fichas[p.k][0]).includes(term))list.push(p.k)
   }
@@ -77,7 +77,7 @@ function targetsPanel(i){
 }
 function toggleTarget27(k){
  const c=C(focus20)
- if(P()[k]?.i===focus20||!P()[k])return
+ if(P()[k]?.i===focus20||!P()[k]||!fifaCompatible28(k))return
  c.targets=c.targets.includes(k)?c.targets.filter(j=>j!==k):[...c.targets,k]
  change20()
 }
@@ -91,7 +91,8 @@ function contractText27(terms){
  return years+' año(s) · vence '+(window===0?'Inicio':'J'+window*30)+' / T'+(next+years-1)
 }
 function bid20(k,preferredSwap=null){
- const i=focus20,p=P()[k],free=p.i<0,plan=mayPlan(p),[lo,hi]=feeRange(p)
+ const i=focus20,p=P()[k];if(!p||!fifaCompatible28(k))return
+ const free=p.i<0,plan=mayPlan(p),[lo,hi]=feeRange(p)
  const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>(!pro().v24||!P()[k].moved)&&P()[k].sale23!==-1),preferredSwap)+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
  box.innerHTML='<form class="form21" id="offer21"><small>'+(plan?'PROPUESTA ANTICIPADA · J'+nextWindow():'MERCADO ABIERTO')+'</small><h2>'+esc(playerName(k))+'</h2>'+
  '<p>'+place20(p.i)+' → '+place20(i)+'<br>Valor '+cash20(p.v)+' · Saldo '+cash20(C(i).cash)+'</p>'+(pro().v26&&!free?'<p>Rol del vendedor: '+nivel24[p.rol24??0]+' · Pase mínimo estimado '+cash20(Math.round(p.v*priceRatio26(i,p,null)))+' · Podés ofertar más. Una contraoferta del vendedor y una segunda propuesta final.</p>':'')+
@@ -216,16 +217,16 @@ function exchangeCandidates27(to,q,role,mode='either'){
   (b.candidates[0]?.p.o||0)-(a.candidates[0]?.p.o||0)||a.i-b.i)
 }
 function tradeFinder27(i){
- const roster=squad(i).filter(p=>!p.moved&&p.sale23!==-1).sort((a,b)=>b.o-a.o||a.k-b.k)
+ const roster=squad(i).filter(p=>fifaCompatible28(p.k)&&!p.moved&&p.sale23!==-1).sort((a,b)=>b.o-a.o||a.k-b.k)
  if(!roster.some(p=>p.k===tradePlayer27))tradePlayer27=null
- const q=P()[tradePlayer27],canOffer=windowOpen()&&C(i).buy<4&&pro().offers.filter(o=>o.to===i).length<15
+ const q=P()[tradePlayer27],canOffer=windowOpen()&&quota28(i,true)<4&&pro().offers.filter(o=>o.to===i).length<15
  const choices='<div class="bar tradeFilters27"><label>Mi club<select data-club-picker="id" aria-label="Club para intercambiar" onchange="focus20=+this.value;tradePlayer27=null;tradePage27=0;render()">'+
   [...new Set([...pro().mis24,...state.fav,...seedOrder])].map(k=>op20(k,nameOf(k),k===i)).join('')+'</select></label>'+
   '<label>Jugador que ofrezco<select aria-label="Jugador que ofrezco" onchange="tradePlayer27=this.value===&quot;&quot;?null:+this.value;tradePage27=0;render()">'+op20('','Elegí un jugador',tradePlayer27===null)+
   roster.map(p=>op20(p.k,playerName(p.k)+' · '+p.pos+' · '+ovr(p.o)+' · '+cash20(p.v),p.k===tradePlayer27)).join('')+'</select></label>'+
   '<label>Puesto que busco<select aria-label="Puesto que busco" onchange="tradeRole27=this.value;tradePage27=0;render()">'+roles26.map(r=>op20(r,r,tradeRole27===r)).join('')+'</select></label>'+
   '<label>Coincidencia<select aria-label="Coincidencia de intercambio" onchange="tradeMode27=this.value;tradePage27=0;render()">'+Object.entries(tradeModes27).map(([v,n])=>op20(v,n,tradeMode27===v)).join('')+'</select></label></div>'
- const info='<article><p>Se comparan las necesidades deportivas del club y los excedentes respecto de la cobertura de titulares y relevos naturales. Primero aparecen las coincidencias dobles. Las opciones que afectan puestos protegidos o exceden la diferencia máxima de global se excluyen de los candidatos.</p><p>'+(canOffer?'Mercado abierto · La propuesta requiere aprobación del otro club y de ambos jugadores.':'Planificación · Podés guardar candidatos como objetivos. Para negociar, esperá una ventana y cupos disponibles.')+'</p></article>'
+ const info='<article><p>'+quotaText28(i)+'</p><p>Se comparan las necesidades deportivas del club y los excedentes respecto de la cobertura de titulares y relevos naturales. Primero aparecen las coincidencias dobles. Las opciones que afectan puestos protegidos o exceden la diferencia máxima de global se excluyen de los candidatos.</p><p>'+(canOffer?'Mercado abierto · La propuesta requiere aprobación del otro club y de ambos jugadores.':'Planificación · Podés guardar candidatos como objetivos. Para negociar, esperá una ventana y cupos disponibles.')+'</p></article>'
  if(!q)return choices+info+'<p>Elegí el jugador que querés ofrecer.</p>'
  const list=exchangeCandidates27(i,q,tradeRole27,tradeMode27),pages=Math.max(1,Math.ceil(list.length/20))
  tradePage27=clamp(tradePage27,0,pages-1)

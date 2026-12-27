@@ -33,11 +33,11 @@ async function importPrefs(el){
 const who=k=>tag20(esc(playerName(k)),'profile20('+k+')','club')
 const place20=i=>i<0?'Libre':esc(nameOf(i))
 const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
-function profile20(k){
+function profile20(k,release=false){
  const p=P()[k]
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+(p.i>=0?tag20(crest(p.i)+place20(p.i),'playerClub251('+k+')','club playerClub251'):'Libre')+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
- (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
- ((!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
+ (pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p,release):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
+ (fifaCompatible28(k)&&(!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price,terms])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(terms?'<br>Contrato heredado · '+contractText27(terms):'')+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
  if(!box.open)box.showModal()
@@ -112,6 +112,7 @@ function list20(list,team=false,scout=null){
  if(team){
   cols.splice(cols.length-1,0,['Mercado',p=>interest22(p),null,1])
   if(typeof saleCell23==='function')cols.push(['Transferible',p=>p.sale23||0,saleCell23])
+  if(pro().v26)cols.push(['Rescisión',p=>releaseFee26(p),p=>tag20((pro().v26.release||[]).some(a=>a[0]===p.k)?'Pendiente':'Rescindir','profile20('+p.k+',true)')])
  }
  const a=ordered20(list,cols,id)
  return playerGrid20(id,cols,team?a:a.slice(page20*60,page20*60+60))
@@ -138,7 +139,7 @@ function reglasPases25(){return '<details><summary>Primas y valoración de los f
 function marketPanel(i){
  const u=pro(),c=C(i),clubs=[...new Set([i,...state.fav])]
  const offers=incoming=>offersTable21(clubs,incoming,false)
- return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?(u.v26?'Cada avance del calendario es un momento de respuesta si el mercado está abierto, incluso en descanso. Los libres pasan directamente a la decisión del jugador. Las firmas se concretan al cerrar la fecha o al avanzar desde una fecha cerrada, sin alterar actas pendientes. Solo la Liga abre y cierra la ventana.':'Tres momentos para negociar con clubes. Los libres pasan directamente a la decisión del jugador. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.'):'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?c.buy+'/4 altas · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','searchRole20(&quot;&quot;)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Exportar cambios TSV','export20()')+'</article>'+
+ return '<article><b>'+(special()&&u.v24?'Mercado inicial · Hasta J4':special()?'Ajuste de planteles · Hasta J'+u.grace22:windowOpen()?'Jornada de mercado '+marketDay()+' de 4':'Mercado cerrado')+'</b> · Aperturas al cierre de J30, J60 y J90. '+(state.year23?(u.v26?'Cada avance del calendario es un momento de respuesta si el mercado está abierto, incluso en descanso. Los libres pasan directamente a la decisión del jugador. Las firmas se concretan al cerrar la fecha o al avanzar desde una fecha cerrada, sin alterar actas pendientes. Solo la Liga abre y cierra la ventana.':'Tres momentos para negociar con clubes. Los libres pasan directamente a la decisión del jugador. La firma se confirma al cerrar el día. Solo la Liga abre y cierra la ventana.'):'Las operaciones se completan al cerrar la jornada de liga.')+'<p>'+(u.v24?quotaText28(i)+' · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.sell+' salidas':special()?'Altas hasta completar 24 · Podés vender excedentes':c.buy+'/3 incorporaciones · '+c.sell+'/3 salidas')+' · '+c.ids.length+' jugadores · Prioridad '+need(i)+'</p>'+tag20('Buscar refuerzo','searchRole20(&quot;&quot;)','go')+tag20('Objetivos · '+c.targets.length,'go(32)')+tag20('Liberados','go(34)')+tag20('Sincronización FIFA 19','go(42)')+'</article>'+
  reglasPases25()+
  earlyPanel21(clubs)+
  (windowOpen()||u.offers.length?'<h2>'+(windowOpen()?'Propuestas recibidas':'Último mercado · Recibidas')+' · Favoritos y club seleccionado</h2>'+offers(true)+'<h2>Propuestas enviadas</h2>'+offers(false):'')+
@@ -147,11 +148,43 @@ function marketPanel(i){
  '<h2>Movimientos del club</h2>'+dealHistory21(i)
 }
 function bulk20(n,b){for(const i of state.fav)C(i)[n?'accept':'auto']=b;change20()}
+// 111592 = Passes Livres, confirmed in the FIFA 19 teams table.
+const freeTeam28=111592
+function teamPlayerRows28(){
+ const seen=new Set()
+ return eligiblePlayers28().map(p=>{
+  const player=fichas[p.k][0],team=p.i<0?freeTeam28:teams[p.i]?.[3]
+  if(!Number.isSafeInteger(player)||!Number.isSafeInteger(team)||seen.has(player))throw Error('Vínculo FIFA inválido')
+  seen.add(player);return [player,team]
+ })
+}
+function teamPlayerTSV28(){return ['playerid\tteamid',...teamPlayerRows28().map(row=>row.join('\t'))].join('\r\n')+'\r\n'}
+function rosterSync28(i){return C(i).ids.filter(fifaCompatible28).slice().sort((a,b)=>a-b).join(',')}
 function export20(){
- const txt=['id_jugador_fifa\tnombre\tid_club_original\tid_club_actual\toverall_original\toverall_luf\toverall_entero',...P().filter(p=>p.o!==fichas[p.k][2]||p.i!==fichas[p.k][3]).map(p=>{
- const [id,n,o,i]=fichas[p.k];return [id,n,teams[i]?.[3],teams[p.i]?.[3],o,p.o,Math.round(p.o)].join('\t')
- })].join('\n')
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/tab-separated-values'}));a.download='LUF-cambios-T'+season()+'-J'+pro().j+'.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([teamPlayerTSV28()],{type:'text/tab-separated-values;charset=utf-8'}));a.download='teamplayerlinks.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ if(!stale&&!recoveryNeeded){pro().sync28={season:season(),day:state.year23?.day??0,rosters:ids.map(rosterSync28)};save()}
+}
+function syncPanel28(){
+ const rows=teamPlayerRows28(),free=rows.filter(r=>r[1]===freeTeam28).length
+ return '<article><h2>Sincronización FIFA 19</h2><p>'+rows.length+' jugadores compatibles en LUF · '+(rows.length-free)+' con club · '+free+' libres (ID '+freeTeam28+').</p><p>El TSV contiene únicamente playerid y teamid, una fila por jugador, con su club actual al exportar. No cambia atributos ni selecciona jugadores especiales.</p>'+tag20('Descargar teamplayerlinks.tsv','export20()','go')+(pro().sync28?'<p>Último TSV generado: T'+pro().sync28.season+' · día '+pro().sync28.day+'. La aplicación no puede comprobar si ya lo aplicaste en FIFA.</p>':'')+'<p>Usalo como tabla de actualización por playerid sobre tu teamplayerlinks original. Conservá sus demás columnas y registros. No lo reemplaces directamente: el editor de FIFA usa más columnas. Algunos jugadores añadidos pueden tener otro ID en tu base.</p><label>Comprobar IDs con tu tabla actual de FIFA (opcional) <input type="file" accept=".txt,.tsv,.csv" onchange="checkFifaLinks28(this)"></label><div id="fifaCheck28" aria-live="polite"></div></article>'
+}
+function compareFifaLinks28(data){
+ const lines=data.replace(/^\uFEFF/,'').trim().split(/\r?\n/),head=lines.shift().split('\t').map(s=>s.trim().toLowerCase())
+ const k=head.indexOf('playerid'),t=head.indexOf('teamid');if(k<0||t<0)throw Error('Columnas playerid y teamid requeridas')
+ const known=new Set()
+ for(const line of lines){const fields=line.split('\t'),id=fields[k]?.trim(),team=fields[t]?.trim();if(!/^\d+$/.test(id)||!/^\d+$/.test(team))throw Error('Fila inválida');known.add(Number(id))}
+ const rows=teamPlayerRows28(),missing=rows.filter(r=>!known.has(r[0])).map(r=>r[0])
+ return {total:rows.length,missing}
+}
+async function checkFifaLinks28(input){
+ const output=$('fifaCheck28')
+ try{
+  const buffer=await input.files[0].arrayBuffer(),b=new Uint8Array(buffer)
+  const data=new TextDecoder(b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8').decode(buffer)
+  const {total,missing}=compareFifaLinks28(data)
+  output.textContent=(total-missing.length)+' de '+total+' IDs presentes en tu tabla. '+(missing.length?missing.length+' sin coincidencia (no aplicar estos vínculos hasta confirmar sus IDs): '+missing.slice(0,20).join(', ')+(missing.length>20?'…':''):'Todos los IDs coinciden. Aún debés conservar las demás columnas y respetar los cupos de FIFA.')
+ }catch{output.textContent='No se pudo leer la tabla. Elegí un TSV original con columnas playerid y teamid.'}
+ finally{input.value=''}
 }
 const number20=x=>x.toLocaleString('es-AR')
 const financeTypes={indemnizacion26:'Indemnizaciones',refiCapital26:'Financiación recibida',refiPago26:'Cuotas de refinanciación',multa24:'Multa por deuda',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
@@ -273,7 +306,7 @@ function search20(){
  const cat=['Todos','Libres','Último año de contrato','Seguimiento','Piden salir','Revelaciones','Contra gigantes','Con interés','Con propuestas','Transferibles','Intransferibles']
  const q=fold(filter20),role=q.toUpperCase()
  const position=Object.hasOwn(attack,role)
- let a=P().filter(p=>position?p.pos===role||p.extra.includes(role):!q||fold([playerName(p.k),positions20(p),pro().v24?nacional24(p.k):"",fichas[p.k][6],fichas[p.k][0],currentClub20(p)].join(' ')).includes(q))
+ let a=eligiblePlayers28().filter(p=>position?p.pos===role||p.extra.includes(role):!q||fold([playerName(p.k),positions20(p),pro().v24?nacional24(p.k):"",fichas[p.k][6],fichas[p.k][0],currentClub20(p)].join(' ')).includes(q))
  a=a.filter(p=>insideRanges251(p))
  if(category20===cat[1])a=a.filter(p=>p.i<0)
  if(category20===cat[2])a=a.filter(p=>p.i>=0&&p.years===1)
@@ -380,7 +413,7 @@ function proView(){
   const k=xi[n]
   return '<span><small>'+positions[n]+'</small>'+(k==null?'Vacante':who(k)+'<strong class="global20" title="Global">'+number20(P()[k].o)+'</strong>')+'</span>'
  }).join('')+'</div>').join('')
- return bar+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+'<p>Elegí un jugador para ver su ficha o entrenarlo por un punto de global.</p><h2>Once principal · 4-2-3-1</h2><div class="pitch20">'+pitch+'</div>'+starters22(i,xi)+'<h2>Plantel · '+s.length+'</h2><p>Tocá un encabezado para ordenar. Volvé a tocarlo para invertir el orden.</p>'+coverage20()+list20(s,true)+matchSheets20(i)
+ return bar+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+(pro().v26?fitnessReport28(i):'')+'<p>Elegí un jugador para ver su ficha o entrenarlo por un punto de global.</p><h2>Once principal · 4-2-3-1</h2><div class="pitch20">'+pitch+'</div>'+starters22(i,xi)+'<h2>Plantel · '+s.length+'</h2><p>Tocá un encabezado para ordenar. Volvé a tocarlo para invertir el orden.</p>'+coverage20()+list20(s,true)+matchSheets20(i)
 }
 // Cada jugador tiene un único intervalo en cancha. Ordenar el ingreso,
 // sus jugadas y la salida permite cargar los cambios al final del formulario.

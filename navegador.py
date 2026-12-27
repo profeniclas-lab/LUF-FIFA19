@@ -1,7 +1,8 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+from shutil import which
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=which('google-chrome') or which('chromium'),args=['--no-sandbox'])
  p=b.new_page();p.set_default_timeout(6000);errors=[]
  p.on('pageerror',lambda e:(print(e),errors.append(str(e))))
  p.on('dialog',lambda d:d.accept())
@@ -297,3 +298,5 @@ with sync_playwright() as pw:
 import subprocess, sys
 subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "browser.py")], check=True)
 subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "auditoria_browser.py")], check=True)
+
+subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase281_browser.py")], check=True)

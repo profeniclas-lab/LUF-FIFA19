@@ -1,8 +1,8 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.5.1](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.8.1](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.5.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.8.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
 ## Versión 2.5.1
 
@@ -226,3 +226,7 @@ Actualización compatible con partidas de 2.5.1: marcadores provisionales y ofic
 ### LUF 2.7.0 — Fase 3
 
 Auditoría general: [informe de resultados, hallazgos, pruebas y limitaciones](Auditoria-LUF-2.7.0.md). Se protege el guardado local ante corrupción, se valida la integridad de las actas/convocatorias de Naciones y se verifica el despliegue de los recursos de la aplicación. La deuda mantiene íntegramente su reglamento; se incorpora una advertencia de precisión contable. No requiere reiniciar, ni recalcula datos históricos.
+
+## LUF 2.8 · Fase 1 (2.8.1)
+
+[Guía de cambio y sincronización con FIFA 19](LUF-2.8-Fase1.md). Partida nueva sin 1.170 registros incompatibles; reinicio conservando favoritos y Mis clubes, cupos independientes 4+4, clasificación, condición física y avisos. Las partidas anteriores se pueden abrir para exportar sus preferencias antes de reiniciar.

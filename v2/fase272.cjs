@@ -10,9 +10,9 @@ function test(){
  const first=seedOrder[0]
  const pair=()=>{
   for(const i of seedOrder.slice(0,35)){
-   if(C(i).buy>=4)continue
+   if(quota28(i,true)>=4)continue
    for(const j of seedOrder.slice(0,35)){
-    if(i===j||C(j).buy>=4)continue
+    if(i===j||quota28(j,true)>=4)continue
     for(const q of squad(i).filter(p=>!p.moved&&p.pos!=='POR'&&p.sale23!==-1))for(const p of squad(j).filter(p=>!p.moved&&p.pos===q.pos&&p.sale23!==-1)){
      if(p.o>stats[i].o+10||q.o>stats[j].o+10||pro().offers.some(o=>o.to===i&&o.k===p.k))continue
      if(eligible(i,q,p)&&eligible(j,p,q))return [i,j,p,q]
@@ -27,7 +27,7 @@ function test(){
   p.years=2;p.window22=3;p.next22=season()+1
   q.years=1;q.window22=1;q.next22=season()+1
   const pt=contractTerms27(p),qt=contractTerms27(q),pv=p.v,qv=q.v
-  const before=[C(i).cash,C(j).cash],sizes=[C(i).ids.length,C(j).ids.length],highs=[C(i).buy,C(j).buy],reward=[signingReward27(i,p),signingReward27(j,q)]
+  const before=[C(i).cash,C(j).cash],sizes=[C(i).ids.length,C(j).ids.length],highs=[quota28(i,true),quota28(j,true)],reward=[signingReward27(i,p),signingReward27(j,q)]
   assert(offer(i,p.k,cost,q.k,null,3))
   const o=pro().offers.at(-1)
   assert(swapCarry27(o));assert.deepEqual(o.terms27,pt);assert.deepEqual(o.otherTerms27,qt)
@@ -37,7 +37,7 @@ function test(){
   const len=[C(i).ledger.length,C(j).ledger.length]
   o.agreed23=true;decide(o,true,true);assert.equal(o.status,'Aceptada');assert.equal(p.i,i);assert.equal(q.i,j)
   assert.deepEqual(contractTerms27(p),pt);assert.deepEqual(contractTerms27(q),qt);assert.deepEqual([p.v,q.v],[pv,qv]);assert.deepEqual(pro().deals.slice(-2).map(d=>d[8]),[pt,qt])
-  assert.deepEqual([C(i).ids.length,C(j).ids.length],sizes);assert.deepEqual([C(i).buy,C(j).buy],highs.map(n=>n+1))
+  assert.deepEqual([C(i).ids.length,C(j).ids.length],sizes);assert.deepEqual([quota28(i,true),quota28(j,true)],highs.map(n=>n+1))
   assert.deepEqual([C(i).cash,C(j).cash],[before[0]-cost+reward[0],before[1]+cost+reward[1]])
   assert(![...C(i).ledger.slice(len[0]),...C(j).ledger.slice(len[1])].some(r=>r[5]==='contrato'||r[5]==='primas'))
   const after=[C(i).cash,C(j).cash];decide(o,true,true);assert.deepEqual([C(i).cash,C(j).cash],after)
@@ -65,7 +65,7 @@ function test(){
  const f=P().find(p=>p.i<0&&p.pos!=='POR'&&!p.moved&&scoutingContext(to)(p).chance>=70)
  assert(f)
  let look=scoutingContext(to),prev=look(f);C(to).buy=4
- let conditional=look(f);assert.equal(conditional.chance,prev.chance);assert(conditional.blockedNow);assert.match(conditional.reason,/límite de altas/)
+ let conditional=look(f);assert.equal(conditional.chance,prev.chance);assert(conditional.blockedNow);assert.match(conditional.reason,/límite de compras\/libres/)
  assert(!offer(to,f.k,0))
  C(to).buy=0;focus20=to;toggleTarget27(f.k);assert(C(to).targets.includes(f.k));assert(targetsPanel(to).includes(playerName(f.k)))
  const savedIds=C(to).ids.slice(),extra=P().filter(p=>p.i<0&&p.k!==f.k&&p.pos!=='POR').slice(0,35-savedIds.length)

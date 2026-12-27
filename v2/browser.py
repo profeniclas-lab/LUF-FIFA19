@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  p.route('https://**',lambda route:route.abort())
  p.goto(Path(__file__).with_name('index.html').resolve().as_uri())
  p.wait_for_selector('main h1')
- assert p.evaluate('P().length===25508 && ids.length===651')
+ assert p.evaluate('P().length===24338 && ids.length===651')
  p.evaluate('delete state.setup23;state.fav=[1,2];go(26);go(27);go(28);go(29);go(30);go(0);edit(0)')
  p.fill('#n0','2');p.fill('#n1','1')
  p.set_viewport_size({'width':390,'height':844})
@@ -265,7 +265,7 @@ with sync_playwright() as pw:
  const row=document.querySelector('#grid20 tr'),grid=document.getElementById('grid20')
  const pos=()=>Array.from(row.children).slice(0,3).map(el=>el.getBoundingClientRect().left)
  const before=pos();grid.scrollLeft=900
- return row.children[2].textContent.includes('Global')&&row.lastChild.textContent.includes('Transferible')&&pos().every((x,n)=>Math.abs(x-before[n])<2)
+ return row.children[2].textContent.includes('Global')&&row.children[row.children.length-2].textContent.includes('Transferible')&&row.lastChild.textContent.includes('Rescisión')&&pos().every((x,n)=>Math.abs(x-before[n])<2)
  }""")
  old.evaluate('searchRole20("DC")')
  assert old.locator('#chanceFilter20').input_value()=='likely'

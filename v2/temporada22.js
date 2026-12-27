@@ -101,7 +101,7 @@ function init22(fresh){
  // La corrección de Valoyes se aplica solo si todavía está libre.
  const v=P().find(p=>fichas[p.k][0]===226604),t=fifaIndex.get('112670')
  if(v&&v.i<0&&!u.deals.some(r=>r[2]===v.k)&&C(t).ids.length<33&&(u.grace22||C(t).ids.length<24))addFree22(v,t)
- const keep=P().filter(p=>p.i<0&&p.pos==='POR').sort((a,b)=>a.o-b.o||a.k-b.k)
+ const keep=eligiblePlayers28().filter(p=>p.i<0&&p.pos==='POR').sort((a,b)=>a.o-b.o||a.k-b.k)
  const lone=ids.filter(i=>squad(i).filter(p=>p.pos==='POR').length===1)
  const fallback=[]
  for(const i of lone){
@@ -225,7 +225,7 @@ function trim22(i){
  let keepers=squad(i).filter(p=>p.pos==='POR').sort(order)
  while(keepers.length>2&&(keepers.length>3||c.ids.length>18))discard(keepers.shift())
  while(c.ids.length<18){
-  const emergency=P().find(p=>p.i<0&&!p.moved&&p.pos!=='POR'&&!p.review22&&natural(p,need(i)))
+  const emergency=eligiblePlayers28().find(p=>p.i<0&&!p.moved&&p.pos!=='POR'&&!p.review22&&natural(p,need(i)))
   if(!emergency)break
   addFree22(emergency,i);emergency.moved=true
   pro().deals.push([season(),pro().j,emergency.k,-1,i,0])
@@ -243,7 +243,7 @@ function trim22(i){
   delete p.renew;delete p.review22
  }
  if(c.ids.length<=24)delete c.extraKeeper22
- c.buy=c.sell=0
+ c.buy=c.swaps28=c.sell=0
  updateStrength(i,old)
 }
 function penalty22(){

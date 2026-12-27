@@ -38,6 +38,7 @@ function test(){
    if([1,2,35,177,313].includes(n))check()
    assert.ok(step23())
    assert.equal(yr().phase,3)
+   assert(ids.every(i=>quota28(i)<=4&&quota28(i,true)<=4),'Cupos independientes en día '+n)
    if(n%50===0||n===365)console.log(t,n,pro().j,pending13.length,Math.min(...ids.map(i=>C(i).ids.length)))
    if(n%100===0||n===365||pending13.length&&n<40)check()
    if(n<365)assert.ok(step23())

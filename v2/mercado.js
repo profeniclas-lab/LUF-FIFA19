@@ -55,7 +55,7 @@ function marketStart(j){
  for(const i of ids){
   const c=C(i)
   if(u.v26)jerarquia24(i)
-  c.base=stats[i].o;c.buy=c.sell=c.games=c.gf=c.ga=0
+  c.base=stats[i].o;c.buy=c.swaps28=c.sell=c.games=c.gf=c.ga=0
   c.cut=0;c.before=c.ids.length
  }
  for(const p of P())if(p.i<0)evolve(p,0,j)
@@ -96,9 +96,23 @@ function attraction(i,p,context){
  const race=pos<=(d===1?4:20)?1:Math.max(0,1-(pos-(d===1?4:20))/Math.max(4,(102-pro().j)/3))
  return 25*clamp(1-gap/11,0,1)+15*(14-d)/13+10*(52-pos)/51+15*race+C(i).stage+Math.min(10,C(i).big)+10*Number(natural(p,context?context.role(i):need(i))||gap>=0)+clamp((o-catalogo[i][1])+2,0,5)
 }
+const quota28=(i,swap=false)=>swap?(C(i).swaps28??0):C(i).buy
+const quotaText28=i=>quota28(i)+'/4 compras o libres · '+quota28(i,true)+'/4 intercambios'
+function ensureMarket28(){
+ const u=pro()
+ if(!u.v24)return
+ const completed=Array(651).fill(0)
+ for(const o of u.offers)if(o.status==='Aceptada'&&o.swap!=null&&ids.includes(o.to)&&ids.includes(o.from)){completed[o.to]++;completed[o.from]++}
+ for(const i of ids){
+  const c=C(i)
+  if(c.swaps28==null){c.swaps28=Math.min(c.buy,completed[i]);c.buy-=c.swaps28}
+  if(!Number.isSafeInteger(c.buy)||c.buy<0||!Number.isSafeInteger(c.swaps28)||c.swaps28<0)throw Error('Cupos de mercado inválidos')
+ }
+}
 function eligible(i,out,inc,projected=false){
  const c=C(i),n=c.ids.length+Number(!!inc)-Number(!!out)
- if(pro().v24){if(n>35||n<18&&(!inc||n<=c.ids.length)||inc&&!projected&&c.buy>=4&&!(special()&&c.ids.length<18))return false}
+ if(inc&&!fifaCompatible28(inc.k))return false
+ if(pro().v24){if(n>35||n<18&&(!inc||n<=c.ids.length)||inc&&!projected&&quota28(i,!!out)>=4)return false}
  else if(n<18&&(!inc||n<=c.ids.length)||!projected&&(inc&&n>24||inc&&c.buy>=3&&!special()||out&&c.sell>=3&&!c.renewing&&!(special()&&excess22(i))))return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
@@ -133,13 +147,14 @@ const equalTerms27=(p,terms)=>Array.isArray(terms)&&contractTerms27(p).every((v,
 const swapCarry27=o=>o.carry27===true
 function possible(o){
  const {to,from,k,swap,cost}=o,p=P()[k],q=P()[swap]
- return windowOpen()&&p.sale23!==-1&&q?.sale23!==-1&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
+ return !!p&&fifaCompatible28(p.k)&&(!q||fifaCompatible28(q.k))&&windowOpen()&&p.sale23!==-1&&q?.sale23!==-1&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
   (!swapCarry27(o)||q&&equalTerms27(p,o.terms27)&&equalTerms27(q,o.otherTerms27))&&
   (totalOf(o)<=0||C(to).cash>=totalOf(o))&&(sellerNet(o)>=0||from>=0&&C(from).cash>=-sellerNet(o))&&
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
 function offer(to,k,cost,swap=null,bonus=null,years=1){
- const p=P()[k],from=p.i,early=!windowOpen(),carry=!!pro().v26&&swap!=null
+ const p=P()[k];if(!p||!fifaCompatible28(k)||swap!=null&&!fifaCompatible28(swap))return false
+ const from=p.i,early=!windowOpen(),carry=!!pro().v26&&swap!=null
  if(!carry&&![1,2,3].includes(years))return false
  if(from===to||early&&(!mayPlan(p)||swap!=null)||from<0&&swap!=null)return false
  const [low,high]=feeRange(p)
@@ -204,7 +219,7 @@ function decide(o,accept,manual=false){
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
   if(a.i>=0){unpin22(a.i,a.k);let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
-  C(i).ids.push(a.k);C(i).buy++;a.i=i;a.moved=true;if(!carry)a.years=o.years22||1;a.request=false;a.idle=0;if(!pro().v24)a.m=55
+  C(i).ids.push(a.k);if(pro().v24&&q)C(i).swaps28=(C(i).swaps28??0)+1;else C(i).buy++;a.i=i;a.moved=true;if(!carry)a.years=o.years22||1;a.request=false;a.idle=0;if(!pro().v24)a.m=55
   if(!carry){a.window22=pro().v24&&special()?0:Math.max(1,Math.floor(pro().j/30));a.next22=season()+1}a.idleGames22=0
   delete a.sale23;delete a.renew;delete a.yearsWanted22;delete a.cut22;delete a.review22;delete a.interest22
   if(!carry)money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
@@ -236,7 +251,7 @@ function decide(o,accept,manual=false){
 function visibility(p){return (p.idealWindow||0)+(p.lastWindow||0)}
 function autoMarket(early=false){
  if(pro().v26)return autoMarket26(early)
- const u=pro(),pool=P().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||special()&&C(p.i).ids.length>(u.v24?35:24)||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
+ const u=pro(),pool=eligiblePlayers28().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||special()&&C(p.i).ids.length>(u.v24?35:24)||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const byRole={}
  for(const r of new Set(positions))byRole[r]=pool.filter(p=>natural(p,r))
  for(const i of ids){
@@ -344,7 +359,7 @@ function annual(){
 function arrivalBlock27(to,p,projected,proposalCount=pro().offers.filter(o=>o.to===to).length){
  const c=C(to),reasons=[]
  if(c.ids.length>=35)reasons.push('plantel completo')
- if(!projected&&c.buy>=4&&!(special()&&c.ids.length<18))reasons.push('límite de altas')
+ if(!projected&&quota28(to)>=4)reasons.push('límite de compras/libres')
  if(!projected&&proposalCount>=15)reasons.push('límite de propuestas')
  if(p.pos==='POR'&&squad(to).filter(a=>a.pos==='POR').length>=3)reasons.push('cupo de arqueros')
  return reasons.join(', ')
@@ -357,6 +372,7 @@ function scoutingContext(to){
  return p=>{
   const from=p.i
   const blocked=reason=>({chance:0,reason})
+  if(!fifaCompatible28(p.k))return blocked('No compatible con FIFA 19')
   if(p.sale23===-1)return blocked('Intransferible')
   if(from===to)return {chance:null,reason:'En tu plantel'}
   if(p.o>stats[to].o+10)return blocked('Global demasiado alto')

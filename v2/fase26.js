@@ -197,7 +197,7 @@ function candidatePrice26(i,p){
 }
 function autoMarket26(early=false){
  const u=pro(),list=early?u.early:u.offers,byRole={}
- const pool=P().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
+ const pool=eligiblePlayers28().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const distress={}
  for(const r of roles26){byRole[r]=pool.filter(p=>natural(p,r));distress[r]=byRole[r].filter(p=>p.i>=0&&p.sale23===1&&C(p.i).cash<0)}
  const offersBy=Array.from({length:651},()=>[])
@@ -212,10 +212,13 @@ function autoMarket26(early=false){
    continue
   }
   const all=offersBy[i],pending=all.filter(o=>o.status==='Pendiente')
-  const cap=special()&&c.ids.length<18?Math.max(4,18-c.ids.length+c.buy):4
-  if(c.ids.length+pending.length>=35||all.length>=15||(!early&&c.buy)+pending.length>=cap)continue
-  const budget=c.cash-sum(pending.map(totalOf))
-  if(budget<=0)continue
+  const directPending=pending.filter(o=>o.swap==null).length
+  const swapPending=pending.length-directPending
+  const canDirect=c.ids.length+directPending<35&&(early?0:quota28(i))+directPending<4
+  const canSwap=!early&&quota28(i,true)+swapPending<4
+  if(all.length>=15||!canDirect&&!canSwap)continue
+  const budget=c.cash-sum(pending.map(o=>Math.max(0,totalOf(o))))
+  if(budget<0)continue
   const needs=roleNeeds26(i,early),selected=needs
   const opts=[],seen=new Set(all.filter(o=>o.status!=='Cancelada').map(o=>o.k)),context={standings:u.standings,role:t=>t===i?needs[0].r:need(t)}
   for(const n of selected){
@@ -227,9 +230,11 @@ function autoMarket26(early=false){
     const p=pick(z%3===0&&distress[n.r].length?distress[n.r]:candidates)
     if(seen.has(p.k)||p.i===i||p.o>stats[i].o+8||p.o<stats[i].o-(priority?12:3)||!priority&&p.o<=stats[i].o&&p.o<=n.reserve)continue
     seen.add(p.k)
-    if(!eligible(i,null,p,true)||p.i>=0&&!eligible(p.i,p,null,true))continue
+    const direct=canDirect&&eligible(i,null,p,true)&&(p.i<0||eligible(p.i,p,null,true))
+    const swap=canSwap&&p.i>=0&&quota28(p.i,true)<4
+    if(!direct&&!swap)continue
     const cost=candidatePrice26(i,p),bonus=fee(p),years=p.age>=32?1:randomInt(1,3),total=cost+bonus+annualFee22(p.v,years)
-    if(total>budget)continue
+    if((!direct||total>budget)&&!swap)continue
     const gain=clamp((p.o-Math.max(n.titular,stats[i].o-6)+12)/24,0,1),ov=clamp((p.o-stats[i].o+8)/16,0,1)
     const cheap=1-clamp((total+p.v*.005*10)/Math.max(1,budget),0,1)
     const age=clamp((p.cap-p.o)/20*.6+(34-p.age)/16*.4,0,1)
@@ -237,18 +242,18 @@ function autoMarket26(early=false){
     const chance=clamp((interestMargin(i,p,context)+12)/22,0,1)
     const necessity=n.missing?1:n.backup?.85:n.exit?.65:.2
     const score=priority?40*necessity+25*(gain+ov)/2+15*cheap+10*age+5*form+5*chance:10*necessity+45*ov+15*cheap+15*age+10*form+5*chance
-    opts.push({p,cost,bonus,years,score,priority})
+    opts.push({p,cost,bonus,years,score,priority,direct:direct&&total<=budget,swap})
    }
   }
   opts.sort((a,b)=>b.score-a.score||a.p.k-b.p.k)
-  for(const {p,cost,bonus,years} of opts){
+  for(const {p,cost,bonus,years,direct,swap} of opts){
    let swapped=false
-   if(!early&&p.request&&p.i>=0){
+   if(swap&&(p.request||!direct)){
     const target=roleNeeds26(p.i)[0].r
     const q=squad(i).filter(a=>a.sale23!==-1&&!a.moved&&natural(a,target)&&a.o>=p.o-5&&a.rol24<4&&eligible(i,a,p,true)&&eligible(p.i,p,a,true)).sort((a,b)=>a.min-b.min)[0]
     if(q&&cost-q.v<=budget)swapped=offer(i,p.k,cost-q.v,q.k,null,years)
    }
-   if(swapped||offer(i,p.k,cost,null,bonus,years)){
+   if(swapped||direct&&offer(i,p.k,cost,null,bonus,years)){
     if(p.years===1||p.sale23===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
     break
    }
@@ -408,10 +413,10 @@ function recovery26(i){
  (c.refi26?'<p>Deuda refinanciada '+cash20(c.refi26.left)+' · '+c.refi26.matches+' cuotas aún por vencer · Vencido sin pagar '+cash20(c.refi26.due||0)+'.</p>':canRefi26(i)?tag20('Refinanciar en 100 partidos (+10 % de interés)','if(confirm(&quot;¿Refinanciar la deuda?&quot;)){refinance26('+i+');change20()}'):c.refiYear26?'<p>Última refinanciación: T'+c.refiYear26+'</p>':'')+'</article>'
 }
 function releaseFee26(p){return Math.round(p.v*Math.min(25,5*Math.max(0,p.years))/100)}
-function releaseCard26(p){
+function releaseCard26(p,open=false){
  if(!active26()||p.i!==focus20||p.i<0)return ''
  const queued=(pro().v26.release||[]).some(a=>a[0]===p.k)
- return '<details><summary>Rescindir contrato</summary><p>Indemnización: '+cash20(releaseFee26(p))+' · 5 % por año restante. La rescisión se ejecuta al cierre del día si se conserva el mínimo reglamentario y la cobertura indispensable.</p>'+
+ return '<details'+(open?' open':'')+'><summary>Rescindir contrato</summary><p>Indemnización: '+cash20(releaseFee26(p))+ ' · 5 % por año restante.'+(C(p.i).cash<releaseFee26(p)?' Aviso: la indemnización dejaría el saldo en negativo.':'')+' La rescisión se ejecuta al cierre del día si se conserva el mínimo reglamentario y la cobertura indispensable.</p>'+
  (queued?tag20('Cancelar rescisión','queueRelease26('+p.k+',false)'):eligible(p.i,p,null,true)?tag20('Programar liberación','queueRelease26('+p.k+',true)'):'Salida protegida por el reglamento.')+'</details>'
 }
 function queueRelease26(k,add){
@@ -420,7 +425,7 @@ function queueRelease26(k,add){
   if(!confirm('¿Programar la liberación de '+playerName(k)+' por '+cash20(releaseFee26(p))+'?'))return
   a.push([k,p.i])
  }else pro().v26.release=a.filter(v=>v[0]!==k)
- save();profile20(k)
+ save();render();profile20(k,true)
 }
 function processRelease26(){
  const a=pro().v26.release??=[]

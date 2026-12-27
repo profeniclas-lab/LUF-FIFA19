@@ -7,7 +7,7 @@ const principal24=r=>r==='DFC'||r==='MC'?2:1
 function nacionalizar24(){
  const pool=paises24.map(()=>Object.fromEntries(roles24.map(r=>[r,[]])))
  const aliases={'Côte d’Ivoire':'Costa de Marfil','Territorios Palestinos':'Palestina','RAE de Hong Kong (China)':'Hong Kong'}
- const pais=fichas.map((f,k)=>{
+ const pais=P().map((_,k)=>{const f=fichas[k]
   if(!['libre','club'].includes(f[8]))return -1
   const i=paises24.findIndex(a=>a[0]===(aliases[f[6]]||f[6]))
   if(i<0)throw Error('Nacionalidad desconocida '+f[6])

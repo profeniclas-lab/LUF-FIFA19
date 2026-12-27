@@ -10,7 +10,7 @@ function navigation23(nav){
  menuGroups[5][1]=pro()?.v26?[10,5,8,39]:[10,5,8]
  pages[38]='Finanzas globales'
  menuGroups[2][1]=pro()?.v24?[27,29,31,38,33,34,26,30,28,32]:[26,27,33,34,28,29,30,31,32]
- if(pro()?.v26)menuGroups[2][1].push(41)
+ if(pro()?.v26)menuGroups[2][1].push(41,42)
  menuGroups[0][1]=active?[18,0,20,23,4]:[18,0,20,23,1,19,9,4]
  menuGroups[1][1]=active?[1,3,21,35,22]:[21,3,22]
  if(pro()?.v24){menuGroups[0][1].splice(1,0,37);menuGroups[1][1].push(36)}
@@ -18,28 +18,36 @@ function navigation23(nav){
 }
 const dateLabel23=n=>date22(n)+' · '+dayName23(n)
 function saveFav23(){
- const data=JSON.stringify({format:'LUF-FAVORITOS-1',fifa:state.fav.map(i=>teams[i][3])})
+ const data=JSON.stringify({format:'LUF-PREFERENCIAS-2',fifa:state.fav.map(i=>teams[i][3]),misClubes:(pro().mis24||[]).map(i=>teams[i][3])})
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}))
- a.download='LUF-favoritos-'+state.fav.length+'.json';a.click()
+ a.download='LUF-favoritos-y-mis-clubes.json';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function importFav23(input){
  try{
   const obj=JSON.parse(await input.files[0].text())
-  const list=obj.format==='LUF-FAVORITOS-1'&&Array.isArray(obj.fifa)?obj.fifa.map(id=>fifaIndex.get(String(id))):obj.fav
-  if(!Array.isArray(list)||!list.every(i=>ids.includes(i))||new Set(list).size!==list.length)throw Error()
-  if(!confirm('¿Reemplazar la lista personal con '+list.length+' clubes? La inscripción en curso se conserva.'))return
-  state.fav=list;chosen23=null;change20()
+  const {fav:stars,mine}=decodeClubPrefs28(obj)
+  if(!confirm('¿Restaurar '+stars.length+' favoritos'+(mine===null?' (Mis clubes no cambia)':' y '+mine.length+' clubes administrados')+'? La inscripción en curso se conserva.'))return
+  state.fav=stars;if(mine!==null)pro().mis24=mine;chosen23=null;change20()
  }catch{alert('Lista inválida. Elegí un JSON de favoritos o un backup de LUF.')}
  finally{input.value=''}
 }
+function decodeClubPrefs28(obj){
+ const modern=obj.format==='LUF-PREFERENCIAS-2',old=obj.format==='LUF-FAVORITOS-1'
+ const byId=a=>Array.isArray(a)?a.map(id=>fifaIndex.get(String(id))):null
+ const stars=modern||old?byId(obj.fifa):obj.fav
+ const mine=modern?byId(obj.misClubes):obj.pro?.mis24??null
+ const valid=a=>Array.isArray(a)&&a.every(i=>ids.includes(i))&&new Set(a).size===a.length
+ if(!valid(stars)||modern&&mine===null||mine!==null&&!valid(mine))throw Error('Preferencias inválidas')
+ return {fav:stars.slice(),mine:mine===null?null:mine.slice()}
+}
 function prefs23(){
- return '<article class="prefs23"><h2>Favoritos y partida nueva</h2><p>'+state.fav.length+' favoritos personales. La inscripción deportiva se mantiene hasta fin de temporada.</p><div class="bar">'+tag20('Exportar favoritos','saveFav23()','go')+'<label>Importar lista o backup <input type="file" accept=".json" onchange="importFav23(this)"></label></div><p>Para reiniciar, descargá primero tu copia completa. Conservás estrellas, escudos, colores, rivalidades y seguimiento de noticias. Se restablecen planteles, saldos, competiciones e historial.</p>'+tag20('Reiniciar conservando favoritos','restart23()')+'</article>'
+ return '<article class="prefs23"><h2>Preferencias y partida nueva</h2><p>'+state.fav.length+' favoritos personales · '+(pro().mis24||[]).length+' Mis clubes. Ambas listas son independientes.</p><div class="bar">'+tag20('Exportar favoritos y Mis clubes','saveFav23()','go')+'<label>Importar preferencias o backup <input type="file" accept=".json" onchange="importFav23(this)"></label></div><p>Descargá tus preferencias y una copia completa antes de reiniciar. Se conservan automáticamente favoritos, Mis clubes, escudos, colores, rivalidades y seguimiento de noticias. Se restablecen planteles, saldos, competiciones e historial.</p>'+tag20('Reiniciar conservando favoritos y Mis clubes','restart23()')+'</article>'
 }
 async function restart23(){
  if(working23||stale||!storageReady)return
- if(!confirm('¿Descargar una copia completa antes de reiniciar? Se conservarán '+state.fav.length+' favoritos.'))return
+ if(!confirm('¿Descargar una copia completa antes de reiniciar? Se conservarán '+state.fav.length+' favoritos y '+(pro().mis24||[]).length+' Mis clubes.'))return
  backup()
  if(!confirm('Comprobá que se descargó el JSON. ¿Reiniciar resultados, planteles y economía en Temporada 1 ahora? Cancelar conserva todo.'))return
  working23=true
@@ -48,14 +56,14 @@ async function restart23(){
   await writeQueue
   if(stale)throw Error()
   const fresh={version:7,seed:Date.now()>>>0,fav:[],days:[],scores:{},setup23:true}
-  state=fresh;migrate20(prev);resetView23();init();resetFavCup();initializePro()
+  state=fresh;migrate20(prev);resetView23();init();resetFavCup();initializePro();pro().mis24=(prev.pro.mis24||[]).slice()
   for(const i of ids)for(const k of ['auto','accept','venueMode','principal','venueName','coachName']){
    const v=prev.pro.clubs[i][k];if(v!=null)C(i)[k]=v
   }
   for(const i of ids)if(C(i).coachName)bench22().alias[C(i).dt.k]=C(i).coachName
   refreshRivals()
-  if(state.fav.length!==prev.fav.length||!await save())throw Error()
-  subscription23=null;agendaDay23=0;go(18)
+  if(state.fav.join()!==prev.fav.join()||pro().mis24.join()!==(prev.pro.mis24||[]).join()||!await save())throw Error()
+  subscription23=null;agendaDay23=0;comparison21=[null,null];tradePlayer27=null;go(18)
  }catch{restore(prev);render();alert('No se completó el reinicio. Conservá la copia anterior.')}
  finally{working23=false}
 }
@@ -101,7 +109,7 @@ function home23(){
  return '<section class="pitch"><small>CALENDARIO · DÍA '+h.day+' DE 365</small><h2>'+dateLabel23(h.day)+'</h2><progress max="365" value="'+h.day+'"></progress><div class="bar">'+tag20('Calendario y Partidos','go(0)','go')+tag20('Ver pendientes','go(23)')+'</div></section>'+
  summaryCards([['Liga Universal',pro().j+' / 102'],['Inscritos en Favoritos',state.tour?.groups.flat().length||0],['Copa Alternativa',alt23.groups.flat().length]])+
  '<h2>Próximas fechas</h2>'+plan23.slice(h.day+1,h.day+7).map((_,i)=>tag20(dateLabel23(h.day+1+i),'go(0);browse23('+(h.day+1+i)+')')).join(' ')+
- '<h2>Últimos resultados de tus clubes</h2>'+newsUI()
+ (pro().v26?mineAlerts28():'')+'<h2>Últimos resultados de tus clubes</h2>'+newsUI()
 }
 function browse23(n){
  if(!yr()||n<0||n>365)return
