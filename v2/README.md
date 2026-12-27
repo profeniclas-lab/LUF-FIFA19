@@ -1,4 +1,4 @@
-# LUF 2.8.1 · Liga Universal de Fútbol
+# LUF 2.8.2 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -282,3 +282,7 @@ Pruebas: `fase26.cjs`, regresiones de versiones anteriores con `pruebas.cjs`, si
 * [Estadios](SEDES.md) recoge las 539 sustituciones de nombres genéricos. Se mantiene el nombre elegido por el usuario. Se preservan las capacidades, las obras y los nombres de la base original. Los nombres históricos no pretenden reproducir los patrocinios de hoy.
 * Rivalidades permite activar individualmente clásicos y propuestas para equipos sin rival. Se preservan los clásicos del catálogo y las decisiones anteriores. Los cruces nacionales generados afectan el ánimo en ±3 y los internacionales en ±2 frente a ±4 del clásico importante. Las propuestas se recalculan según globales y países, sin reescribir fechas anteriores.
 * Referencias de clásicos: [MLS](https://www.mlssoccer.com/news/mls-rivalries-schedule), [derbis del Rin](https://www.bundesliga.com/en/bundesliga/news/rhine-derbies-explained-borussia-monchengladbach-cologne-bayer-leverkusen-17674), [norte de Alemania](https://www.bundesliga.com/en/bundesliga/news/hamburg-werder-bremen-a-history-of-the-nordderby-north-germany-19024/).
+
+### Fase 1.1 · Mercado deportivo
+
+Consulta el desglose de las probabilidades al cotizar un jugador o intercambio. El buscador de intercambios muestra las cuatro estimaciones independientes. El uso de prima y duración representa las condiciones económicas existentes (no se simula un sueldo individual). Una contraoferta automática puede mejorar el factor económico, pero no obliga al vendedor a aceptar. Se conservan los contratos, las cuotas independientes 4+4 y el calendario de respuestas.

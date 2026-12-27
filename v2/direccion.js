@@ -146,17 +146,22 @@ function quote21(k){
   '<p><b>Contratos vigentes · sin primas ni coste de renovación</b></p><p>'+esc(playerName(k))+' · '+contractText27(contractTerms27(p))+'</p><p>'+esc(playerName(q.k))+' · '+contractText27(contractTerms27(q))+'</p>'+
   line(total<0?'Compensación a recibir':total>0?'Compensación a pagar':'Sin compensación',Math.abs(total))+
   line('Valor de '+esc(playerName(k)),p.v)+line('Valor de '+esc(playerName(q.k)),q.v)+
-  line('Mínimo estimado del vendedor (ajuste)',Math.round(p.v*priceRatio26(focus20,p,q))-q.v)+
+  line('Compensación por diferencia de valores',p.v-q.v)+
   '<p>El vendedor y ambos jugadores deben aceptar. Los contratos se renuevan únicamente en su vencimiento.</p>':valid?
   line('Prima para '+esc(playerName(k))+(q?' · 20 %':''),bonus)+line('Contrato · '+years+' año(s)',contract)+line(total<0?'Ingreso neto':'Costo total',Math.abs(total))+line('Nuevo valor del jugador',values[0])+
   (q?line('Prima a cargo del otro club · 20 %',fee(q,20))+line('Contrato a cargo del otro club',annualFee22(q.v,years))+line('Nuevo valor de '+esc(playerName(q.k)),values[1]):''):'')+
+  (valid&&pro().v26?(carry?(()=>{
+   const a=swapAssessment282({to:focus20,from:p.i,k:p.k,swap:q.k,cost,carry27:true})
+   return '<p><b>Evaluación deportiva estimada (independiente)</b></p><p>Tu club: '+esc(assessmentText282(a.buyer,clubWeights282))+' · decisión tuya</p><p>Otro club: '+esc(assessmentText282(a.seller,clubWeights282))+'</p><p>'+
+    esc(playerName(p.k))+': '+esc(assessmentText282(a.player,playerWeights282))+'</p><p>'+esc(playerName(q.k))+': '+esc(assessmentText282(a.other,playerWeights282))+'</p>'
+  })():'<p>Probabilidad del jugador: '+esc(assessmentText282(playerAssessment282(focus20,p,{bonus,years}),playerWeights282))+'</p>'):'')+
   (issue?'<p class="loss">'+issue+'</p>':'')+
   (mayPlan(p)&&C(focus20).ids.length>=(pro().v24?35:24)?'<small>Tu plantel está completo. Sin vacante al abrir el mercado, la oferta será rechazada.</small>':'')
  $('confirmBid21').disabled=!!issue
 }
 function send20(k){
  const {q,cost,bonus}=bidFields21(k)
- if(!offer(focus20,k,cost,q?.k??null,bonus,+$('years22').value))return alert('Revisá importes, saldo, cupos, puestos protegidos o propuestas anteriores. En 2.4 hay 15 propuestas y 4 altas por ventana.')
+ if(!offer(focus20,k,cost,q?.k??null,bonus,+$('years22').value))return alert('Revisá importes, saldo, cupos, puestos protegidos o propuestas anteriores. Hay 15 propuestas y 4 compras/libres + 4 intercambios por ventana.')
  box.close();save();go(pro().v24?30:27)
 }
 function preAnswer21(n,accept){
@@ -199,7 +204,7 @@ function exchangeCandidates27(to,q,role,mode='either'){
  if(!q||q.i!==to||q.moved||q.sale23===-1||!roles26.includes(role))return []
  const matches=[]
  for(const i of ids){
-  if(i===to||q.o>stats[i].o+10)continue
+  if(i===to)continue
   const coverage=cover26(i),assigned=new Set(coverage.fill.filter(Boolean).map(p=>p.k))
   const own=coverage.slots.flatMap((r,n)=>r===role?[coverage.fill[n]]:[])
   const over=own.every(Boolean)?squad(i).filter(p=>natural(p,role)&&!assigned.has(p.k)):[],
@@ -208,9 +213,10 @@ function exchangeCandidates27(to,q,role,mode='either'){
   const shortage=target&&(target.missing||target.backup||target.exit||needs[0].r===q.pos)
   const want=!!shortage,excess=over.length>0
   if(mode==='both'?!(want&&excess):mode==='need'?!want:mode==='surplus'?!excess:!want&&!excess)continue
-  const candidates=squad(i).filter(p=>natural(p,role)&&!p.moved&&p.sale23!==-1&&p.o<=stats[to].o+10&&eligible(to,q,p,true)&&eligible(i,p,q,true))
-   .map(p=>({p,excess:surplus.has(p.k),difference:p.v-q.v,minimum:Math.round(p.v*priceRatio26(to,p,q))-q.v}))
-   .sort((a,b)=>Number(b.excess)-Number(a.excess)||b.p.o-a.p.o||a.p.k-b.p.k)
+  const context=marketContext282()
+  const candidates=squad(i).filter(p=>natural(p,role)&&!p.moved&&p.sale23!==-1&&eligible(to,q,p,true)&&eligible(i,p,q,true))
+   .map(p=>({p,excess:surplus.has(p.k),difference:p.v-q.v,assessment:swapAssessment282({to,from:i,k:p.k,swap:q.k,cost:p.v-q.v,carry27:true},context)}))
+   .sort((a,b)=>Number(b.excess)-Number(a.excess)||b.assessment.seller.chance-a.assessment.seller.chance||b.p.o-a.p.o||a.p.k-b.p.k)
   matches.push({i,want,excess,over:over.length,target,candidates})
  }
  return matches.sort((a,b)=>Number(b.want&&b.excess)-Number(a.want&&a.excess)||Number(!!b.candidates.length)-Number(!!a.candidates.length)||b.over-a.over||
@@ -226,7 +232,7 @@ function tradeFinder27(i){
   roster.map(p=>op20(p.k,playerName(p.k)+' · '+p.pos+' · '+ovr(p.o)+' · '+cash20(p.v),p.k===tradePlayer27)).join('')+'</select></label>'+
   '<label>Puesto que busco<select aria-label="Puesto que busco" onchange="tradeRole27=this.value;tradePage27=0;render()">'+roles26.map(r=>op20(r,r,tradeRole27===r)).join('')+'</select></label>'+
   '<label>Coincidencia<select aria-label="Coincidencia de intercambio" onchange="tradeMode27=this.value;tradePage27=0;render()">'+Object.entries(tradeModes27).map(([v,n])=>op20(v,n,tradeMode27===v)).join('')+'</select></label></div>'
- const info='<article><p>'+quotaText28(i)+'</p><p>Se comparan las necesidades deportivas del club y los excedentes respecto de la cobertura de titulares y relevos naturales. Primero aparecen las coincidencias dobles. Las opciones que afectan puestos protegidos o exceden la diferencia máxima de global se excluyen de los candidatos.</p><p>'+(canOffer?'Mercado abierto · La propuesta requiere aprobación del otro club y de ambos jugadores.':'Planificación · Podés guardar candidatos como objetivos. Para negociar, esperá una ventana y cupos disponibles.')+'</p></article>'
+ const info='<article><p>'+quotaText28(i)+'</p><p>Se comparan las necesidades deportivas del club y los excedentes respecto de la cobertura de titulares y relevos naturales. Primero aparecen las coincidencias dobles. Las opciones que afectan puestos protegidos se excluyen de los candidatos.</p><p>'+(canOffer?'Mercado abierto · La propuesta requiere aprobación del otro club y de ambos jugadores.':'Planificación · Podés guardar candidatos como objetivos. Para negociar, esperá una ventana y cupos disponibles.')+'</p></article>'
  if(!q)return choices+info+'<p>Elegí el jugador que querés ofrecer.</p>'
  const list=exchangeCandidates27(i,q,tradeRole27,tradeMode27),pages=Math.max(1,Math.ceil(list.length/20))
  tradePage27=clamp(tradePage27,0,pages-1)
@@ -235,14 +241,14 @@ function tradeFinder27(i){
  const cards=list.slice(tradePage27*20,tradePage27*20+20).map(({i:j,want,excess,over,target,candidates})=>{
   const reason=(want?'Busca '+q.pos+' · '+(target.missing?'Falta titular':target.backup?'Falta relevo':target.exit?'Posible baja':'Prioridad técnica'):'')+
    (want&&excess?' · ':'')+(excess?over+' excedente(s) de '+tradeRole27:'')
-  const rows=candidates.map(({p,excess,difference,minimum})=>{
+  const rows=candidates.map(({p,excess,difference,assessment})=>{
    const now=canOffer&&eligible(i,q,p)&&eligible(j,p,q),selected=C(i).targets.includes(p.k)
    return row20(who(p.k)+(excess?'<small>Excedente de cobertura</small>':''),ovr(p.o),cash20(p.v),contractText27(contractTerms27(p)),
-    (difference>0?'Pagás ':difference<0?'Recibís ':'')+cash20(Math.abs(difference)),cash20(minimum),
+    (difference>0?'Pagás ':difference<0?'Recibís ':'')+cash20(Math.abs(difference)),assessment.seller.chance+' % · '+assessment.buyer.chance+' %',assessment.player.chance+' % · '+assessment.other.chance+' %',
     tag20(selected?'✓ Objetivo':'Añadir objetivo','toggleTarget27('+p.k+')',selected?'on':'')+(now?tag20('Negociar','bid20('+p.k+','+q.k+')','go'):''))
   }).join('')
   return '<article class="tradeClub27"><h3>'+club(j)+' · Global '+ovr(stats[j].o)+'</h3><p>'+esc(reason)+'</p>'+
-   (rows?table('Jugador|Global|Valor|Contrato vigente|Diferencia de valores|Ajuste mínimo estimado|Acciones',rows):'<p>Sin candidato elegible para el intercambio ahora. La necesidad deportiva se conserva como referencia.</p>')+'</article>'
+   (rows?table('Jugador|Global|Valor|Contrato vigente|Diferencia de valores|Club rival / tu club|Jugador recibido / ofrecido|Acciones',rows):'<p>Sin candidato elegible para el intercambio ahora. La necesidad deportiva se conserva como referencia.</p>')+'</article>'
  }).join('')
  return choices+info+'<article><strong>Ofrecés '+who(q.k)+'</strong> · '+q.pos+' · '+ovr(q.o)+' · '+cash20(q.v)+'<p>Contrato: '+contractText27(contractTerms27(q))+'</p></article>'+nav+cards+(list.length?'':'<p>Sin coincidencias. Probá otro jugador, puesto o tipo de coincidencia.</p>')
 }

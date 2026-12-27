@@ -220,7 +220,7 @@ function autoMarket26(early=false){
   const budget=c.cash-sum(pending.map(o=>Math.max(0,totalOf(o))))
   if(budget<0)continue
   const needs=roleNeeds26(i,early),selected=needs
-  const opts=[],seen=new Set(all.filter(o=>o.status!=='Cancelada').map(o=>o.k)),context={standings:u.standings,role:t=>t===i?needs[0].r:need(t)}
+  const opts=[],seen=new Set(all.filter(o=>o.status!=='Cancelada').map(o=>o.k)),context=marketContext282(u.standings)
   for(const n of selected){
    const priority=n.priority
    if(opts.length&&priority<opts[0].priority)break
@@ -228,7 +228,7 @@ function autoMarket26(early=false){
    // Muestreo acotado por posición, para que el mercado de 651 clubes siga ágil.
    for(let z=0;z<55&&candidates.length;z++){
     const p=pick(z%3===0&&distress[n.r].length?distress[n.r]:candidates)
-    if(seen.has(p.k)||p.i===i||p.o>stats[i].o+8||p.o<stats[i].o-(priority?12:3)||!priority&&p.o<=stats[i].o&&p.o<=n.reserve)continue
+    if(seen.has(p.k)||p.i===i||!priority&&p.o<stats[i].o-3||!priority&&p.o<=stats[i].o&&p.o<=n.reserve)continue
     seen.add(p.k)
     const direct=canDirect&&eligible(i,null,p,true)&&(p.i<0||eligible(p.i,p,null,true))
     const swap=canSwap&&p.i>=0&&quota28(p.i,true)<4
@@ -239,7 +239,7 @@ function autoMarket26(early=false){
     const cheap=1-clamp((total+p.v*.005*10)/Math.max(1,budget),0,1)
     const age=clamp((p.cap-p.o)/20*.6+(34-p.age)/16*.4,0,1)
     const form=clamp((avg(p.last)||6.5)-5,0,4)/4
-    const chance=clamp((interestMargin(i,p,context)+12)/22,0,1)
+    const chance=playerAssessment282(i,p,{bonus,years,context}).chance/100
     const necessity=n.missing?1:n.backup?.85:n.exit?.65:.2
     const score=priority?40*necessity+25*(gain+ov)/2+15*cheap+10*age+5*form+5*chance:10*necessity+45*ov+15*cheap+15*age+10*form+5*chance
     opts.push({p,cost,bonus,years,score,priority,direct:direct&&total<=budget,swap})
@@ -248,10 +248,17 @@ function autoMarket26(early=false){
   opts.sort((a,b)=>b.score-a.score||a.p.k-b.p.k)
   for(const {p,cost,bonus,years,direct,swap} of opts){
    let swapped=false
-   if(swap&&(p.request||!direct)){
-    const target=roleNeeds26(p.i)[0].r
-    const q=squad(i).filter(a=>a.sale23!==-1&&!a.moved&&natural(a,target)&&a.o>=p.o-5&&a.rol24<4&&eligible(i,a,p,true)&&eligible(p.i,p,a,true)).sort((a,b)=>a.min-b.min)[0]
-    if(q&&cost-q.v<=budget)swapped=offer(i,p.k,cost-q.v,q.k,null,years)
+   if(swap){
+    const qList=squad(i).filter(a=>a.sale23!==-1&&!a.moved&&(a.rol24??0)<4&&eligible(i,a,p,true)&&eligible(p.i,p,a,true))
+    const swapContext=marketContext282()
+    const candidates=qList.map(q=>{
+     const compensation=p.v-q.v
+     const a=swapAssessment282({to:i,from:p.i,k:p.k,swap:q.k,cost:compensation,carry27:true},swapContext)
+     return {q,compensation,a,score:(a.buyer.chance+a.seller.chance+a.player.chance+a.other.chance)/4}
+    }).filter(x=>(x.compensation<=0||x.compensation<=budget)&&(x.compensation>=0||-x.compensation<=C(p.i).cash))
+     .sort((a,b)=>b.score-a.score||a.q.k-b.q.k)
+    const best=candidates[0]
+    if(best&&(!direct||p.request||best.score>=75)&&accepts282(best.a.buyer.chance))swapped=offer(i,p.k,best.compensation,best.q.k,null,years)
    }
    if(swapped||direct&&offer(i,p.k,cost,null,bonus,years)){
     if(p.years===1||p.sale23===1){p.interest22??=[];if(!p.interest22.includes(i)&&p.interest22.length<6)p.interest22.push(i)}
@@ -274,13 +281,13 @@ function counterReply26(o,amount){
  const proposed={...o,cost:amount}
  if(totalOf(proposed)>0&&totalOf(proposed)>C(o.to).cash||sellerNet(proposed)<0&&C(o.from).cash< -sellerNet(proposed))return false
  o.first26??=o.cost;o.second26=true;o.cost=amount
- o.approved=amount>=o.counter26
- o.counterAsked26=o.counter26;delete o.counter26
+ o.approved=amount>=o.counter26&&!o.counterAuto282
+ o.counterAsked26=o.counter26;delete o.counter26;delete o.counterAuto282
  return true
 }
 function manualCounter26(n,early=false){
  const o=(early?pro().early:pro().offers)[n]
- const v=prompt('Contraoferta única del vendedor · EUR',Math.max(o.cost+1,Math.round(P()[o.k].v*priceRatio26(o.to,P()[o.k],P()[o.swap]))-(P()[o.swap]?.v||0)))
+ const v=prompt('Contraoferta única del vendedor · EUR',Math.max(o.cost+1,o.swap!=null?P()[o.k].v-P()[o.swap].v:Math.round(P()[o.k].v*priceRatio26(o.to,P()[o.k],null))))
  if(v!==null){if(!counter26(o,+v))return alert('Importe inválido o ya se utilizó la contraoferta.');change20()}
 }
 function manualReply26(n,early=false){
@@ -290,9 +297,8 @@ function manualReply26(n,early=false){
 }
 function marketTick26(close,fast=false){
  if(!windowOpen())return
- const pending=pro().offers.filter(o=>o.status==='Pendiente'),interest=new Map(),roles=[]
- const context={standings:pro().standings,role:i=>roles[i]??=need(i)}
- const score=o=>{if(!interest.has(o))interest.set(o,attraction(o.to,P()[o.k],context));return interest.get(o)}
+ const pending=pro().offers.filter(o=>o.status==='Pendiente'),interest=new Map(),context=marketContext282()
+ const score=o=>{if(!interest.has(o))interest.set(o,playerBid282(o,context).chance);return interest.get(o)}
  pending.sort((a,b)=>bonusOf(b)-bonusOf(a)||score(b)-score(a))
  for(const o of pending){
   for(let step=0;step<(fast?6:1)&&o.status==='Pendiente';step++){
@@ -303,6 +309,7 @@ function marketTick26(close,fast=false){
     if(!C(i).auto)break
     const budget=C(i).cash-bonusOf(o)-(o.contract22||0)
     const amount=Math.min(o.counter26,budget)
+    if(q&&amount>o.cost&&!accepts282(clubAssessment282(i,p,q,amount).chance)){reject('El comprador rechazó la compensación revisada');break}
     if(amount<=o.cost||!counterReply26(o,amount)){reject('Contraoferta fuera del presupuesto');break}
     if(!fast)break
     continue
@@ -310,19 +317,28 @@ function marketTick26(close,fast=false){
    if(!o.stage23){
     if(j>=0&&!o.approved&&!C(j).accept)break
     if(j>=0&&!o.approved){
-     const limit=Math.round(p.v*sellerRatio(i,p,false,q)-(q?.v||0))
-     if(o.cost<limit){
-      if(o.second26){reject('El club rechazó la oferta final');break}
-      if(!counter26(o,Math.max(o.cost+1,limit))){reject('El club rechazó el importe');break}
-      continue
+     if(q){
+      const a=clubAssessment282(j,q,p,-o.cost+(o.otherBonus||0)+(o.otherContract22||0))
+      if(!accepts282(a.chance)){
+       const fair=p.v-q.v
+       if(!o.second26&&o.cost<fair&&counter26(o,fair)){o.counterAuto282=true;continue}
+       reject('El club rechazó el intercambio · '+a.chance+' % · '+a.fit.label);break
+      }
+     }else{
+      const limit=Math.round(p.v*sellerRatio(i,p,false,null))
+      if(o.cost<limit){
+       if(o.second26){reject('El club rechazó la oferta final');break}
+       if(!counter26(o,Math.max(o.cost+1,limit))){reject('El club rechazó el importe');break}
+       continue
+      }
      }
     }
     o.stage23=1
     if(j>=0)continue
    }
    if(o.stage23===1){
-    const wants=(a,t)=>a.o<=stats[t].o+10&&interestMargin(t,a,context)+randomInt(-9,12)>=0
-    if(!wants(p,i)||q&&!wants(q,j)){reject('El jugador rechazó el destino');break}
+    const reason=playerResponses282(o)
+    if(reason){reject('Rechazó el destino: '+reason);break}
     o.stage23=2;continue
    }
    o.stage23=3

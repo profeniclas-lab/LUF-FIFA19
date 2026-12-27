@@ -96,6 +96,71 @@ function attraction(i,p,context){
  const race=pos<=(d===1?4:20)?1:Math.max(0,1-(pos-(d===1?4:20))/Math.max(4,(102-pro().j)/3))
  return 25*clamp(1-gap/11,0,1)+15*(14-d)/13+10*(52-pos)/51+15*race+C(i).stage+Math.min(10,C(i).big)+10*Number(natural(p,context?context.role(i):need(i))||gap>=0)+clamp((o-catalogo[i][1])+2,0,5)
 }
+// Fase 1.1 · misma estimación deportiva para búsqueda y respuesta.
+const playerWeights282={titular:35,global:25,contrato:15,oportunidad:10,division:5,proyecto:5,edad:5}
+const clubWeights282={necesidad:35,utilidad:25,excedente:25,valor:10,edad:5}
+const weighted282=(weights,factors)=>Math.round(sum(Object.entries(weights).map(([k,w])=>w*clamp(factors[k],0,1))))
+const accepts282=chance=>Math.random()*100<chance
+function marketContext282(standings=pro().standings){return {standings,rosters:new Map()}}
+function roleFit282(i,p,out,context){
+ const roster=context?.rosters?(context.rosters.get(i)||context.rosters.set(i,squad(i)).get(i)):squad(i)
+ let best={role:p.pos,rank:99,count:0,slots:1,value:.10,need:.10,label:'Excedente'}
+ for(const r of roles26){
+  if(!natural(p,r)||(p.pos==='POR')!==(r==='POR'))continue
+  const slots=positions.filter(x=>x===r).length
+  let count=0,ahead=0
+  for(const a of roster)if(a.k!==p.k&&a.k!==out?.k&&natural(a,r)&&(a.pos==='POR')===(r==='POR')){
+   count++;if(a.o>p.o||a.o===p.o&&a.k<p.k)ahead++
+  }
+  const value=ahead<slots?1:ahead<2*slots?.72:ahead<3*slots?.42:.12
+  const need=count<slots?1:count<2*slots?.9:ahead<slots?.62:ahead<2*slots?.45:.12
+  const label=ahead<slots?'Titular probable':ahead<2*slots?'Relevo / rotación':ahead<3*slots?'Suplente':'Excedente'
+  if(value>best.value||value===best.value&&need>best.need)best={role:r,rank:ahead,count,slots,value,need,label}
+ }
+ return best
+}
+function playerAssessment282(i,p,{out=null,bonus=fee(p),years=1,carry=false,context=null}={}){
+ const fit=roleFit282(i,p,out,context),from=p.i
+ const opportunity=from<0||p.request?1:[1,.90,.75,.50,.15,.10][p.rol24??3]
+ const [low,high]=feeRange(p),range=Math.max(1,fee(p,high)-fee(p,low))
+ const contract=carry?.80:clamp(.75+.20*(bonus-fee(p,low))/range+.05*(p.age<30?years/3:1/years),0,1)
+ const place=(context?.standings||pro().standings)[i],d=div(i)
+ const project=Number.isFinite(place)&&place>0?clamp(1-(place-1)/50,.15,1):.55
+ const factors={titular:fit.value,global:clamp(.85+(p.o-stats[i].o)/25,.10,1),contrato:contract,oportunidad:opportunity,
+  division:from<0?.80:clamp(1-Math.max(0,d-div(from))/12,0,1),proyecto:project,
+  edad:p.age<=23||p.age>=32?.35+.65*fit.value:.65+.35*fit.value}
+ return {chance:weighted282(playerWeights282,factors),factors,fit}
+}
+function clubAssessment282(i,incoming,outgoing,cashPaid=0,context=null){
+ const fit=roleFit282(i,incoming,outgoing,context),departure=roleFit282(i,outgoing,null,context)
+ const actual=outgoing.rol24??null
+ const surplus=actual==null?1-departure.value*.9:[1,.90,.65,.50,.15,.08][actual]
+ const utility=clamp(.75*fit.value+.25*clamp(.85+(incoming.o-stats[i].o)/25,.10,1),0,1)
+ const balance=incoming.v-outgoing.v-cashPaid,base=Math.max(1,incoming.v,outgoing.v)
+ const potential=a=>clamp((a.cap-a.o)/20,0,1)*.5+clamp((36-a.age)/18,0,1)*.5
+ const factors={necesidad:fit.need,utilidad:utility,excedente:surplus,valor:clamp(.90+balance/base,0,1),edad:clamp(.65+potential(incoming)-potential(outgoing),0,1)}
+ return {chance:weighted282(clubWeights282,factors),factors,fit}
+}
+function swapAssessment282(o,context=null){
+ const p=P()[o.k],q=P()[o.swap],carry=swapCarry27(o)
+ return {buyer:clubAssessment282(o.to,p,q,o.cost+(o.bonus||0)+(o.contract22||0),context),seller:clubAssessment282(o.from,q,p,-o.cost+(o.otherBonus||0)+(o.otherContract22||0),context),
+  player:playerAssessment282(o.to,p,{out:q,carry,bonus:bonusOf(o),years:o.years22||1,context}),
+  other:playerAssessment282(o.from,q,{out:p,carry,bonus:o.otherBonus,years:o.years22||1,context})}
+}
+function playerBid282(o,context=null){
+ return playerAssessment282(o.to,P()[o.k],{out:P()[o.swap],carry:swapCarry27(o),bonus:bonusOf(o),years:o.years22||1,context})
+}
+function playerResponses282(o,context=null){
+ const p=P()[o.k],q=P()[o.swap],a=playerBid282(o,context)
+ const b=q?playerAssessment282(o.from,q,{out:p,carry:swapCarry27(o),bonus:o.otherBonus,years:o.years22||1,context}):null
+ const yes=accepts282(a.chance),other=!b||accepts282(b.chance)
+ return [!yes?playerName(p.k)+' ('+a.chance+' %)':'',!other?playerName(q.k)+' ('+b.chance+' %)':''].filter(Boolean).join(' y ')
+}
+function assessmentText282(a,weights){
+ const names={titular:'Titularidad',global:'Global relativo',contrato:'Contrato',oportunidad:'Falta de oportunidades',division:'División',proyecto:'Proyecto',edad:'Edad / potencial',necesidad:'Necesidad',utilidad:'Utilidad',excedente:'Excedente',valor:'Valor económico'}
+ return a.chance+' % · '+a.fit.label+' · '+Object.entries(weights).map(([k,w])=>names[k]+' '+number20(Math.round(a.factors[k]*w*10)/10)+'/'+w).join(' · ')
+}
+
 const quota28=(i,swap=false)=>swap?(C(i).swaps28??0):C(i).buy
 const quotaText28=i=>quota28(i)+'/4 compras o libres · '+quota28(i,true)+'/4 intercambios'
 function ensureMarket28(){
@@ -204,12 +269,15 @@ function decide(o,accept,manual=false){
  const {to,from,k,cost,swap}=o,p=P()[k],q=P()[swap]
  if(!accept||!possible(o)){o.status='Rechazada';return}
  const wants=(a,i)=>a.o<=stats[i].o+10&&interestMargin(i,a)+randomInt(-9,12)>=0
- let response=wants(p,to)&&(!q||wants(q,from))
- if(from>=0&&!manual){
-  const ratio=sellerRatio(to,p,lineup(from,'L').includes(k),q)
-  response=response&&cost+(q?.v||0)>=p.v*ratio
+ if(!o.agreed23){
+  const rejected=pro().v26?playerResponses282(o):wants(p,to)&&(!q||wants(q,from))?'':'Jugador'
+  let response=!rejected
+  if(from>=0&&!manual){
+   if(pro().v26&&q)response=response&&accepts282(clubAssessment282(from,q,p,-cost).chance)
+   else response=response&&cost+(q?.v||0)>=p.v*sellerRatio(to,p,lineup(from,'L').includes(k),q)
+  }
+  if(!response){o.status='Rechazada';o.reason23=rejected?'Rechazó el destino: '+rejected:'El club rechazó la propuesta';return}
  }
- if(!response&&!o.agreed23){o.status='Rechazada';return}
  const old=teamStrength(to),prev=from>=0?teamStrength(from):0,carry=swapCarry27(o)
  // Premio sobre el valor y el global ANTES de la incorporación, no financia la oferta.
  const signing=pro().v26?signingReward27(to,p):0,otherSigning=pro().v26&&q?signingReward27(from,q):0
@@ -368,14 +436,14 @@ function scoutingContext(to){
  const projected=!windowOpen(),standings=projected?[]:pro().standings
  if(projected)for(let d=1;d<=13;d++)rank(d).forEach((i,n)=>standings[i]=n+1)
  const roles=[],starters=[],proposals=pro().offers.filter(o=>o.to===to),sent=new Set(proposals.map(o=>o.k))
- const context={standings,role:i=>roles[i]??=need(i)}
+ const context={...marketContext282(standings),role:i=>roles[i]??=need(i)}
  return p=>{
   const from=p.i
   const blocked=reason=>({chance:0,reason})
   if(!fifaCompatible28(p.k))return blocked('No compatible con FIFA 19')
   if(p.sale23===-1)return blocked('Intransferible')
   if(from===to)return {chance:null,reason:'En tu plantel'}
-  if(p.o>stats[to].o+10)return blocked('Global demasiado alto')
+  if(!pro().v26&&p.o>stats[to].o+10)return blocked('Global demasiado alto')
   if(pro().v24&&p.moved)return blocked("Ya se incorporó esta temporada")
   if(!projected&&(p.moved||sent.has(p.k)))return blocked(p.moved?'Ya cambió de club':'Ya hay una oferta')
   if(C(to).cash<(pro().v26&&from>=0?candidatePrice26(to,p)+fee(p)+annualFee22(p.v):signingCost(p)))return blocked('Falta presupuesto')
@@ -385,6 +453,10 @@ function scoutingContext(to){
    if(!eligible(from,p,null,projected))return blocked('Salida protegida')
    const xi=starters[from]??=new Set(lineup(from,'L'))
    if(!pro().v26&&C(from).accept&&sellerRatio(to,p,xi.has(p.k),null)>1)return blocked('Exige una oferta mayor')
+  }
+  if(pro().v26){
+   const a=playerAssessment282(to,p,{context}),why=a.fit.label+' · '+(from<0?'Con prima mínima':'Pase sugerido y prima mínima')+(from>=0&&!C(from).accept?' · decisión manual del club':from>=0?' · sujeto al club':'')
+   return {chance:a.chance,reason:restriction?'Condicional · '+restriction+' · '+why:why,...(restriction?{blockedNow:true,restriction}:{})}
   }
   const margin=interestMargin(to,p,context)
   // El motor elige uno de los 22 enteros de -9 a +12 con la misma probabilidad.

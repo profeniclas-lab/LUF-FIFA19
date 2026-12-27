@@ -118,7 +118,7 @@ function squadExtras23(i){
 }
 function bidStatus23(o){
  if(pro().v26&&status26(o))return status26(o)
- const text=o.status==='Aceptada'?'Concretada':o.status!=='Pendiente'?o.status:o.stage23?['',o.from<0?'Pendiente · respuesta del jugador':'Aceptada por el club','Aceptada por el jugador','Acordada · firma al cierre'][o.stage23]:o.approved?'Autorizada':'Pendiente'
+ const text=o.status==='Aceptada'?'Concretada':o.status!=='Pendiente'?o.status:o.stage23?['',o.from<0?'Pendiente · respuesta del jugador':'Aceptada por el club',o.swap==null?'Aceptada por el jugador':'Aceptada por ambos jugadores','Acordada · firma al cierre'][o.stage23]:o.approved?'Autorizada':'Pendiente'
  return text+(o.reason23?'<br>'+esc(o.reason23):'')
 }
 function marketTick23(close,fast=false){

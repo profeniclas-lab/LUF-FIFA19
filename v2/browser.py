@@ -292,6 +292,12 @@ with sync_playwright() as pw:
  assert old.locator('#contractGroup27').is_hidden()
  assert old.locator('#bonusGroup21').is_hidden()
  assert 'Contratos vigentes' in old.locator('#quote21').inner_text()
+ quote=old.locator('#quote21').inner_text()
+ assert all(text in quote for text in ['Evaluación deportiva estimada','Tu club:','Otro club:','Titularidad','Necesidad','Valor económico','División'])
+ assert old.evaluate('Object.values(playerWeights282).reduce((a,b)=>a+b)===100 && Object.values(clubWeights282).reduce((a,b)=>a+b)===100')
+ old.locator('#bid').fill(str(old.evaluate(f'P()[{pair[2]}].v-P()[{pair[1]}].v+100000')))
+ assert 'Compensación por diferencia de valores' in old.locator('#quote21').inner_text()
+
  old.locator('#offer21 button').filter(has_text='Cancelar').click()
  old.evaluate('go(40)')
  assert old.locator('main h1').inner_text()=='Rendimiento de clubes'
