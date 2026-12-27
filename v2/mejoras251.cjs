@@ -16,6 +16,8 @@ function test(){
  assert(insideRanges251({age:30,o:91,v:9e7},[['',''],['',''],['','']]))
  ranges251=filter
  assert(search20().includes('range251-2-1'))
+ // Se fija el consentimiento para probar el calendario, no el interés deportivo (probado en fase282).
+ const rng= Math.random; Math.random=()=>0
  // Los libres saltan al segundo estado. No cambian plantel ni saldo antes de cierre.
  const i=1
  C(i).cash=1000000000
@@ -42,6 +44,7 @@ function test(){
  clubOffer.approved=true;marketTick23(false);assert.equal(clubOffer.stage23,1)
  marketTick23(false);assert.equal(clubOffer.stage23,2)
  marketTick23(true);assert.equal(clubOffer.status,'Aceptada');assert.equal(q.i,i)
+ Math.random=rng
  // Precios con las escalas aprobadas, conservación de obras ya pagadas y límite.
  const sc=ids.find(i=>nameOf(i).includes('Scunthorpe')),fid=teams[sc][3],original=venue(sc)
  assert.equal(div(sc),13)

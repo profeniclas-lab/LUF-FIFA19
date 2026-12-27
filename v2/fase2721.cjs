@@ -42,10 +42,10 @@ function test(){
   assert.equal(pro().clock22,clock+Number(phase===2))
  }
  const reload=()=>{const old=snapshot();restore(JSON.parse(old));assert.equal(snapshot(),old)}
- const previousInterest=interestMargin
- interestMargin=()=>-100
+ const previousInterest=playerResponses282
+ playerResponses282=()=> 'Jugador de prueba'
  let o=freeOffer(buyers[0]);advance(1,false);assert.equal(o.status,'Rechazada')
- interestMargin=()=>100
+ playerResponses282=()=> ''
  // Tras el rechazo se puede ofertar por otro jugador sin cambiar de día.
  o=freeOffer(buyers[0]);advance(1,false);assert.equal(o.stage23,2);assert.equal(P()[o.k].i,-1)
  // Otra propuesta en fase de cierre permite comprobar la firma también en el siguiente avance.
@@ -72,7 +72,7 @@ function test(){
  assert(p);p.sale23=1;assert(offer(i,p.k,p.v*2));const early=pro().early.at(-1);early.approved=true
  const n=calls.length;leagueEnd(30);assert.equal(calls.length,n+1);assert.equal(calls.at(-1)[3],false)
  assert.equal(early.stage23,1);assert.equal(early.status,'Pendiente');assert(windowOpen())
- interestMargin=previousInterest
+ playerResponses282=previousInterest
  console.log('OK · LUF 2.7 Fase 2.1: cuatro momentos, rechazos, firmas, ventana inicial, preofertas, restauración y 46 selecciones con filtros')
 }
 new Function('assert','document','confirm','alert',code.join('\n')+'\nreturn ('+test.toString()+')()')(assert,doc,()=>true,s=>{throw Error(s)})
