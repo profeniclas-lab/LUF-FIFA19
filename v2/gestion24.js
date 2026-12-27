@@ -134,7 +134,7 @@ function estado24(i){
 }
 function misClubes24(){
  const mine=pro().mis24
- return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+positionMine28(i)+proLink(i)+resumen25(i)+fitnessReport28(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
+ return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+positionMine28(i)+proLink(i)+resumen25(i)+fitnessReport28(i)+(pro().v283?peoplePanel283(i):'')+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
 }
 function positionMine28(i){
  const d=div(i),table=rank(d),pos=table.indexOf(i)+1,z=zone(d,pos,table.length)
@@ -162,6 +162,7 @@ function clubAlerts28(i){
  if(missing.length)add('Falta cobertura natural: '+missing.join(', '),26)
  if(c.cash<0||c.refi26?.due>0)add('Saldo negativo o cuotas vencidas · '+cash20(c.cash),28,debtSeverity26(i)>=.15)
  if(boardPressure26(i))add('Entrenador bajo presión de la directiva',30,true)
+ if(pro().v283){const coh=cohesion283(i),low=s.filter(p=>satisfaction283(p)<40),locked=s.filter(preLocked283);if(coh<40)add('Cohesión baja · '+coh+' / 100',26,true);if(low.length)add(low.length+' jugador(es) insatisfecho(s)',26,low.some(p=>satisfaction283(p)<20));if(locked.length)add(locked.length+' jugador(es) con precontrato firmado',27);if(preReservations283(i).length)add(preReservations283(i).length+' precontrato(s) por incorporar',27)}
  if(pro().sync28&&pro().sync28.rosters?.[i]!==rosterSync28(i))add('Cambios de plantel desde el último TSV generado',42)
  const pending=pro().offers.filter(o=>o.status==='Pendiente'&&(o.to===i||o.from===i)).length
  if(pending)add(pending+' propuesta(s) de mercado pendiente(s)',27)
@@ -319,7 +320,7 @@ function gestion25(i){
  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
  const jugador=(p,r)=>who(p.k)+' · '+ovr(posicion24(p,r))
  return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+quotaText28(i)+' · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores<div class="bar">'+(pro().v26?tag20('Buscar intercambios','go(41)','go'):'')+'</div></article>'+
- reglasPases25()+prioridades24(i)+squadExtras23(i)+'<h2>Prioridades de contratación</h2><p>Primero titulares, relevos naturales, próximas salidas y lesiones prolongadas. Con cobertura suficiente, prioridad a jugadores por encima del global del club. Abrí la ficha de un candidato para ver la mejora.</p>'+
+ reglasPases25()+(pro().v283?prePanel283(i)+peoplePanel283(i):'')+prioridades24(i)+squadExtras23(i)+'<h2>Prioridades de contratación</h2><p>Primero titulares, relevos naturales, próximas salidas y lesiones prolongadas. Con cobertura suficiente, prioridad a jugadores por encima del global del club. Abrí la ficha de un candidato para ver la mejora.</p>'+
  table('Puesto|Cobertura natural|Titulares|Relevos naturales|Buscar',puestos.map(([k,v,r,first,second,n,count])=>row20(r,['Falta titular','Falta relevo','Cubierto'][k]+' · '+n+'/'+2*count,first.map(p=>jugador(p,r)).join('<br>')||'—',second.slice(0,count).map(p=>jugador(p,r)).join('<br>')||'—',tag20('Buscar '+r,"searchRole20('"+r+"')"))).join(''))+
  '<h3>Solicitan salir</h3>'+(squad(i).filter(p=>p.request).map(p=>who(p.k)).join(' ')||'Sin solicitudes')+
  '<details><summary>Informe técnico y desarrollo juvenil</summary>'+technical20(i,squad(i))+'</details><h2>Propuestas recibidas</h2>'+ofertas(true)+'<h2>Propuestas enviadas</h2>'+ofertas(false)+

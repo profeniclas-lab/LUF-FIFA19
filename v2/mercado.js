@@ -31,7 +31,7 @@ function evolve(p,sector,j){
   if(!p.peak)p.o=dec(clamp(p.o+(change>0?change*difficulty*youth*(.15+.85*usage):change)*Number(min>0),1,p.cap))
   if(p.merit22&&!p.peak)p.o=dec(Math.min(p.cap,p.o+p.merit22))
   delete p.merit22
-  p.request=p.min<j*10&&p.o>=stats[p.i].o-3||p.m<24
+  p.request=p.min<j*10&&p.o>=stats[p.i].o-3||p.m<24||pro().v283&&satisfaction283(p)<20
   if(p.request&&(state.year23||p.sale23===-1))p.sale23=1
   p.period=[0,0,0,0]
  }
@@ -75,6 +75,7 @@ function updateStrength(i,old){
  if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
 function discard(p,expired=false){
+ if(pro().v283){if(preLocked283(p))unlockPre283(preRecords283()[p.pre283],'Incumplido','Salida reglamentaria anterior al acuerdo');rosterMove283(p.i,p,false)}
  if(pro().v26&&!expired&&p.i>=0&&p.years>0)money(p.i,-releaseFee26(p),'Indemnización · '+playerName(p.k),pro().j,'indemnizacion26')
  if(pro().v26)headline26(p,"Contratos","queda libre tras salir de "+nameOf(p.i))
  unpin22(p.i,p.k);delete p.sale23;delete p.review22;delete p.cut22;delete p.yearsWanted22;delete p.renew;delete p.interest22
@@ -119,10 +120,11 @@ function roleFit282(i,p,out,context){
  }
  return best
 }
-function playerAssessment282(i,p,{out=null,bonus=fee(p),years=1,carry=false,context=null}={}){
+function playerAssessment282(i,p,{out=null,bonus=fee(p),years=1,carry=false,context=null,freeTerms=false}={}){
  const fit=roleFit282(i,p,out,context),from=p.i
- const opportunity=from<0||p.request?1:[1,.90,.75,.50,.15,.10][p.rol24??3]
- const [low,high]=feeRange(p),range=Math.max(1,fee(p,high)-fee(p,low))
+ let opportunity=from<0||p.request?1:[1,.90,.75,.50,.15,.10][p.rol24??3]
+ if(pro().v283&&from>=0&&!p.request)opportunity=clamp(opportunity+(50-satisfaction283(p))/200,0,1)
+ const [low,high]=freeTerms?[20,40]:feeRange(p),range=Math.max(1,fee(p,high)-fee(p,low))
  const contract=carry?.80:clamp(.75+.20*(bonus-fee(p,low))/range+.05*(p.age<30?years/3:1/years),0,1)
  const place=(context?.standings||pro().standings)[i],d=div(i)
  const project=Number.isFinite(place)&&place>0?clamp(1-(place-1)/50,.15,1):.55
@@ -162,7 +164,7 @@ function assessmentText282(a,weights){
 }
 
 const quota28=(i,swap=false)=>swap?(C(i).swaps28??0):C(i).buy
-const quotaText28=i=>quota28(i)+'/4 compras o libres · '+quota28(i,true)+'/4 intercambios'
+const quotaText28=i=>quota28(i)+'/4 compras o libres · '+quota28(i,true)+'/4 intercambios'+(pro().v283&&preQuota283(i)?' · '+preQuota283(i)+' cupo(s) reservado(s) por precontrato':'')
 function ensureMarket28(){
  const u=pro()
  if(!u.v24)return
@@ -174,15 +176,16 @@ function ensureMarket28(){
   if(!Number.isSafeInteger(c.buy)||c.buy<0||!Number.isSafeInteger(c.swaps28)||c.swaps28<0)throw Error('Cupos de mercado inválidos')
  }
 }
-function eligible(i,out,inc,projected=false){
- const c=C(i),n=c.ids.length+Number(!!inc)-Number(!!out)
+function eligible(i,out,inc,projected=false,pre=false){
+ const c=C(i),reserved=pro().v283?preReservations283(i,inc?.k):[],n=c.ids.length+Number(!!inc)-Number(!!out)
+ if(pro().v283&&(inc&&(!pre&&preLocked283(inc)||n+reserved.length>35)||out&&!pre&&preLocked283(out)))return false
  if(inc&&!fifaCompatible28(inc.k))return false
- if(pro().v24){if(n>35||n<18&&(!inc||n<=c.ids.length)||inc&&!projected&&quota28(i,!!out)>=4)return false}
+ if(pro().v24){if(n>35||n<18&&(!inc||n<=c.ids.length)||inc&&!projected&&quota28(i,!!out)+(pro().v283&&!out?preQuota283(i,pre?inc.k:-1):0)>=4)return false}
  else if(n<18&&(!inc||n<=c.ids.length)||!projected&&(inc&&n>24||inc&&c.buy>=3&&!special()||out&&c.sell>=3&&!c.renewing&&!(special()&&excess22(i))))return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
  const g=a.filter(p=>p.pos==='POR').length
- if(g<Math.min(2,squad(i).filter(a=>a.pos==='POR').length)||inc?.pos==='POR'&&g>(pro().v24?3:2))return false
+ if(g<Math.min(2,squad(i).filter(a=>a.pos==='POR').length)||inc?.pos==='POR'&&g+reserved.filter(o=>P()[o.k].pos==='POR').length>(pro().v24?3:2))return false
  if(out)for(const r of new Set(positions)){
   const min=r==='DFC'||r==='MC'?2:1
   if(natural(out,r)&&a.filter(p=>natural(p,r)).length<min&&!(special()&&c.ids.length>(pro().v24?35:24)&&a.some(p=>natural(p,r))))return false
@@ -206,7 +209,7 @@ function swapPrices(first,other,cost){
  return [a,b]
 }
 const nextWindow=()=>[30,60,90].find(j=>j>pro().j)
-const mayPlan=p=>(!pro().v24||!p.moved)&&!windowOpen()&&!!nextWindow()&&p.i>=0&&p.sale23!==-1&&(p.years===1||p.sale23===1)
+const mayPlan=p=>(!pro().v283||!preLocked283(p))&&(!pro().v24||!p.moved)&&!windowOpen()&&!!nextWindow()&&p.i>=0&&p.sale23!==-1&&(p.years===1||p.sale23===1)
 const contractTerms27=p=>[p.years,p.window22,p.next22]
 const equalTerms27=(p,terms)=>Array.isArray(terms)&&contractTerms27(p).every((v,n)=>v===terms[n])
 const swapCarry27=o=>o.carry27===true
@@ -218,7 +221,7 @@ function possible(o){
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
 function offer(to,k,cost,swap=null,bonus=null,years=1){
- const p=P()[k];if(!p||!fifaCompatible28(k)||swap!=null&&!fifaCompatible28(swap))return false
+ const p=P()[k];if(!p||!fifaCompatible28(k)||swap!=null&&!fifaCompatible28(swap)||pro().v283&&(preLocked283(p)||preLocked283(P()[swap])))return false
  const from=p.i,early=!windowOpen(),carry=!!pro().v26&&swap!=null
  if(!carry&&![1,2,3].includes(years))return false
  if(from===to||early&&(!mayPlan(p)||swap!=null)||from<0&&swap!=null)return false
@@ -285,10 +288,10 @@ function decide(o,accept,manual=false){
  function move(a,i,v){
   if(pro().v26)headline26(a,"Mercado",(carry?"se incorporó con contrato vigente a ":"firmó con ")+nameOf(i)+(a.i>=0?" desde "+nameOf(a.i):" como libre"),10+(a.i>=0?Math.abs(gap22(a.i,i)):0),i)
   pro().deals.push([season(),pro().j,a.k,a.i,i,v])
-  if(a.i>=0){unpin22(a.i,a.k);let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
+  if(a.i>=0){if(pro().v283)rosterMove283(a.i,a,false);unpin22(a.i,a.k);let c=C(a.i);c.ids.splice(c.ids.indexOf(a.k),1);c.sell++}
   C(i).targets=C(i).targets.filter(k=>k!==a.k)
   C(i).ids.push(a.k);if(pro().v24&&q)C(i).swaps28=(C(i).swaps28??0)+1;else C(i).buy++;a.i=i;a.moved=true;if(!carry)a.years=o.years22||1;a.request=false;a.idle=0;if(!pro().v24)a.m=55
-  if(!carry){a.window22=pro().v24&&special()?0:Math.max(1,Math.floor(pro().j/30));a.next22=season()+1}a.idleGames22=0
+  if(pro().v283)rosterMove283(i,a,true);if(!carry){a.window22=pro().v24&&special()?0:Math.max(1,Math.floor(pro().j/30));a.next22=season()+1}a.idleGames22=0
   delete a.sale23;delete a.renew;delete a.yearsWanted22;delete a.cut22;delete a.review22;delete a.interest22
   if(!carry)money(i,-(a===p?o.contract22:o.otherContract22),'Contrato · '+playerName(a.k)+' · '+a.years+' año(s)',pro().j,'contrato')
  }
@@ -403,9 +406,11 @@ function leagueEnd(j){
   for(const o of u.offers)if(o.status==='Pendiente')o.status='Vencida'
   note20('Cerró el mercado · '+u.offers.filter(o=>o.status==='Aceptada').length+' operaciones')
  }
+ if(u.v283)autoPre283()
 }
 function annual(){
  const u=pro()
+ if(u.v283){coachAnnual283();for(const o of preRecords283())if(o.status==='Pendiente')unlockPre283(o,'Rechazado','Temporada concluida')}
  if(u.v26)archiveAwards26()
  u.archives.push(P().map(p=>[p.i,p.o,p.apps,p.min,p.g,p.a,p.apps?dec(p.marks/p.apps):0]))
  if(u.v24)cierre24()
@@ -427,7 +432,8 @@ function annual(){
 function arrivalBlock27(to,p,projected,proposalCount=pro().offers.filter(o=>o.to===to).length){
  const c=C(to),reasons=[]
  if(c.ids.length>=35)reasons.push('plantel completo')
- if(!projected&&quota28(to)>=4)reasons.push('límite de compras/libres')
+ if(!projected&&quota28(to)+(pro().v283?preQuota283(to):0)>=4)reasons.push('límite de compras/libres')
+ if(pro().v283&&c.ids.length+preReservations283(to).length>=35&&!reasons.includes('plantel completo'))reasons.push('plazas reservadas por precontrato')
  if(!projected&&proposalCount>=15)reasons.push('límite de propuestas')
  if(p.pos==='POR'&&squad(to).filter(a=>a.pos==='POR').length>=3)reasons.push('cupo de arqueros')
  return reasons.join(', ')
@@ -442,6 +448,7 @@ function scoutingContext(to){
   const blocked=reason=>({chance:0,reason})
   if(!fifaCompatible28(p.k))return blocked('No compatible con FIFA 19')
   if(p.sale23===-1)return blocked('Intransferible')
+  if(pro().v283&&preLocked283(p))return blocked('Precontrato firmado')
   if(from===to)return {chance:null,reason:'En tu plantel'}
   if(!pro().v26&&p.o>stats[to].o+10)return blocked('Global demasiado alto')
   if(pro().v24&&p.moved)return blocked("Ya se incorporó esta temporada")

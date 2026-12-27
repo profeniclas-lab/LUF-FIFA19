@@ -61,6 +61,29 @@ with sync_playwright() as pw:
     assert p.evaluate('yr().day===1 && yr().phase===3')
     p.reload();p.wait_for_function('storageReady && !pendingSaves')
     assert p.evaluate('pro().mis24.join()==="0,650" && state.fav.length===16')
+    # Open the new locker-room and precontract UI without changing the persisted fixture.
+    p.evaluate('focus20=0;go(26)')
+    assert 'Satisfacción' in p.locator('main').inner_text()
+    assert 'Cohesión' in p.locator('main').inner_text()
+    candidate = p.evaluate("""()=>{
+      pro().j=60;
+      for(const i of ids){
+        focus20=i;
+        const q=P().find(p=>p.i>=0&&p.years===1&&!preReason283(i,p));
+        if(q){profile20(q.k);return q.k;}
+      }
+      return null;
+    }""")
+    assert candidate is not None
+    p.get_by_role('button', name='Proponer precontrato', exact=True).click()
+    assert 'Pase 0' in p.locator('#preQuote283').inner_text()
+    assert 'Interés del jugador' in p.locator('#preQuote283').inner_text()
+    quote=p.locator('#preQuote283').inner_text()
+    p.locator('#preYears283').select_option('3')
+    assert p.locator('#preQuote283').inner_text()!=quote
+    p.get_by_role('button',name='Cancelar',exact=True).click()
+    p.reload();p.wait_for_function('storageReady && !pendingSaves')
+    assert p.evaluate('yr().day===1 && yr().phase===3 && preRecords283().length===0')
     assert not errors, errors
     print('OK · navegador 2.8.1: exportar/importar preferencias, reinicio real, resultado provisional/cerrado y TSV')
     b.close()

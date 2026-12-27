@@ -255,6 +255,7 @@ function penalty22(){
  }
 }
 function renewContract22(p,y){
+ if(pro().v283&&preLocked283(p))return false
  const bill=annualFee22(p.v,y)
  if(C(p.i).cash<bill&&y>1){if(p.yearsWanted22)note20(playerName(p.k)+' · Renovación reducida a un año por falta de saldo');y=1}
  money(p.i,-annualFee22(p.v,y),'Renovación · '+playerName(p.k)+' · '+y+' año(s)',pro().j,'contrato')
@@ -269,9 +270,10 @@ function expire22(win){
   const old=teamStrength(i)
   c.renewing=true
   for(const p of list){
+   if(pro().v283&&preExpire283(p))continue
    p.next22=season()+1
    if(--p.years>0)continue
-   const renew=p.renew??(!p.request&&(p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
+   const renew=p.renew??(!p.request&&(pro().v283?satisfaction283(p)>=60||(satisfaction283(p)>=40&&(p.m>=35||p.min>1500)):p.m>=35||p.min>1500)&&c.cash>=annualFee22(p.v,1))
    if(renew||!eligible(i,p,null))renewContract22(p,p.yearsWanted22||randomInt(1,3))
    else discard(p,true)
    delete p.renew

@@ -13,13 +13,14 @@ function ensure26(){
  }
  for(const p of P()){p.startO26=p.o;p.valuePeriod26=p.period.slice()}
  boardStart26()
+ ensure283()
 }
 function newYear26(){
  if(!active26())return
  const a=pro().v26
  a.original={};a.manual={};a.climate={};a.award={};a.coverage=[season(),1]
  for(const p of P()){p.startO26=p.o;if(season()>1){valuation26(p,0);openValuation(p)}}
- for(const i of ids){const c=C(i);c.startValue26=teamValue(i);c.startCash26=c.cash;c.debtBase26=c.cash;delete c.board26}
+ for(const i of ids){const c=C(i);c.startValue26=teamValue(i);c.startCash26=c.cash;c.debtBase26=c.cash;delete c.board26;delete c.lastLeagueDT283;delete c.lastCrownDT283}
  boardStart26()
 }
 function validate26(){
@@ -197,7 +198,7 @@ function candidatePrice26(i,p){
 }
 function autoMarket26(early=false){
  const u=pro(),list=early?u.early:u.offers,byRole={}
- const pool=eligiblePlayers28().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
+ const pool=eligiblePlayers28().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&!preLocked283(p)&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const distress={}
  for(const r of roles26){byRole[r]=pool.filter(p=>natural(p,r));distress[r]=byRole[r].filter(p=>p.i>=0&&p.sale23===1&&C(p.i).cash<0)}
  const offersBy=Array.from({length:651},()=>[])
@@ -214,7 +215,7 @@ function autoMarket26(early=false){
   const all=offersBy[i],pending=all.filter(o=>o.status==='Pendiente')
   const directPending=pending.filter(o=>o.swap==null).length
   const swapPending=pending.length-directPending
-  const canDirect=c.ids.length+directPending<35&&(early?0:quota28(i))+directPending<4
+  const canDirect=c.ids.length+directPending+preReservations283(i).length<35&&(early?0:quota28(i)+preQuota283(i))+directPending<4
   const canSwap=!early&&quota28(i,true)+swapPending<4
   if(all.length>=15||!canDirect&&!canSwap)continue
   const budget=c.cash-sum(pending.map(o=>Math.max(0,totalOf(o))))
@@ -651,4 +652,263 @@ function proposals26(){
 function rivalsPanel26(){
  const rows=proposals26()
  return '<details><summary>Clásicos documentados y rivales propuestos · '+rows.length+'</summary><p>Para clubes sin clásico se busca en el mismo país con brechas de hasta 3, 6 y 10 puntos. Después se priorizan países cercanos y nivel similar. Solo se aplica desde la fecha abierta si aceptás.</p>'+rows.map(([x,y,n,label])=>'<article><small>'+label+' · ±'+(n*2)+' de ánimo</small><p>'+club(x)+' × '+club(y)+'</p>'+tag20('Activar','setDerby('+x+','+y+','+n+')')+'</article>').join('')+'</details>'
+}
+
+// LUF 2.8.3 · Fase 2. Datos prospectivos: no se reconstruyen minutos no registrados.
+const active283=()=>!!pro()?.v283
+const expected283=[0,.15,.20,.40,.65,.80]
+const time283=()=>pro().clock22||0
+function ensure283(){
+ const u=pro()
+ if(!u?.v26||u.v283)return
+ // Capturar el valor vigente de los libres antes de sustituir su curva de desempleo.
+ const b=bench22(),ratings=staff22.map((_,k)=>coachRating22(k)),now=time283()
+ for(let k=0;k<ratings.length;k++)if(b.at[k]==null)b.changes[k]={rating:Math.max(55,ratings[k]),left:now}
+ else if(ratings[k]<55)b.changes[k]={rating:55}
+ u.v283={since:[season(),yr()?.day||0],pre:[],honors:[]}
+ // Ausencia de datos históricos: base neutral; sólo se incorporan hechos nuevos.
+ for(const p of P())if(p.i>=0){p.sat283=50;p.usage283=[];p.join283=now-219}
+ for(const i of ids){C(i).coh283={xi:[],overlap:[],moves:[],coachSince:now-219};C(i).pre283=[]}
+}
+function validate283(){
+ if(!active283())return
+ const h=pro().v283,number=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b
+ if(!Array.isArray(h.since)||h.since.length!==2||!Array.isArray(h.pre)||!Array.isArray(h.honors))throw Error('Registro 2.8.3 inválido')
+ for(const p of P()){
+  if(p.sat283!=null&&(!number(p.sat283,0,100)||!Array.isArray(p.usage283)||p.usage283.length>10||p.usage283.some(x=>!Number.isInteger(x)||x<0||x>90)||!Number.isFinite(p.join283)))throw Error('Satisfacción inválida')
+ }
+ for(const c of pro().clubs){const a=c.coh283
+  if(!a||!Array.isArray(a.xi)||a.xi.length>11||new Set(a.xi).size!==a.xi.length||a.xi.some(k=>!P()[k])||!Array.isArray(a.overlap)||a.overlap.length>10||a.overlap.some(x=>!number(x,0,1))||!Array.isArray(a.moves)||a.moves.some(x=>!Number.isFinite(x))||!Number.isFinite(a.coachSince))throw Error('Cohesión inválida')
+ }
+ const locked=new Set(),counts=new Map()
+ for(const [n,o] of h.pre.entries()){
+  if(!P()[o.k]||!ids.includes(o.to)||!ids.includes(o.from)||o.to===o.from||!Number.isInteger(o.s)||o.s<1||!Number.isInteger(o.day)||o.day<1||o.day>365||o.chance!=null&&!number(o.chance,0,100)||!Number.isInteger(o.arrival)||o.arrival!==o.s+1||![0,1,2,3].includes(o.win)||![1,2,3].includes(o.years)||!Number.isSafeInteger(o.reference)||o.reference<=0||!Number.isSafeInteger(o.bonus)||o.bonus<Math.round(o.reference*.20)||o.bonus>Math.round(o.reference*.40)||o.contract!==annualFee22(o.reference,o.years)||!['Pendiente','Firmado','Concretado','Rechazado','Incumplido'].includes(o.status))throw Error('Precontrato inválido')
+  if(!C(o.to).pre283?.includes(n))throw Error('Índice de precontratos inválido')
+  if(o.status==='Firmado'){if(locked.has(o.k)||P()[o.k].i!==o.from||P()[o.k].pre283!==n)throw Error('Precontrato duplicado o sin jugador');locked.add(o.k)}
+  if(['Pendiente','Firmado','Concretado'].includes(o.status)){const key=o.s+':'+o.to;counts.set(key,(counts.get(key)||0)+1)}
+ }
+ if([...counts.values()].some(n=>n>4)||P().some(p=>p.pre283!=null&&!locked.has(p.k))||ids.some(i=>!Array.isArray(C(i).pre283)||new Set(C(i).pre283).size!==C(i).pre283.length||C(i).pre283.some(n=>h.pre[n]?.to!==i)))throw Error('Cupos o índices de precontrato inválidos')
+}
+const satisfaction283=p=>p.sat283??50
+const usage283=p=>p.usage283?.length?avg(p.usage283)/90:null
+const satLabel283=v=>v>=80?'Desea renovar':v>=60?'Normal':v>=40?'Preocupación':v>=20?'Interés externo':'Posible solicitud de salida'
+function changeSat283(p,amount){
+ if(!active283()||p.i<0)return
+ p.sat283=dec(clamp(satisfaction283(p)+amount,0,100));p.usage283??=[];p.join283??=time283()
+}
+function nationalAbsent283(){
+ if(!yr()||plan23[yr().day]?.kind!=='N'||!lun24()?.calls.length)return null
+ return new Set(lun24().calls.at(-1).flat())
+}
+function matchPeople283(i,available,minutes,xi){
+ if(!active283())return
+ const absent=nationalAbsent283()
+ const c=C(i),h=c.coh283,newXI=xi.filter(k=>k!=null)
+ if(h.xi.length){h.overlap.push(newXI.filter(k=>h.xi.includes(k)).length/Math.max(1,11));if(h.overlap.length>10)h.overlap.shift()}
+ h.xi=newXI;h.moves=h.moves.filter(t=>time283()-t<90)
+ for(const p of available){
+  if(absent?.has(p.k)&&!minutes.has(p.k))continue
+  const prior=satisfaction283(p),list=p.usage283??=[]
+  list.push(clamp(minutes.get(p.k)||0,0,90));if(list.length>10)list.shift()
+  // Se conoce una muestra mínima de tres encuentros elegibles antes de evaluar el cumplimiento.
+  if(list.length<3)continue
+  const target=expected283[p.rol24??0],actual=usage283(p)
+  // Variación máxima de 3 por encuentro; sin penalización por ser reserva.
+  const change=target?clamp((actual-target)*8,-3,3):actual>0?1:.25
+  changeSat283(p,change+(p.years>1?.15:0))
+  if(prior>=20&&p.sat283<20){p.request=true;if(p.sale23!==-1)p.sale23=1;headline26(p,'Vestuario','pidió más oportunidades en '+nameOf(i))}
+  else if(prior>=40&&p.sat283<40&&tracked27(p))headline26(p,'Vestuario','está insatisfecho con su participación en '+nameOf(i))
+ }
+}
+function rosterMove283(i,p,arriving){
+ if(!active283()||i<0)return
+ const h=C(i).coh283;h.moves.push(time283());h.moves=h.moves.filter(t=>time283()-t<90)
+ if(arriving){
+  for(const a of squad(i))if(a!==p&&natural(a,p.pos)&&p.o>=a.o&&a.rol24>=2)changeSat283(a,-3)
+  p.sat283=50;p.usage283=[];p.join283=time283()
+ }else{delete p.sat283;delete p.usage283;delete p.join283}
+}
+function cohesion283(i){
+ if(!active283())return 50
+ const c=C(i),h=c.coh283,now=time283(),roster=squad(i)
+ const continuity=h.overlap.length?avg(h.overlap):.60
+ const tenure=avg(roster.map(p=>clamp((now-(p.join283??now-219))/365,0,1)))
+ const stability=clamp(1-h.moves.filter(x=>now-x<90).length/Math.max(1,roster.length),0,1)
+ const dt=clamp((now-h.coachSince)/365,0,1)
+ return Math.round(40*continuity+30*tenure+20*stability+10*dt)
+}
+const cohesionBoost283=v=>v>=90?1:v>=75?.5:v>=60?.25:v>=40?0:v>=25?-.5:-1
+function peoplePanel283(i){
+ if(!active283())return ''
+ const v=cohesion283(i),s=squad(i),low=s.filter(p=>satisfaction283(p)<40)
+ return '<details><summary>Cohesión '+v+' / 100 · '+(cohesionBoost283(v)>=0?'+':'')+ovr(cohesionBoost283(v))+' al global efectivo · '+low.length+' insatisfechos</summary><p>Continuidad del once 40 %, tiempo compartido 30 %, estabilidad del plantel 20 % y continuidad del DT 10 %. La satisfacción es independiente del ánimo; se usan hasta diez partidos disponibles, sin lesiones, suspensiones ni selección coincidente.</p>'+
+ table('Jugador|Jerarquía|Minutos exigidos|Participación reciente|Satisfacción',s.slice().sort((a,b)=>satisfaction283(a)-satisfaction283(b)||b.o-a.o).map(p=>row20(who(p.k),nivel24[p.rol24??0],Math.round(expected283[p.rol24??0]*100)+' %',usage283(p)==null?'—':Math.round(usage283(p)*100)+' %',ovr(satisfaction283(p))+' · '+satLabel283(satisfaction283(p)))).join(''))+'</details>'
+}
+const inferior283=[[.25,.15,0,-.15,-.30],[.40,.25,.10,-.10,-.25],[.65,.50,.25,0,-.20],[1,.75,.50,.15,-.10],[1.25,1,.75,.25,0],[1.50,1.25,1,.35,0]]
+const superior283=[[.25,.15,0,-.15,-.30],[.20,.10,-.10,-.25,-.45],[.15,.05,-.25,-.50,-.75],[.10,0,-.50,-.75,-1],[.05,0,-.75,-1,-1.25],[0,0,-1,-1.25,-1.50]]
+function coachDelta283(delta,gap,t){
+ const band=[0,7,10,20,30,40].findLastIndex(x=>Math.abs(gap)>=x)
+ const column=delta>=4?0:delta>0?1:delta===0?2:delta>=-3?3:4
+ return (gap>=0?inferior283:superior283)[band][column]*(t==='F'?.5:1)
+}
+function coachAdjust283(k,delta){
+ const b=bench22(),before=coachRating22(k),rating=dec(clamp(before+delta,55,100))
+ if(b.at[k]!=null)b.changes[k]={rating}
+ else {const prior=b.changes[k];b.changes[k]={rating:dec(clamp((prior?.rating??before)+delta,55,100)),left:prior?.left??time283()}}
+ return dec(coachRating22(k)-before)
+}
+function coachPerformance283(i,delta,gap,t){
+ const dt=C(i).dt;let change=coachDelta283(delta,gap,t)
+ const merit=delta<0&&delta>=-3&&gap>=20
+ if(t!=='F'){
+  dt.win283=delta>0?(dt.win283||0)+1:0
+  dt.unbeaten283=delta>=0?(dt.unbeaten283||0)+1:0
+  dt.loss283=delta<0&&!merit?(dt.loss283||0)+1:0
+  if(dt.win283===3)change+=.25
+  if(dt.unbeaten283===5)change+=.25
+  if(dt.loss283===3)change-=.25
+  if(dt.loss283===5)change-=.50
+ }
+ dt.last283=coachAdjust283(dt.k,change)
+ return merit
+}
+function coachAward283(i,amount,reason,k=C(i).dt.k){
+ if(!active283()||i==null||!staff22[k])return
+ const h=pro().v283.honors
+ if(h.some(r=>r[0]===season()&&r[1]===i&&r[3]===reason))return
+ const delta=coachAdjust283(k,amount)
+ h.push([season(),i,k,reason,delta])
+}
+function coachAnnual283(){
+ if(!active283())return
+ for(let d=1;d<=13;d++){
+  const a=rank(d)
+  a.forEach((i,n)=>{
+   const k=C(i).lastLeagueDT283??C(i).dt.k
+   if(n===0)coachAward283(i,2,'Campeón de división',k)
+   else if(d>1&&n<20)coachAward283(i,1,'Ascenso',k)
+   else if(d<13&&n>=a.length-20)coachAward283(i,-1,'Descenso',k)
+   else if(d<13&&(C(i).board26?.rank||0)>a.length-20)coachAward283(i,.5,'Permanencia',k)
+  })
+ }
+ if(crown?.events.length===13){const a=champOrder();coachAward283(a[0],2,'Campeón de Campeones',C(a[0]).lastCrownDT283??C(a[0]).dt.k);coachAward283(a[1],1,'Subcampeón de Campeones',C(a[1]).lastCrownDT283??C(a[1]).dt.k)}
+}
+function coachRules283(){
+ const head='Brecha|Goleada a favor|Victoria|Empate|Derrota|Goleada en contra',labels=['0–6,99','7–9,99','10–19,99','20–29,99','30–39,99','40+']
+ return '<p>Global entre 55 y 100. Se comparan los globales permanentes de los clubes; penales se consideran empate. Favoritos: 50 % y sin rachas generales.</p><h3>Club inferior</h3>'+table(head,inferior283.map((a,n)=>row20(labels[n],...a.map(ovr))).join(''))+'<h3>Club superior</h3>'+table(head,superior283.map((a,n)=>row20(labels[n],...a.map(ovr))).join(''))+'<p>3 victorias +0,25; 5 invictos +0,25; 3 derrotas no meritorias −0,25 y 5 −0,50. Una derrota hasta 3 goles ante rival ≥20 superior no aumenta la presión ni la racha negativa. Libres: 30 días de gracia; luego −0,50 por cada 30 días, hasta −5.</p>'
+}
+
+// Precontratos: no adelantan vencimientos ni alteran los contratos de intercambio.
+const preRecords283=()=>pro().v283?.pre||[]
+const preLocked283=p=>active283()&&p&&Number.isInteger(p.pre283)&&preRecords283()[p.pre283]?.status==='Firmado'
+function clubPre283(i){return (C(i).pre283||[]).map(n=>preRecords283()[n]).filter(Boolean)}
+function preReservations283(i,k=-1){return active283()?clubPre283(i).filter(o=>o.status==='Firmado'&&o.k!==k):[]}
+function preQuota283(i,k=-1){
+ if(!active283())return 0
+ const win=special()?0:Math.floor(pro().j/30)
+ return preReservations283(i,k).filter(o=>o.arrival===season()&&(win===0||o.win===win)).length
+}
+const preMin283=p=>Math.round(p.v*.2),preMax283=p=>Math.round(p.v*.4)
+function preReason283(to,p,extra=false){
+ if(!active283()||!yr()||pro().j<60)return 'Desde J60 de la Liga'
+ if(!p||!fifaCompatible28(p.k)||p.i<0||p.i===to||p.years!==1||p.next22>season()+1)return 'Requiere último año de contrato en otro club'
+ if(preLocked283(p))return 'Ya tiene un precontrato firmado'
+ if(clubPre283(to).filter(o=>o.s===season()&&['Pendiente','Firmado','Concretado'].includes(o.status)).length>=4)return 'Límite de cuatro precontratos por temporada'
+ if(clubPre283(to).some(o=>o.s===season()&&o.k===p.k))return 'Ya existe una propuesta de precontrato'
+ if(!eligible(to,null,p,true,true)||!eligible(p.i,p,null,true,true))return 'Plantel o puesto protegido sin cobertura'
+ const reserved=preReservations283(to)
+ if(C(to).ids.length+reserved.length>=35||p.pos==='POR'&&squad(to).filter(a=>a.pos==='POR').length+reserved.filter(o=>P()[o.k].pos==='POR').length>=3)return 'No hay plaza proyectada'
+ if(C(to).cash<preMin283(p)+annualFee22(p.v))return 'Saldo insuficiente para prima y contrato'
+ return ''
+}
+function offerPre283(to,k,bonus,years){
+ const p=P()[k]
+ if(preReason283(to,p)||![1,2,3].includes(years)||!Number.isSafeInteger(bonus)||bonus<preMin283(p)||bonus>preMax283(p))return false
+ const contract=annualFee22(p.v,years)
+ if(C(to).cash<bonus+contract)return false
+ const o={s:season(),arrival:season()+1,win:p.next22<=season()?0:p.window22,k,to,from:p.i,reference:p.v,bonus,contract,years,status:'Pendiente',day:yr().day}
+ const n=preRecords283().push(o)-1;(C(to).pre283??=[]).push(n)
+ return true
+}
+function unlockPre283(o,status,reason){
+ o.status=status;o.reason=reason
+ const p=P()[o.k];if(p?.pre283!=null&&preRecords283()[p.pre283]===o)delete p.pre283
+}
+function tickPre283(){
+ if(!active283()||!yr()||pro().j<60)return
+ for(const [n,o] of preRecords283().entries()){
+  if(o.status!=='Pendiente')continue
+  const p=P()[o.k]
+  if(o.s!==season()||p.i!==o.from||p.years!==1||preLocked283(p)||p.renew===true){unlockPre283(o,'Rechazado','Contrato o jugador no disponible');continue}
+  if(C(o.to).cash<o.bonus+o.contract||!eligible(o.to,null,p,true,true)||C(o.to).ids.length+preReservations283(o.to).length>=35||
+   p.pos==='POR'&&squad(o.to).filter(a=>a.pos==='POR').length+preReservations283(o.to).filter(a=>P()[a.k].pos==='POR').length>=3){
+   unlockPre283(o,'Rechazado','Saldo o plaza insuficiente');continue
+  }
+  const a=playerAssessment282(o.to,p,{bonus:o.bonus,years:o.years,freeTerms:true})
+  if(!accepts282(a.chance)){unlockPre283(o,'Rechazado','El jugador rechazó · '+a.chance+' %');continue}
+  o.status='Firmado';o.chance=a.chance;p.pre283=n
+  delete p.renew;delete p.yearsWanted22
+  for(const b of [...pro().offers,...pro().early])if(b.status==='Pendiente'&&(b.k===p.k||b.swap===p.k)){b.status='Rechazada';b.reason23='Precontrato firmado'}
+  headline26(p,'Contratos','firmó un precontrato con '+nameOf(o.to)+' para T'+o.arrival,5,o.to)
+ }
+}
+function preExpire283(p){
+ if(!preLocked283(p))return false
+ const o=preRecords283()[p.pre283],to=o.to,from=p.i
+ if(season()<o.arrival){
+  // El acuerdo contempla continuar en el club de origen hasta el cambio de temporada.
+  p.years=1;p.window22=0;p.next22=o.arrival;return true
+ }
+ if(season()!==o.arrival||from!==o.from||!eligible(from,p,null,true,true)||!eligible(to,null,p,false,true)||C(to).cash<o.bonus+o.contract){
+  unlockPre283(o,'Incumplido','No se cumplen saldo, cupo o cobertura reglamentaria');return false
+ }
+ const prior=teamStrength(to),reward=signingReward27(to,p)
+ rosterMove283(from,p,false);unpin22(from,p.k);C(from).ids.splice(C(from).ids.indexOf(p.k),1);C(from).sell++
+ llegada24(p,to,null);p.i=to;C(to).ids.push(p.k);C(to).buy++;p.moved=true
+ p.years=o.years;p.window22=o.win;p.next22=season()+1;p.request=false;p.idle=0;p.idleGames22=0
+ for(const field of ['sale23','renew','review22','yearsWanted22','cut22','interest22'])delete p[field]
+ C(to).targets=C(to).targets.filter(k=>k!==p.k);rosterMove283(to,p,true)
+ money(to,-o.bonus,'Prima de precontrato · '+playerName(p.k),pro().j,'primas')
+ money(to,-o.contract,'Contrato acordado · '+playerName(p.k),pro().j,'contrato')
+ entryPrice(p,o.bonus*5)
+ pro().deals.push([season(),pro().j,p.k,from,to,0,o.bonus,p.v])
+ if(reward)sports22(to,reward,'Patrocinio · Incorporación destacada · '+playerName(p.k),pro().j)
+ unlockPre283(o,'Concretado','Incorporación sin pase al vencer el contrato')
+ updateStrength(to,prior);jerarquia24(to);jerarquia24(from)
+ headline26(p,'Mercado','se incorporó por precontrato a '+nameOf(to),10,to)
+ return true
+}
+function autoPre283(){
+ if(!active283()||pro().j<60||pro().j%10)return
+ const pool=eligiblePlayers28().filter(p=>p.i>=0&&p.years===1&&!p.renew&&!preLocked283(p)&&p.next22<=season()+1)
+ const byRole=Object.fromEntries(roles26.map(r=>[r,pool.filter(p=>natural(p,r))]))
+ for(const i of ids){
+  if(!C(i).auto||C(i).cash<=0||clubPre283(i).filter(o=>o.s===season()&&['Pendiente','Firmado','Concretado'].includes(o.status)).length>=4)continue
+  const role=roleNeeds26(i)[0],list=byRole[role.r],seen=new Set(),opts=[]
+  const ctx=marketContext282()
+  for(let z=0;z<20&&list.length;z++){
+   const p=pick(list);if(seen.has(p.k)||p.i===i||p.o<role.titular-5&&p.o<role.reserve||preReason283(i,p))continue
+   seen.add(p.k);const bonus=preMin283(p),years=p.age>=32?1:2
+   if(C(i).cash<bonus+annualFee22(p.v,years))continue
+   const a=playerAssessment282(i,p,{bonus,years,freeTerms:true,context:ctx})
+   if(a.chance>=65)opts.push({p,bonus,years,score:a.chance+Math.min(10,p.o-stats[i].o)})
+  }
+  const best=opts.sort((a,b)=>b.score-a.score||a.p.k-b.p.k)[0]
+  if(best)offerPre283(i,best.p.k,best.bonus,best.years)
+ }
+}
+function prePanel283(i){
+ if(!active283())return ''
+ const rows=preRecords283().filter(o=>o.to===i||o.from===i).slice().reverse()
+ return '<details '+(rows.some(o=>o.status==='Firmado'||o.status==='Pendiente')?'open':'')+'><summary>Precontratos · '+clubPre283(i).filter(o=>o.s===season()&&['Pendiente','Firmado','Concretado'].includes(o.status)).length+' / 4 esta temporada</summary><p>Desde J60, sin coste de pase. El jugador debe tener un año restante. La prima (20–40 %) y el contrato (5 % por año) se fijan al firmar y se cobran al incorporarse. Se reserva una plaza y un cupo de la primera ventana siguiente; si vence más tarde, se respeta también el cupo de su ventana de llegada. Sin renovación o traspaso tras la firma. En caso de incumplimiento reglamentario, no se ejecuta.</p>'+
+ (rows.length?table('Jugador|Origen|Destino|Llegada|Prima|Contrato|Estado',rows.map(o=>row20(who(o.k),place20(o.from),place20(o.to),'T'+o.arrival+' · '+(o.win?'J'+o.win*30:'Inicio'),cash20(o.bonus),cash20(o.contract)+' · '+o.years+' año(s)',esc(o.status+(o.reason?' · '+o.reason:'')))).join('')):'<p>Sin precontratos.</p>')+'</details>'
+}
+function bidPre283(k){
+ const p=P()[k],i=focus20,reason=preReason283(i,p)
+ if(reason)return alert(reason)
+ box.innerHTML='<form class="form21" id="preForm283"><h2>Precontrato · '+esc(playerName(k))+'</h2><p>'+place20(p.i)+' → '+place20(i)+' · incorporación T'+(season()+1)+' · '+(p.next22<=season()||p.window22===0?'Inicio':'J'+p.window22*30)+'</p><label>Prima · EUR (20–40 %)<input id="preBonus283" type="number" step="1" required min="'+preMin283(p)+'" max="'+preMax283(p)+'" value="'+preMin283(p)+'"></label><label>Contrato<select id="preYears283">'+[1,2,3].map(y=>op20(y,y+' año(s)',y===1)).join('')+'</select></label><div id="preQuote283"></div><div class="bar"><button class="go">Enviar precontrato</button><button type="button" onclick="box.close()">Cancelar</button></div></form>'
+ const form=$('preForm283'),quote=()=>{const bonus=+$('preBonus283').value,years=+$('preYears283').value
+  $('preQuote283').innerHTML='<p>Al incorporarse: '+cash20(bonus+annualFee22(p.v,years))+' · Pase 0</p><p>Interés del jugador: '+esc(assessmentText282(playerAssessment282(i,p,{bonus,years,freeTerms:true}),playerWeights282))+'</p>'}
+ form.oninput=quote;form.onsubmit=e=>{e.preventDefault();if(!offerPre283(i,k,+$('preBonus283').value,+$('preYears283').value))return alert('Revisá condiciones, saldo y cupos.');box.close();change20()}
+ quote();if(!box.open)box.showModal()
 }

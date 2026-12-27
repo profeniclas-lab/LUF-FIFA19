@@ -1,4 +1,4 @@
-# LUF 2.8.2 · Liga Universal de Fútbol
+# LUF 2.8.3 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -286,3 +286,11 @@ Pruebas: `fase26.cjs`, regresiones de versiones anteriores con `pruebas.cjs`, si
 ### Fase 1.1 · Mercado deportivo
 
 Consulta el desglose de las probabilidades al cotizar un jugador o intercambio. El buscador de intercambios muestra las cuatro estimaciones independientes. El uso de prima y duración representa las condiciones económicas existentes (no se simula un sueldo individual). Una contraoferta automática puede mejorar el factor económico, pero no obliga al vendedor a aceptar. Se conservan los contratos, las cuotas independientes 4+4 y el calendario de respuestas.
+
+### Fase 2 · Vestuario, cohesión, precontratos y entrenadores (2.8.3)
+
+* Satisfacción: comienza en 50; sólo partidos en que el jugador estaba disponible, últimos diez, con un mínimo de tres antes de ajustar. Objetivos de minutos (90 por partido): estrella 80 %, titular 65 %, rotación 40 %, suplente 20 %, promesa 15 %, reserva 0 %. Variación por partido: diferencia entre participación y objetivo multiplicada por ocho, limitada a ±3, más 0,15 si quedan varios años de contrato; reserva +0,25 o +1 si juega. Una incorporación competidora puede reducir 3 puntos. No cambia su ánimo ni sus notas. Afecta el factor de oportunidades del mercado, no las ponderaciones aprobadas en 2.8.2.
+* Cohesión: continuidad reciente del once 40 %, antigüedad media 30 %, estabilidad de plantilla (movimientos últimos 90 días) 20 %, continuidad del DT 10 %. Antigüedad de plantilla y DT escala hasta 365 días. En una partida sin datos históricos se usa una referencia neutral del 60 % para antigüedad y continuidad inicial del once; no se inventan minutos ni partidos. Bonus de global efectivo: 90–100 +1; 75–89 +0,50; 60–74 +0,25; 40–59 0; 25–39 −0,50; 0–24 −1.
+* Precontratos: desde J60, último año, hasta cuatro por club y temporada. Prima 20–40 % y contrato 5 % por año (1–3 años); sin pase, se cobra al incorporarse. La firma impide renovaciones y transferencias ordinarias, reserva plaza, cupo de primera ventana y, si vence más tarde, cupo de llegada. Si el contrato vence antes de cerrar la temporada, permanece hasta el inicio siguiente; si vence en una ventana posterior de la siguiente temporada, llega al vencimiento real. No se rescinde anticipadamente. En caso de incumplimiento de saldo, cupo o cobertura reglamentaria no se ejecuta. Los clubes automáticos pueden proponer ofertas; el jugador procesa su respuesta al avanzar una instancia. Se mantiene el límite independiente de 4 compras/libres y 4 intercambios.
+* DT: tablas de resultado por diferencia de global permanente visibles en el panel de entrenadores, 55–100, penales como empate; Favoritos 50 % sin rachas. Bonos y sanciones por rachas a los umbrales de 3/5 y premios deportivos por competición. Una derrota normal ante rival ≥20 superior no aumenta presión ni racha negativa. Desempleo: 30 días de gracia, luego −0,50 cada otros 30, máximo −5; al migrar se mantiene el valor vigente de los libres (mínimo 55). El valor económico sigue la fórmula existente. Se mantienen tarifas y umbrales de despido anteriores.
+* No se reinicia la partida ni se modifican resultados, finanzas o plantillas anteriores, salvo el mínimo de global de los entrenadores. El estado de los nuevos sistemas se valida al cargar.

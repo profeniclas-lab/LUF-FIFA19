@@ -88,7 +88,7 @@ function lineup(i,t,ideal=false){
 const penalty=(p,r)=>pro().v24?p.o-posicion24(p,r):natural(p,r)?0:[6,4,2][Math.min(2,Math.floor((p.learn[r]?.[0]||0)/270))]
 function fitness(i,kind,c){
  const t=kind==='L'&&c>=0?'K':kind
- if(pro().v24)return fitness24(i,t)
+ if(pro().v24)return fitness24(i,t)+(pro().v283?cohesionBoost283(cohesion283(i)):0)
  return clamp(sum(lineup(i,t).map((k,n)=>{
   if(k===null)return -15
   const p=P()[k]
@@ -134,7 +134,13 @@ function roundBegin(kind,d,games,scores){
    if(diff>=4&&f>=a)c.big+=f>a?1:.5
    surprise22(i,j,diff,f,a,date,contract(i,book).expense)
    money(i,-Math.round(coachValue22(c.dt.k)*.005),'DT · '+coachName22(c.dt.k),date,'tecnicos')
-   coachGame22(i,j,f-a,diff,state.days.length)
+   if(pro().v283){
+    if(t==='L')c.lastLeagueDT283=c.dt.k
+    if(t==='C')c.lastCrownDT283=c.dt.k
+    if(t==='K'&&cup===9)coachAward283(i,win?3:1.5,win?'Campeón Copa Universal':'Subcampeón Copa Universal')
+    if(t==='F'&&d>=cupFav.length&&games.length===1)coachAward283(i,win?1:.5,win?'Campeón Favoritos':'Subcampeón Favoritos')
+   }
+   coachGame22(i,j,f-a,diff,state.days.length,t)
    const rows=playTeam(i,t,f,a,diff,null,detail?.[n],key,n,!r[2])
    registerSide(i,j,key,n,r,rows)
    recordPerformance(batches.get(dayKey(t,d,i)),t,i,j,rows,a,diff)
@@ -284,6 +290,7 @@ function playTeam(i,t,f,a,diff,frozen,manual,key,side,simulateHighlights=!manual
   if(pro().v26&&(mark>=9||b.g>=3||b.a>=3||tracked27(p)&&(mark>=8||b.g>=1||b.a>=1)))headline26(p,"Rendimiento","destacó con "+nameOf(i)+" · "+b.g+" goles, "+b.a+" asistencias · nota "+mark.toFixed(1),Math.max(0,diff)+b.g*3+b.a*2)
   results.push([k,min,mark,b.g,b.a,b.y,b.r,b.h,positions.indexOf(r),...(modern?[duels,saves]:[])])
  }
+ if(pro().v283)matchPeople283(i,available,minutes,xi)
  return results
 }
 
