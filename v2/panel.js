@@ -166,9 +166,146 @@ function export20(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([teamPlayerTSV28()],{type:'text/tab-separated-values;charset=utf-8'}));a.download='teamplayerlinks.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  if(!stale&&!recoveryNeeded){pro().sync28={season:season(),day:state.year23?.day??0,rosters:ids.map(rosterSync28)};save()}
 }
+// Exportación de solo lectura para LUF-FIFA19-SYNC. Nunca usa el global efectivo,
+ // ni el resultado provisional, ni reconstruye alineaciones de partidos.
+const syncFiles29=Object.freeze({
+ players:'LUF_players_export.tsv',teams:'LUF_teams_export.tsv',lineups:'LUF_lineups_export.tsv',zip:'LUF_FIFA19_export.zip'
+})
+const syncRoles29=new Set(['POR','DFC','LI','LD','MC','MI','MD','MCO','DC'])
+const syncPosition29=r=>({MCD:'MC',EI:'MI',ED:'MD'})[r]||r
+const syncId29=n=>Number.isSafeInteger(n)&&n>0
+const syncRating29=n=>Number.isFinite(n)&&n>=1&&n<=99
+const syncText29=(header,rows)=>[header.join('\t'),...rows.map(row=>row.join('\t'))].join('\r\n')+'\r\n'
+function fifaSnapshot29(){
+ const players=[],clubs=[],lineups=[],files={},playerIds=new Set(),clubIds=new Set(),membership=new Map(),byKey=new Map(),byClub=new Map()
+ const errors=[],warnings=[]
+ let errorCount=0,warningCount=0,assigned=0,free=0,excluded=0,secondaryExtra=0,manualClubs=0,completeClubs=0,invalidPins=0
+ const error=s=>{errorCount++;if(errors.length<12)errors.push(s)}
+ const warn=s=>{warningCount++;if(warnings.length<12)warnings.push(s)}
+ const u=pro(),roster=u.players
+ if(ids.length!==651||u.clubs.length!==651||new Set(ids).size!==651)error('La Liga Universal debe contener 651 clubes únicos.')
+ if(!Array.isArray(roster)||![activeCount28,fichas.length].includes(roster.length))error('Cantidad de registros de jugadores incompatible con el catálogo de LUF.')
+ for(const i of ids){
+  const club=C(i),team=teams[i]?.[3],name=nameOf(i),rating=stats[i]?.o
+  if(!syncId29(team)||team===freeTeam28||clubIds.has(team))error('ID FIFA de club inválido o duplicado: '+team+'.')
+  if(typeof name!=='string'||!name.trim()||/[\t\r\n]/.test(name))error('Nombre de club inválido para TSV: '+team+'.')
+  if(!syncRating29(rating))error('Global de club inválido: '+team+'.')
+  clubIds.add(team);byClub.set(i,team);clubs.push([team,name,rating])
+  if(!club||!Array.isArray(club.ids)){error('Plantel inválido: '+team+'.');continue}
+  for(const k of club.ids){
+   if(!Number.isInteger(k)||!roster?.[k]||roster[k].i!==i||membership.has(k))error('Vínculo de jugador inválido o duplicado en club '+team+' (registro '+k+').')
+   else membership.set(k,i)
+  }
+ }
+ if(Array.isArray(roster))for(let k=0;k<roster.length;k++){
+  const p=roster[k],f=fichas[k],player=f?.[0]
+  if(!p||p.k!==k||!f){error('Registro de jugador ausente o desalineado: '+k+'.');continue}
+  if(!fifaCompatible28(k)){
+   // Los guardados anteriores pueden conservar las fichas especiales excluidas
+   // del mercado por 2.8. No son jugadores activos compatibles; jamás se borran.
+   excluded++
+   if(p.i!==-1||membership.has(k))error('Jugador incompatible todavía vinculado a un club: '+player+'.')
+   continue
+  }
+  if(p.i===-1){free++;if(membership.has(k))error('Jugador libre también figura en un plantel: '+player+'.')}
+  else{assigned++;if(!byClub.has(p.i)||membership.get(k)!==p.i)error('Jugador sin vínculo de club válido: '+player+'.')}
+  const team=p.i===-1?freeTeam28:byClub.get(p.i),primary=syncPosition29(p.pos)
+  if(!syncId29(player)||playerIds.has(player))error('ID FIFA de jugador inválido o duplicado: '+player+'.')
+  if(!syncRating29(p.o))error('Global permanente inválido: '+player+'.')
+  if(!syncRoles29.has(primary)||!Array.isArray(p.extra)||p.extra.some(r=>!syncRoles29.has(syncPosition29(r))))error('Posición inválida: '+player+'.')
+  const secondary=Array.isArray(p.extra)?[...new Set(p.extra.map(syncPosition29))].filter(r=>r!==primary):[]
+  if(secondary.length>1)secondaryExtra++
+  playerIds.add(player);byKey.set(k,{player,team,primary,i:p.i})
+  players.push([player,team,p.o,primary,secondary[0]||''])
+ }
+ if(players.length!==activeCount28)error('Faltan jugadores compatibles: '+players.length+' de '+activeCount28+'.')
+ if(excluded)warn(excluded+' fichas históricas incompatibles (jugadoras o especiales) se conservan en la partida, pero no se exportan.')
+ if(secondaryExtra)warn(secondaryExtra+' jugadores tienen más de una posición secundaria: se exporta solo la primera distinta, en el orden guardado.')
+ // pins22 guarda únicamente las selecciones explícitas del editor del once.
+ // No llamar a bestEleven22/lineup: un puesto automático no es persistente.
+ for(const i of ids){
+  const pins=C(i)?.pins22
+  if(pins==null)continue
+  if(typeof pins!=='object'||Array.isArray(pins)){invalidPins++;continue}
+  const chosen=Object.entries(pins),repeated=new Map()
+  for(const [,k] of chosen)repeated.set(k,(repeated.get(k)||0)+1)
+  const valid=[]
+  for(const [slot,k] of chosen){
+   const n=Number(slot),p=byKey.get(k)
+   if(!Number.isInteger(n)||String(n)!==slot||n<0||n>=positions.length||!p||p.i!==i||membership.get(k)!==i||repeated.get(k)!==1||(positions[n]==='POR')!==(p.primary==='POR')){
+    invalidPins++;continue
+   }
+   valid.push([p.team,p.player,positions[n],n+1])
+  }
+  if(valid.length){manualClubs++;if(valid.length===11)completeClubs++;lineups.push(...valid.sort((a,b)=>a[3]-b[3]))}
+ }
+ if(invalidPins)warn(invalidPins+' asignaciones titulares no válidas o desactualizadas se omitieron; no se modificarán las preferencias guardadas.')
+ if(!errorCount){
+  files.players=syncText29(['playerid','teamid','overallrating','position1','position2'],players)
+  files.teams=syncText29(['teamid','teamname','overallrating'],clubs)
+  if(lineups.length)files.lineups=syncText29(['teamid','playerid','position','lineup_order'],lineups)
+ }
+ return {files,counts:{clubs:clubs.length,players:players.length,assigned,free,excluded,secondaryExtra,lineups:lineups.length,manualClubs,completeClubs,invalidPins},errors,warnings,errorCount,warningCount}
+}
+// ZIP estándar (método STORE), con CRC-32 de cada TSV y nombres UTF-8.
+// Sin dependencias externas, red ni modificaciones en el guardado.
+function syncZip29(files){
+ const enc=new TextEncoder(),lookup=new Uint32Array(256),parts=[],central=[]
+ for(let n=0;n<256;n++){let c=n;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;lookup[n]=c>>>0}
+ let offset=0,centralSize=0,count=0
+ const make=n=>{const bytes=new Uint8Array(n);return [bytes,new DataView(bytes.buffer)]}
+ for(const [key,text] of Object.entries(files)){
+  const name=enc.encode(syncFiles29[key]),data=enc.encode(text)
+  let crc=0xffffffff
+  for(const byte of data)crc=lookup[(crc^byte)&255]^(crc>>>8)
+  crc=(crc^0xffffffff)>>>0
+  const [local,l]=make(30+name.length)
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,0x21,true)
+  l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,name.length,true);local.set(name,30)
+  const [entry,c]=make(46+name.length)
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,0x21,true)
+  c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);entry.set(name,46)
+  parts.push(local,data);central.push(entry);offset+=local.length+data.length;centralSize+=entry.length;count++
+ }
+ const [end,e]=make(22)
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,count,true);e.setUint16(10,count,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true)
+ const zip=new Uint8Array(offset+centralSize+end.length)
+ let at=0
+ for(const part of [...parts,...central,end]){zip.set(part,at);at+=part.length}
+ return zip
+}
+function exportFifa29(kind){
+ const status=$('fifaExportStatus29'),tell=s=>{if(status)status.textContent=s}
+ if(!storageReady||recoveryNeeded||stale||working23){tell('Esperá a que la partida esté disponible y termine el avance. No se descargó ningún archivo.');return}
+ try{
+  const {files,counts,errors,errorCount}=fifaSnapshot29()
+  if(errorCount){tell('Exportación bloqueada: '+errorCount+' inconsistencias. '+errors[0]);return}
+  if(kind!=='zip'&&!Object.hasOwn(files,kind)){tell('No hay alineaciones titulares fijadas disponibles para exportar.');return}
+  const a=document.createElement('a'),zip=kind==='zip'
+  a.href=URL.createObjectURL(new Blob([zip?syncZip29(files):files[kind]],{type:zip?'application/zip':'text/tab-separated-values;charset=utf-8'}))
+  a.download=syncFiles29[kind];a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+  tell('Archivo generado: '+a.download+' · '+counts.clubs+' clubes · '+counts.players+' jugadores. No se modificó la partida.')
+ }catch(e){tell('No se pudo exportar: '+e.message)}
+}
+function syncExportPanel29(){
+ const {counts:c,errorCount,warningCount,errors,warnings}=fifaSnapshot29()
+ const buttons=errorCount?'':'<div class="bar syncActions29">'+tag20('Descargar todos en ZIP','exportFifa29(&quot;zip&quot;)','go')+
+ ['players','teams',...(c.lineups?['lineups']:[])].map(k=>tag20(syncFiles29[k],'exportFifa29(&quot;'+k+'&quot;)')).join('')+'</div>'
+ return '<section class="syncExport29"><h2>Exportar para FIFA 19</h2><p>Archivos para LUF-FIFA19-SYNC · Estado actual · UTF-8, tabulaciones y global permanente sin redondear.</p>'+
+ summaryCards([['Clubes',c.clubs],['Jugadores con club',c.assigned],['Agentes libres (111592)',c.free],['Total de jugadores',c.players]])+
+ '<p class="'+(errorCount?'down':'up')+'"><b>'+errorCount+' inconsistencias de integridad</b> · '+warningCount+' avisos</p>'+
+ (errorCount?'<p>Descarga bloqueada hasta corregir las inconsistencias. No se ha alterado la partida.</p><ul>'+errors.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+ (warnings.length?'<ul>'+warnings.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+ '<p><b>Alineaciones guardadas:</b> '+c.lineups+' titulares fijados en '+c.manualClubs+' clubes ('+c.completeClubs+' onces completos). '+(c.lineups?'El TSV incluye solo los puestos fijados; el conversor completa los automáticos.':'No se genera el TSV de alineaciones si no hay puestos fijados; el conversor organiza el once.')+'</p>'+
+ buttons+'<p id="fifaExportStatus29" role="status" aria-live="polite"></p><small>Los IDs corresponden al catálogo FIFA utilizado por LUF. Comprobá su correspondencia con tu base modificada en el conversor.</small></section>'
+}
 function syncPanel28(){
- const rows=teamPlayerRows28(),free=rows.filter(r=>r[1]===freeTeam28).length
- return '<article><h2>Sincronización FIFA 19</h2><p>'+rows.length+' jugadores compatibles en LUF · '+(rows.length-free)+' con club · '+free+' libres (ID '+freeTeam28+').</p><p>El TSV contiene únicamente playerid y teamid, una fila por jugador, con su club actual al exportar. No cambia atributos ni selecciona jugadores especiales.</p>'+tag20('Descargar teamplayerlinks.tsv','export20()','go')+(pro().sync28?'<p>Último TSV generado: T'+pro().sync28.season+' · día '+pro().sync28.day+'. La aplicación no puede comprobar si ya lo aplicaste en FIFA.</p>':'')+'<p>Usalo como tabla de actualización por playerid sobre tu teamplayerlinks original. Conservá sus demás columnas y registros. No lo reemplaces directamente: el editor de FIFA usa más columnas. Algunos jugadores añadidos pueden tener otro ID en tu base.</p><label>Comprobar IDs con tu tabla actual de FIFA (opcional) <input type="file" accept=".txt,.tsv,.csv" onchange="checkFifaLinks28(this)"></label><div id="fifaCheck28" aria-live="polite"></div></article>'
+ let old
+ try{
+  const rows=teamPlayerRows28(),free=rows.filter(r=>r[1]===freeTeam28).length
+  old='<article><h2>Exportación anterior · teamplayerlinks.tsv</h2><p>'+rows.length+' jugadores compatibles en LUF · '+(rows.length-free)+' con club · '+free+' libres (ID '+freeTeam28+').</p><p>El TSV contiene únicamente playerid y teamid, una fila por jugador, con su club actual al exportar. No cambia atributos ni selecciona jugadores especiales.</p>'+tag20('Descargar teamplayerlinks.tsv','export20()')+(pro().sync28?'<p>Último TSV generado: T'+pro().sync28.season+' · día '+pro().sync28.day+'. La aplicación no puede comprobar si ya lo aplicaste en FIFA.</p>':'')+'<p>Usalo como tabla de actualización por playerid sobre tu teamplayerlinks original. Conservá sus demás columnas y registros. No lo reemplaces directamente: el editor de FIFA usa más columnas. Algunos jugadores añadidos pueden tener otro ID en tu base.</p><label>Comprobar IDs con tu tabla actual de FIFA (opcional) <input type="file" accept=".txt,.tsv,.csv" onchange="checkFifaLinks28(this)"></label><div id="fifaCheck28" aria-live="polite"></div></article>'
+ }catch(e){old='<article>La exportación anterior no está disponible: '+esc(e.message)+'</article>'}
+ return syncExportPanel29()+old
 }
 function compareFifaLinks28(data){
  const lines=data.replace(/^\uFEFF/,'').trim().split(/\r?\n/),head=lines.shift().split('\t').map(s=>s.trim().toLowerCase())

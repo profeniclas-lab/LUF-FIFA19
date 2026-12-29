@@ -257,3 +257,7 @@ Acceso directo de Buscar intercambios a Dirección del mismo club, saldo visible
 - Calendario con indicación de la instancia actual y navegación por fechas sin avanzar la partida. No se cambia la presentación de las tablas de resultados.
 - Noticias en cinco pestañas: competiciones, resultados seguidos, jugadores, mercado y configuración. Las actuaciones destacadas se extraen únicamente de las actas guardadas del partido; si no están disponibles se mantiene el resultado sin inventar datos históricos.
 - Se conserva el almacenamiento de la partida, las reglas deportivas, el sistema de mercado y las preferencias.
+
+## Integración LUF-FIFA19-SYNC · Exportar para FIFA 19
+
+Desde Backup general se pueden descargar los TSV de jugadores y clubes, y los titulares fijados si existen, individualmente o en un ZIP. Exportación de solo lectura con IDs FIFA y globales permanentes sin redondear. [Contrato técnico de los archivos](LUF-FIFA19-SYNC.md).

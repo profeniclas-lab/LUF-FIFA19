@@ -1961,7 +1961,7 @@ function render(){
  if(view===13)h+=tag20('Estadísticas de jugadores →','go(31)','go')+divisionStats()
  if(view===14)h+=records()
  if(view===15)h+=vsUI()
- if(view===16)h+=(typeof prefs23==='function'?prefs23():'')+driveView()
+ if(view===16)h+='<article><h2>Sincronización deportiva</h2><p>Descargá jugadores, clubes y titulares fijados para LUF-FIFA19-SYNC. No reemplaza el backup de la partida.</p>'+tag20('Exportar para FIFA 19','go(42)','go')+'</article>'+(typeof prefs23==='function'?prefs23():'')+driveView()
  if(view===18)h+=state.setup23?enrollPanel23():state.year23?home23():home()
  if(view===19)h+=(state.year23||state.setup23)?agenda23():calendar22()+calendar()
  if(view===20)h+='<button class="go" onclick="go(21)">Campeonato de Favoritos →</button>'+favCenter()
@@ -1991,7 +1991,7 @@ function render(){
  if(view===20&&state.fav.length){filterCenter();if($('centerRows'))$('centerRows').scrollTop=favScroll;favScroll=0}
 }
 </script>
-<script src="sedes.js?v=29002"></script><script src="motor.js?v=29002"></script><script src="mercado.js?v=29002"></script><script src="economia.js?v=29002"></script><script src="panel.js?v=29002"></script>
+<script src="sedes.js?v=29002"></script><script src="motor.js?v=29002"></script><script src="mercado.js?v=29002"></script><script src="economia.js?v=29002"></script><script src="panel.js?v=29003"></script>
 <script src="registro.js?v=29002"></script><script src="direccion.js?v=29002"></script>
 <script src="banco22.js?v=29002"></script><script src="tecnicos22.js?v=29002"></script><script src="temporada22.js?v=29002"></script>
 <script src="calendario23.js?v=29002"></script><script src="gestion23.js?v=29002"></script><script src="agenda23.js?v=29002"></script>

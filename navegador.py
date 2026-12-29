@@ -306,3 +306,5 @@ subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase284_br
 subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase290_browser.py")], check=True)
 
 subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase2902_browser.py")], check=True)
+
+subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fifa_sync29_browser.py")], check=True)
