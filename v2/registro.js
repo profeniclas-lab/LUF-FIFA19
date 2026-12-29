@@ -201,10 +201,43 @@ function saveIdentity(i,coach,stadium,rival){
  c.archRival=principalRival(i)
  for(const sheet of c.recent)if(sheet[4]===c.archRival)sheet[8]|=2
 }
+// Una noticia solo puede citar un acta del mismo partido, temporada,
+ // equipo, lado y marcador. Nunca se reconstruyen notas con globales actuales.
+function newsSheet292(i,e,side){
+ const kind=e.type==='league'||e.type==='cup'?'L':e.type==='champions'?'C':e.type?.startsWith('alt')?'A':e.type==='groups'||e.type==='playoff'?'F':null
+ if(!kind||!Number.isInteger(e.date)||!Number.isInteger(e.k)||!pro()?.record)return null
+ const key=kind+'-'+e.date+'-'+e.k,other=side?e.x:e.y,c=C(i)
+ return [...(c.recent||[]),...(c.historic||[])].find(s=>s[0]===season()&&s[1]===key&&s[3]===side&&s[4]===other&&s[5]===e.r[side]&&s[6]===e.r[1-side]&&(s[7]??null)===(e.r[3]??null))||null
+}
+function newsMatchData292(e){
+ const sheets=[newsSheet292(e.x,e,0),newsSheet292(e.y,e,1)]
+ const rows=sheets.flatMap((s,n)=>s?.[9]?s[9].split('|').map(line=>line.split(',').map(Number)).filter(a=>a.length>=9&&P()[a[0]]&&Number.isFinite(a[2])&&a[1]>0).map(a=>({i:n?e.y:e.x,k:a[0],min:a[1],mark:a[2],g:a[3],a:a[4],duels:a[9]||0,saves:a[10]||0})):[])
+ return {sheets,rows}
+}
+function newsMatchDetails292(e,compact=false){
+ const {sheets,rows}=newsMatchData292(e)
+ if(!rows.length)return ''
+ const represented=new Set(rows.map(p=>p.i)),sides=represented.size,rank=rows.slice().sort((a,b)=>b.mark-a.mark||b.min-a.min||a.k-b.k)
+ const player=p=>who(p.k),best=rank.filter(p=>p.mark===rank[0].mark)
+ const list=(players,metric,max=3)=>players.slice(0,max).map(p=>player(p)+' '+p[metric]).join(' · ')+(players.length>max?' · +'+(players.length-max)+' más':'')
+ const sorted=key=>rows.filter(p=>p[key]>0).sort((a,b)=>b[key]-a[key]||b.mark-a.mark||a.k-b.k)
+ const scorers=sorted('g'),assists=sorted('a'),saves=sorted('saves'),defenders=sorted('duels')
+ const highest=best.slice(0,2).map(player).join(' · ')+(best.length>2?' · +'+(best.length-2)+' más':'')
+ const summary='<div class="newsMatch292">'+(sides===1?'<small>Acta disponible de '+place20(represented.has(e.x)?e.x:e.y)+'</small>':'')+
+ '<p><b>'+(sides===2?'Mejor nota':'Mejor nota disponible')+'</b> '+highest+' · <strong>'+ovr(rank[0].mark)+'</strong></p>'+
+ (scorers.length?'<p><b>Goles</b> '+list(scorers,'g',compact?2:3)+'</p>':'')+
+ (!compact&&(assists.length||saves.length||defenders.length)?'<p>'+[assists.length?'<b>Asistencias</b> '+list(assists,'a',2):'',saves.length?'<b>Paradas</b> '+list(saves,'saves',1):'',defenders.length?'<b>Intervenciones</b> '+list(defenders,'duels',1):''].filter(Boolean).join(' · ')+'</p>':'')+'</div>'
+ return summary+(!compact?'<details class="newsActas292"><summary>Ver acta'+(sides===2?'s':'')+' del partido</summary>'+sheets.map((s,n)=>s&&represented.has(n?e.y:e.x)?'<h3>'+club(n?e.y:e.x)+'</h3>'+sheetDetails(n?e.y:e.x,s):'').join('')+'</details>':'')
+}
+function newsBulletin292(e,item){
+ const match={...e,date:item.date,type:item.type}
+ return '<div class="reportMatch292">'+bulletin(e)+newsMatchDetails292(match,true)+'</div>'
+}
 let sheetFilter21=0
 function sheetDetails(i,sheet){
  const [s,key,label,side,j,f,a,pen,flag,packed]=sheet
- const score=side?place20(j)+' '+a+'–'+f+' '+place20(i):place20(i)+' '+f+'–'+a+' '+place20(j)
+ const team=k=>'<span class="sheetSide292">'+crest(k)+place20(k)+'</span>'
+ const score=side?team(j)+' '+a+'–'+f+' '+team(i):team(i)+' '+f+'–'+a+' '+team(j)
  const rows=packed.split('|').map(line=>line.split(',').map(Number))
  const detail=table('Jugador|Puesto|Min|Nota|G|A|TA|TR|Lesión|Intervenciones|Paradas',rows.map(([k,m,n,g,ass,y,r,h,pos,duels,saves])=>row20(who(k),positions[pos]||P()[k].pos,m,number20(n),g,ass,y,r,h?h+' PJ':'—',duels??'—',saves??'—')).join(''))
  return '<details><summary>T'+Number(s)+' · '+esc(label)+' · '+score+(pen!=null?' · Penales para '+place20(pen):'')+
@@ -235,7 +268,7 @@ function individualNews(item){
  const cards=picks.picks.map((indices,n)=>!indices.length&&n>=5?'':'<article><h3>'+labels[n]+'</h3>'+
  (indices.map((idx,z)=>{
   const p=picks.rows[idx]
-  return '<div class="star21"><b>'+(z+1)+'</b><div>'+who(p[0])+'<small>'+place20(p[1])+' · '+desc(p,n)+'</small></div><strong>'+number20(p[3])+'</strong></div>'
+  return '<div class="star21"><b>'+(z+1)+'</b><div>'+who(p[0])+'<small>'+crest(p[1])+place20(p[1])+' · '+desc(p,n)+'</small></div><strong>'+number20(p[3])+'</strong></div>'
  }).join('')||'<p>Sin actuaciones destacadas.</p>')+'</article>').join('')
  const xi=[[10],[9,7,8],[5,6],[2,3,4,1],[0]].map(line=>'<div>'+line.map(n=>{
   const p=sheet.rows[sheet.xi[n]]

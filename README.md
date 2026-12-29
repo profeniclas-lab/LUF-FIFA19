@@ -249,3 +249,11 @@ Acceso directo de Buscar intercambios a Dirección del mismo club, saldo visible
 - Navegación de club en pestañas y menú principal plegable.
 - Inicio resumido, Mis clubes en tarjetas o tabla ordenable, Dirección en cinco secciones y cobertura natural en una sola fila (desplazamiento horizontal en pantallas estrechas).
 - Escudos sin fondos ni marcos individuales. Las tablas de resultados y el motor deportivo mantienen su funcionamiento. No se modifica el formato ni la clave de almacenamiento de la partida.
+
+## LUF 2.9.0 · Fase 2 — Plantel, calendario y noticias
+
+- Once principal y situación del plantel agrupados; filtros por nombre/ID, posición natural y estado, con las columnas fijas y los órdenes existentes.
+- Finanzas con saldo, valor y gastos al inicio, flujo de movimientos y controles financieros existentes. Entrenadores con indicadores y contratos más legibles.
+- Calendario con indicación de la instancia actual y navegación por fechas sin avanzar la partida. No se cambia la presentación de las tablas de resultados.
+- Noticias en cinco pestañas: competiciones, resultados seguidos, jugadores, mercado y configuración. Las actuaciones destacadas se extraen únicamente de las actas guardadas del partido; si no están disponibles se mantiene el resultado sin inventar datos históricos.
+- Se conserva el almacenamiento de la partida, las reglas deportivas, el sistema de mercado y las preferencias.

@@ -122,9 +122,10 @@ function agenda23(){
  if(!yr())return enrollPanel23()
  const h=yr(),day=agendaDay23||h.day,sport=plan23[h.day].kind==="N"||fixtures23(h.day).length||reservations23(h.day).length
  const steps=['Preparación de la fecha',sport?'Simulación':'Procesar descanso','Cierre de la fecha',h.day===365?'Renovar temporada':'Avanzar al próximo día']
+ const phase='<div class="calendarPhase292" aria-label="Instancias del día">'+['Preparación',sport?'Simulación':'Descanso','Cierre',h.day===365?'Renovación':'Avance'].map((label,n)=>'<span class="'+(n<h.phase?'done292':n===h.phase?'current292':'')+'" '+(n===h.phase?'aria-current="step"':'')+'>'+ (n<h.phase?'✓ ':'')+label+'</span>').join('')+'</div>'
  return '<div class="advance23"><div><small>DÍA '+h.day+' / 365 · '+date22(h.day)+'</small><b>'+dayName23(h.day)+'</b></div>'+
- (day===h.day?'<button class="go" id="advance23" onclick="advance23()">'+steps[h.phase]+' →</button>':tag20('Volver al día actual','browse23(0)','go'))+'</div>'+
- '<div class="bar"><select aria-label="Fecha del calendario" id="agendaDay23" onchange="browse23(+this.value)">'+plan23.slice(1).map((_,k)=>op20(k+1,dateLabel23(k+1)+(k+1===h.day?' · Hoy':''),k+1===day)).join('')+'</select>'+
+ (day===h.day?'<button class="go" id="advance23" onclick="advance23()">'+steps[h.phase]+' →</button>':tag20('Volver al día actual','browse23(0)','go'))+'</div>'+(day===h.day?phase:'')+
+ '<div class="bar calendarFilters292"><button aria-label="Día anterior" '+(day<=1?'disabled':'')+' onclick="browse23('+(day-1)+')">←</button><select aria-label="Fecha del calendario" id="agendaDay23" onchange="browse23(+this.value)">'+plan23.slice(1).map((_,k)=>op20(k+1,dateLabel23(k+1)+(k+1===h.day?' · Hoy':''),k+1===day)).join('')+'</select><button aria-label="Día siguiente" '+(day>=365?'disabled':'')+' onclick="browse23('+(day+1)+')">→</button>'+
  (plan23[day].kind==='N'?'':'<select data-club-picker="agenda" aria-label="Filtro de equipos" onchange="agendaFilter23=this.value;filterGames23()">'+[['*','Todos los clubes'],['fav','Mis favoritos'],['both','Entre favoritos'],['res','Reservados'],...Array.from({length:13},(_,i)=>[String(i+1),'División '+(i+1)]),...state.fav.map(i=>['t'+i,nameOf(i)])].map(([id,s])=>op20(id,s,id===agendaFilter23)).join('')+'</select>')+
  '<input type="search" aria-label="Buscar club o rival" placeholder="Buscar club o selección" value="'+esc(agendaQuery23)+'" oninput="agendaQuery23=this.value;filterGames23()"></div><div id="games23">'+today23(day)+'</div>'
 }

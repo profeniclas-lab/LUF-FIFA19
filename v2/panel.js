@@ -245,9 +245,9 @@ function finance20(i){
  '<p>Recaudación local estimada en liga <b>'+cash20(Math.round(seats*occupancy/100)*price)+'</b></p>'+
  '<small>El rival y la importancia del partido pueden cambiar esta estimación.</small>'+
  (last?'<p>Último reparto · '+number20(last[6][0])+' asistentes · '+cash20(last[3])+'</p>':'')+'</article>'
- return (pro().v24?finanzas24(i):'')+(state.year23?taxPanel23(i):'')+'<div class="money20"><div class=cards>'+[['Saldo disponible',cash20(c.cash)],['Valor del plantel',cash20(books.values[i])],['Plantel por partido',cash20(expense)],['DT por partido',cash20(Math.round(coachValue22(c.dt.k)*.005))]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
- (c.cash<0?'<article class=loss>Saldo negativo. Podés vender, pero no asumir nuevos gastos de pases.</article>':'')+
- '<div class="pair20">'+primary+stadium+'</div>'+editClubLink(i)+expansionCard(i)+
+ return '<div class="money20"><div class="cards financeCards292">'+[['Saldo disponible',cash20(c.cash)],['Valor del plantel',cash20(books.values[i])],['Plantel por partido',cash20(expense)],['DT por partido',cash20(Math.round(coachValue22(c.dt.k)*.005))]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
+ (pro().v24?finanzas24(i):'')+(state.year23?taxPanel23(i):'')+(c.cash<0?'<article class=loss>Saldo negativo. Podés vender, pero no asumir nuevos gastos de pases.</article>':'')+
+ '<div class="pair20">'+primary+stadium+'</div>'+editClubLink(i)+expansionCard(i)+financeLedger(i)+
  '<details><summary>Estadios · Exportar o actualizar capacidades</summary><p>Descargá la tabla y editá la columna capacidad. Se admite un TSV completo o parcial con id_club_fifa y capacidad entera. La corrección se aplica a los partidos futuros sin tocar el saldo.</p>'+
  tag20('Descargar TSV','exportSeats()')+' <label>Actualizar desde TSV <input type=file accept=".tsv,text/tab-separated-values" onchange="importSeats(this)"></label></details>'+
  '<details><summary>Cómo se liquidan los partidos</summary><p>La cuota parte del 40 % cada temporada. Cada punto de global permanente ganado o perdido suma o resta un punto porcentual. Se agrega el 7 % del gasto más alto de la división. En cada torneo se cobra y se paga mantenimiento al disputar un partido. Los descansos quedan fuera y los aplazados se liquidan al resolverse.</p>'+
@@ -258,7 +258,7 @@ function finance20(i){
  '<p>Copa · Cuartos 0,10 %, semifinal 0,15 %, final 0,20 % y título 0,40 %. Cada hito se paga sobre el plantel más caro del mundo.</p><p>En LUF 2.7, por vencer a un rival de 10 a menos de 20 puntos superior se cobra el 50 % del gasto propio del plantel por partido; desde 20, el 100 %. Se conservan los méritos por empatar, marcar y defender ante grandes rivales. Las incorporaciones de +5/+10/+15 puntos premian 5/10/15 % del valor previo del jugador, hasta cinco gastos de plantel por partido y sujeto al límite anual. Las condiciones de contratación no se relajan.</p><p>Patrocinio deportivo cobrado · '+cash20(c.sport22)+' de '+cash20(sportsLimit22)+' por temporada, sumando todos los torneos y primas por mérito.</p></details>'+
  '<details><summary>Premios por resultado y tarifas</summary><p>Victorias ante el top 4 (+75 %), en clásicos (+50 %) y por goleada (+30 %). Ante un rival superior en 4, 8 o 12 puntos se suma el 50 %, 100 % o 200 %. Favoritos, Alternativa y Campeones pagan la mitad.</p>'+
  table('Div.|Entrada|Victoria local|Victoria visitante|Empate visitante|Local en Favoritos, Alternativa o Campeones',ticketRates.map((price,d)=>row20(d+1,cash20(price),...[1,1.4,.4,.5].map(x=>cash20(basePay(d+1)*x)))).join(''))+
- table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details>'+financeLedger(i)+'</div>'
+ table('Copa Universal|Premio por victoria',labels.map((l,c)=>row20(l,cash20(cupPay(c)))).join(''))+'</details></div>'
 }
 let chance20=''
 const rangeFields251=[['age','Edad',1,''],['o','Global',0.01,99],['v','Valor (€)',1,'']]
@@ -410,6 +410,16 @@ function marketNotice29(){
  const description=open?(special()?(pro().v24?'Inicial hasta J4':'Ajuste inicial hasta J'+pro().grace22):'Jornada de mercado '+marketDay()+' de 4'):(nextWindow()?'Próxima apertura J'+nextWindow():'Sin más ventanas esta temporada')
  return '<div class="marketNotice29"><button type="button" class="'+(open?(last?'last29':'open29'):'closed29')+'" onclick="go(27)"><strong>'+(open?'Mercado abierto':'Mercado cerrado')+'</strong><span> · '+description+(last?' · Última jornada':'')+' →</span></button></div>'
 }
+let rosterFilter292='all',rosterQuery292='',rosterRole292=''
+function rosterView292(i,roster){
+ const filtered=roster.filter(p=>(!rosterRole292||natural(p,rosterRole292))&&(!rosterQuery292||fold(playerName(p.k)+' '+fichas[p.k][0]).includes(fold(rosterQuery292)))&&
+ (rosterFilter292==='all'||rosterFilter292==='available'&&!p.hurt&&!Object.values(p.ban||{}).some(Boolean)||rosterFilter292==='injured'&&p.hurt||rosterFilter292==='suspended'&&Object.values(p.ban||{}).some(Boolean)||rosterFilter292==='transferable'&&p.sale23===1))
+ const filters='<div class="bar rosterFilters292"><label>Jugador<input type="search" id="rosterName292" aria-label="Filtrar plantel por nombre" value="'+esc(rosterQuery292)+'" oninput="rosterQuery292=this.value;const at=this.selectionStart;render();const input=document.getElementById(&quot;rosterName292&quot;);input.focus();input.setSelectionRange(at,at)" placeholder="Nombre o ID"></label>'+
+ '<label>Posición natural<select aria-label="Filtrar plantel por posición" onchange="rosterRole292=this.value;render()">'+op20('','Todas',!rosterRole292)+[...new Set(positions)].map(r=>op20(r,r,r===rosterRole292)).join('')+'</select></label>'+
+ '<label>Estado<select aria-label="Filtrar plantel por estado" onchange="rosterFilter292=this.value;render()">'+Object.entries({all:'Todos',available:'Sin lesión ni suspensión registrada',injured:'Lesionados',suspended:'Con suspensión registrada',transferable:'Transferibles'}).map(([k,name])=>op20(k,name,k===rosterFilter292)).join('')+'</select></label>'+
+ tag20('Limpiar filtros','rosterFilter292=&quot;all&quot;;rosterRole292=rosterQuery292=&quot;&quot;;render()','plain29')+'</div>'
+ return '<div class="rosterHead292"><h2>Plantel · '+roster.length+'</h2><small>'+filtered.length+' de '+roster.length+' jugadores</small></div>'+filters+coverage20()+(filtered.length?list20(filtered,true):'<p>Sin jugadores para esta selección.</p>')
+}
 function proView(){
  const i=focus20
  const bar='<div class="pro20 clubHeader29"><div class="clubIdentity29">'+crest(i)+'<div><h2>'+place20(i)+'</h2><small>División '+div(i)+' · Global '+ovr(stats[i].o)+'</small></div></div><select data-club-picker="id" aria-label="Club seleccionado" onchange="focus20=+this.value;page20=leadersPage20=ledgerPage=0;render()">'+[...new Set([...state.fav,...seedOrder])].map(k=>op20(k,(fav(k)?'★ ':'')+nameOf(k),i===k)).join('')+'</select>'+
@@ -427,9 +437,9 @@ function proView(){
  const s=squad(i),xi=bestEleven22(i)
  const pitch=[[10],[9,7,8],[5,6],[2,3,4,1],[0]].map(line=>'<div>'+line.map(n=>{
   const k=xi[n]
-  return '<span><small>'+positions[n]+'</small>'+(k==null?'Vacante':who(k)+'<strong class="global20" title="Global">'+number20(P()[k].o)+'</strong>')+'</span>'
+  return '<span class="pitchPlayer292"><small>'+positions[n]+'</small>'+(k==null?'Vacante':who(k)+'<strong class="global20" title="Global general">'+number20(P()[k].o)+'</strong>')+'</span>'
  }).join('')+'</div>').join('')
- return bar+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+(pro().v26?fitnessReport28(i):'')+(pro().v283?peoplePanel283(i):'')+'<p>Elegí un jugador para ver su ficha o entrenarlo por un punto de global.</p><h2>Once principal · 4-2-3-1</h2><div class="pitch20">'+pitch+'</div>'+starters22(i,xi)+'<h2>Plantel · '+s.length+'</h2><p>Tocá un encabezado para ordenar. Volvé a tocarlo para invertir el orden.</p>'+coverage20()+list20(s,true)+matchSheets20(i)
+ return bar+'<div class="squadOverview292"><div><h2>Once principal · 4-2-3-1</h2><div class="pitch20 squadPitch292" aria-label="Once principal">'+pitch+'</div>'+starters22(i,xi)+'</div><div class="squadStatus292"><h2>Estado del plantel</h2><div class="squadCount292"><div><small>Jugadores</small><strong>'+s.length+(pro().v24?' / 35':'')+'</strong></div><div><small>Lesionados</small><strong>'+s.filter(p=>p.hurt).length+'</strong></div></div>'+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+(pro().v26?fitnessReport28(i):'')+(pro().v283?peoplePanel283(i):'')+'</div></div>'+rosterView292(i,s)+matchSheets20(i)
 }
 // Cada jugador tiene un único intervalo en cancha. Ordenar el ingreso,
 // sus jugadas y la salida permite cargar los cambios al final del formulario.

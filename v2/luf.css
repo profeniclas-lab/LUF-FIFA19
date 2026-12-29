@@ -382,3 +382,99 @@ button.tradeRole284:hover{background:#ffffff09}
 .mineCard29 .matchTeams29.pending29 b,.mineTable29 .matchTeams29.pending29 b{grid-row:2;grid-column:1/-1;text-align:center;font-size:12px;font-weight:600;white-space:normal}
 .mineCard29 .matchTeams29.pending29 .club:last-child,.mineTable29 .matchTeams29.pending29 .club:last-child{grid-row:1;grid-column:2}
 .mineTable29 .matchTeams29 .club:last-child{justify-content:flex-end;text-align:right}
+
+/* 2.9.0 · Fase 2. Presentación de información, sin reglas nuevas. */
+.newsTabs292{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid #30475d;margin:8px 0 16px}
+.newsTabs292 button{flex:none;white-space:nowrap;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 12px;color:#bbcce0;font-weight:600}
+.newsTabs292 button[aria-current="page"]{border-bottom-color:#ffcf79;color:#ffcf79}
+.newsTabs292 button:hover{background:#ffffff07;color:#fff}
+.newsContent292{min-width:0}
+.newsContent292 h2{margin:14px 0 10px;font-size:19px}
+.newsContent292 .notice23{margin-top:10px}
+.newsContent292 .newsComp292>details{padding:10px 12px}
+.newsContent292 .duo{align-items:start}
+.newsContent292 .duo>section{min-width:0}
+.newsContent292 .duo>section article{padding:9px 12px}
+.newsContent292 .news21{gap:8px}
+.newsContent292 .news21 article{padding:10px 12px}
+.newsContent292 .star21 small .badge{width:17px;height:19px;margin-right:4px}
+.resultNews292 article{padding:13px 15px;border-bottom:1px solid #34465c}
+.resultNews292 h2{margin:6px 0 7px}
+.newsMatch292{display:grid;gap:3px;margin:6px 0;line-height:1.45;color:#c4d4e3}
+.newsMatch292 p{margin:0;font-size:12px;overflow-wrap:anywhere}
+.newsMatch292 p>b{color:#a5c2d8;font-size:12px;font-weight:600;margin-right:4px}
+.newsMatch292 .club{display:inline;min-width:0;max-width:100%;font-size:inherit;padding:0 2px;vertical-align:baseline;white-space:normal;color:#edf3ff;text-align:left}
+.newsMatch292 strong{color:#83e6c4}
+.reportMatch292{padding:4px 9px 8px;border-bottom:1px solid #30475d}
+.reportMatch292:last-child{border-bottom:0}
+.reportMatch292>article{padding:5px 0!important;border:0}
+.newsActas292{background:none;border:0;border-radius:0;padding:6px 0;margin:6px 0 0}
+.newsActas292 summary{font-size:12px}
+.newsActas292 h3{font-size:13px;margin:7px 0}
+.sheetSide292{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.sheetSide292 .badge{width:18px;height:20px}
+.newsFilters292{align-items:center;gap:12px;padding:8px 0}
+.newsFilters292 label{display:flex;align-items:center;gap:5px;font-size:12px}
+.squadOverview292{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start;gap:18px;margin:6px 0 18px}
+.squadOverview292>div{min-width:0}
+.squadOverview292 h2,.rosterHead292 h2{margin:5px 0 10px;font-size:19px}
+.squadPitch292{position:relative;isolation:isolate;padding:18px 8px;background:repeating-linear-gradient(0deg,#11443e 0,#11443e 18%,#155348 18%,#155348 36%);border:1px solid #4b826c;border-radius:8px;overflow:hidden;gap:13px;min-height:340px}
+.squadPitch292::before{content:"";position:absolute;inset:9px;border:1px solid #a5d9b975;z-index:-1;pointer-events:none}
+.squadPitch292::after{content:"";position:absolute;inset:9px;z-index:-1;pointer-events:none;background:linear-gradient(transparent calc(50% - .5px),#a5d9b975 calc(50% - .5px),#a5d9b975 calc(50% + .5px),transparent calc(50% + .5px)),radial-gradient(circle at 50% 50%,transparent 38px,#a5d9b975 39px,transparent 40px)}
+.squadPitch292>div{min-width:0;align-items:center;justify-content:space-evenly}
+.squadPitch292 .pitchPlayer292{min-width:0;max-width:26%;min-height:57px;border:0;border-radius:5px;background:#0b332edb;box-shadow:none;padding:4px 5px;gap:1px}
+.squadPitch292 .pitchPlayer292 small{font-size:10px}
+.squadPitch292 .pitchPlayer292 .club{font-size:12px;line-height:1.2;font-weight:600}
+.squadPitch292 .global20{font-size:14px;color:#ffdc8f}
+.squadCount292{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #30475d;margin-bottom:8px}
+.squadCount292>div{flex:1;display:grid;gap:5px}
+.squadCount292 strong{font-size:23px;color:#ffcf79}
+.squadStatus292>article{padding:8px 0;border:0;background:transparent}
+.squadStatus292 details{border-radius:6px;padding:9px 10px}
+.rosterHead292{display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.rosterFilters292{align-items:end;gap:8px}
+.rosterFilters292 label{display:grid;gap:4px;flex:1 1 140px;min-width:0;color:#a9c2d6;font-size:12px}
+.rosterFilters292 input,.rosterFilters292 select{width:100%;min-width:0}
+.financeCards292{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.financeCards292 .card{background:transparent;border:0;border-bottom:1px solid #3b566b;border-radius:0;box-shadow:none;padding:8px 10px;overflow-wrap:anywhere}
+.financeCards292 .card strong{font-size:clamp(16px,1.8vw,25px)}
+.money20 .pair20{gap:12px;align-items:start}
+.money20 .income20{border:0;border-left:2px solid #427182;border-radius:3px;background:#13283d;padding:14px}
+.money20 .income20 h2{margin:8px 0}
+.money20 .parts20>div,.dt22 .parts20>div{background:transparent;border-radius:0;border-bottom:1px solid #30475d;padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+.money20 .parts20{gap:3px 8px}
+.money20 details{border-radius:6px;padding:10px 12px}
+.dt22{background:transparent;border:0;padding:8px 0}
+.dt22 h2{font-size:24px;margin:6px 0 12px;color:#e9f2fc}
+.dt22 .parts20{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dt22 .parts20 strong{font-size:18px;color:#ffcf79}
+.calendarPhase292{display:flex;align-items:center;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid #30475d;margin:0 0 10px;gap:0}
+.calendarPhase292 span{flex:1 0 auto;text-align:center;padding:8px 12px;font-size:12px;font-weight:600;color:#9eb3c9;border-bottom:2px solid transparent;white-space:nowrap}
+.calendarPhase292 .done292{color:#80e2bf}
+.calendarPhase292 .current292{color:#ffcf79;border-bottom-color:#ffcf79}
+.calendarFilters292{align-items:center;gap:8px;margin-bottom:12px}
+.calendarFilters292>button{flex:none;min-width:36px}
+.calendarFilters292 #agendaDay23{max-width:calc(100% - 100px)}
+/* Other browser screens: compact control bars and tables without changing
+   the actual match-result cells or competition score layouts. */
+:is([data-view="2"],[data-view="12"],[data-view="13"],[data-view="14"],[data-view="15"],[data-view="17"],[data-view="24"],[data-view="25"],[data-view="27"],[data-view="29"],[data-view="31"],[data-view="32"],[data-view="34"],[data-view="38"],[data-view="39"],[data-view="40"],[data-view="42"]) .bar{gap:8px;flex-wrap:wrap}
+:is([data-view="29"],[data-view="31"],[data-view="32"],[data-view="34"],[data-view="38"],[data-view="39"],[data-view="40"]) .bar>h2{margin:5px 0}
+:is([data-view="29"],[data-view="31"]) .filters20{padding:10px 0;border-bottom:1px solid #30475d}
+:is([data-view="29"],[data-view="31"]) .range251 fieldset{border:0;border-bottom:1px solid #30475d;border-radius:0;padding:4px 0 7px}
+:is([data-view="2"],[data-view="12"],[data-view="13"],[data-view="14"],[data-view="24"],[data-view="25"],[data-view="34"],[data-view="38"],[data-view="39"],[data-view="40"]) section{border-radius:6px}
+@media(max-width:1050px){
+ .squadOverview292{grid-template-columns:1fr;gap:9px}
+ .squadPitch292{max-width:650px}
+}
+@media(max-width:650px){
+ .newsTabs292 button{padding:8px 10px;font-size:13px}
+ .newsContent292 h2{font-size:17px}
+ .resultNews292 article{padding:10px 8px}
+ .squadPitch292{padding:13px 5px;min-height:330px;gap:9px}
+ .squadPitch292 .pitchPlayer292{padding:3px;max-width:26%}
+ .squadPitch292 .pitchPlayer292 .club{font-size:11px;overflow-wrap:anywhere}
+ .financeCards292{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dt22 .parts20{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .calendarPhase292 span{padding:7px 8px;font-size:11px}
+ .calendarFilters292 #agendaDay23{flex:1 1 160px;max-width:calc(100% - 90px)}
+}

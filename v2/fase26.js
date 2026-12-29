@@ -616,7 +616,7 @@ function newsPlayers26(){
  const categories=['Grandes titulares','Seguimiento','Mercado','Rendimiento','Lesiones','Contratos','Selecciones']
  pageNews26=clamp(pageNews26,0,Math.max(0,Math.ceil(list.length/10)-1))
  const start=10*pageNews26
- return '<h2>Noticias de jugadores</h2><div class="bar"><select aria-label="Noticias de jugadores" onchange="section26=this.value;pageNews26=0;render()">'+categories.map(k=>op20(k,k,section26)).join('')+'</select><label><input type="checkbox" '+(onlyNews26?'checked':'')+' onchange="onlyNews26=this.checked;pageNews26=0;render()"> Solo favoritos</label><label><input type="checkbox" '+(followingNews27?'checked':'')+' onchange="followingNews27=this.checked;pageNews26=0;render()"> Solo jugadores seguidos</label></div>'+
+ return '<h2>Noticias de jugadores</h2><div class="bar newsFilters292"><select aria-label="Noticias de jugadores" onchange="section26=this.value;pageNews26=0;render()">'+categories.map(k=>op20(k,k,section26)).join('')+'</select><label><input type="checkbox" '+(onlyNews26?'checked':'')+' onchange="onlyNews26=this.checked;pageNews26=0;render()"> Solo favoritos</label><label><input type="checkbox" '+(followingNews27?'checked':'')+' onchange="followingNews27=this.checked;pageNews26=0;render()"> Solo jugadores seguidos</label></div>'+
  (list.slice(start,start+10).map(n=>'<article><small>T'+n.s+' · '+date22(n.d)+' · '+esc(n.type)+'</small><p>'+tag20(esc(playerName(n.k)),'profile20('+Number(n.k)+')')+' '+esc(n.text)+'</p></article>').join('')||'<p>Sin novedades para este filtro desde la actualización.</p>')+
  (start?tag20('Más recientes','pageNews26--;render()'):'')+(start+10<list.length?tag20('Ver anteriores','pageNews26++;render()'):'')
 }
