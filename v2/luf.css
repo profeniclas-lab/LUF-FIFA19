@@ -478,3 +478,18 @@ button.tradeRole284:hover{background:#ffffff09}
  .calendarPhase292 span{padding:7px 8px;font-size:11px}
  .calendarFilters292 #agendaDay23{flex:1 1 160px;max-width:calc(100% - 90px)}
 }
+
+/* FIFA 19 SYNC: read-only export, compact summary and responsive downloads. */
+.syncExport29{padding:16px;margin:12px 0;min-width:0}
+.syncExport29>h2{margin:0 0 9px}
+.syncExport29 .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.syncExport29 .card{background:transparent;border:0;border-bottom:1px solid #3b566b;border-radius:0;box-shadow:none;padding:8px 10px;min-width:0;overflow-wrap:anywhere}
+.syncExport29 .up b,.syncExport29 .down b{color:inherit}
+.syncExport29 .syncActions29{gap:8px;flex-wrap:wrap}
+.syncExport29 #fifaExportStatus29:empty{display:none}
+.syncExport29>small{display:block;margin-top:10px;line-height:1.5}
+@media(max-width:650px){
+ .syncExport29{padding:12px}
+ .syncExport29 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .syncExport29 .syncActions29 button{max-width:100%;overflow-wrap:anywhere}
+}
