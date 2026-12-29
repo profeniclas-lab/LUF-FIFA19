@@ -53,9 +53,17 @@ with sync_playwright() as pw:
     verify_summary(i)
     # Compare the identical natural-coverage counts displayed in Dirección.
     p.get_by_role('button', name='Volver a Dirección del club').click()
-    rows=p.locator('table').filter(has=p.get_by_role('columnheader',name='Cobertura natural',exact=True)).locator('tr')
-    for r,(_,count,_) in before['cover'].items():
-        assert rows.filter(has=p.get_by_role('cell',name=r,exact=True)).locator('td').nth(1).inner_text().endswith(count)
+    assert p.evaluate(f'view===30 && focus20==={i}')
+    # Read the actual rendered cells, without nested locator/ARIA matching
+    # (the shared table helper uses implicit tbody rather than a thead).
+    counts=p.evaluate("""()=>{
+      const table=[...document.querySelectorAll('main table')].find(t=>
+        [...t.rows[0]?.cells||[]].some(c=>c.textContent.trim()==='Cobertura natural'));
+      if(!table)return null;
+      return Object.fromEntries([...table.rows].slice(1).map(r=>
+        [r.cells[0].textContent.trim(),r.cells[1].textContent.trim().split(' · ').at(-1)]));
+    }""")
+    assert counts=={r:count for r,(_,count,_) in before['cover'].items()}, (counts,before['cover'])
     p.get_by_role('button', name='Buscar intercambios',exact=True).first.click()
     # Find a real, eligible exchange with candidates; the search alone must not create offers.
     selected=p.evaluate("""()=>{
