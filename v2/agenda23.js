@@ -108,8 +108,8 @@ function home23(){
  const h=yr()
  return '<section class="pitch"><small>CALENDARIO · DÍA '+h.day+' DE 365</small><h2>'+dateLabel23(h.day)+'</h2><progress max="365" value="'+h.day+'"></progress><div class="bar">'+tag20('Calendario y Partidos','go(0)','go')+tag20('Ver pendientes','go(23)')+'</div></section>'+
  summaryCards([['Liga Universal',pro().j+' / 102'],['Inscritos en Favoritos',state.tour?.groups.flat().length||0],['Copa Alternativa',alt23.groups.flat().length]])+
- '<h2>Próximas fechas</h2>'+plan23.slice(h.day+1,h.day+7).map((_,i)=>tag20(dateLabel23(h.day+1+i),'go(0);browse23('+(h.day+1+i)+')')).join(' ')+
- (pro().v26?mineAlerts28():'')+'<h2>Últimos resultados de tus clubes</h2>'+newsUI()
+ '<h2>Próximas fechas</h2><div class="homeDates29">'+plan23.slice(h.day+1,h.day+7).map((_,i)=>tag20(dateLabel23(h.day+1+i),'go(0);browse23('+(h.day+1+i)+')','plain29')).join(' ')+'</div>'+
+ (pro().v26?mineAlerts28():'')+'<h2>Últimos resultados de tus clubes</h2>'+newsUI(10)
 }
 function browse23(n){
  if(!yr()||n<0||n>365)return

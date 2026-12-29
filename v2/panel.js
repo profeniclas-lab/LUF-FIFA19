@@ -280,14 +280,14 @@ function playerClub251(k){
  const i=P()[k].i
  if(i<0)return
  box.close()
- openClub(i,{k,origin:view,selected,priorView})
+ openClub(i,{k,origin:view,selected,priorView,directionTab:directionTab29})
 }
 function returnPlayer251(){
  const back=playerBack251
  if(!back)return
  playerBack251=null
  if(back.origin===11){view=11;selected=back.selected;priorView=back.priorView;render()}
- else go(back.origin)
+ else go(back.origin,back.directionTab)
  profile20(back.k)
 }
 const transferBands20={'':'Cualquier posibilidad',likely:'70 % o más',upto:'Hasta 70 %',possible:'Con posibilidades'}
@@ -398,11 +398,22 @@ function technical20(i,s){
 function searchRole20(role){
  filter20=role;category20='Todos';chance20='likely';ranges251=rangeFields251.map(()=>['','']);order20.search=['Global',-1];page20=0;go(29)
 }
+// Navegación de club: no altera el club seleccionado ni los filtros de búsqueda.
+function clubTabs29(i,active){
+ const link=(n,label)=>'<button type="button" class="clubTab29 '+(n===active?'selected29':'')+'" '+(n===active?'aria-current="page"':'')+' onclick="'+(n===11?'openClub('+i+')':'focus20='+i+';go('+n+')')+'">'+label+'</button>'
+ const primary=[[11,active===11?'Ficha del club':'← Ficha del club'],[26,'Plantel'],[30,pro().v24?'Dirección':'Informe técnico'],[28,'Finanzas'],[33,'Entrenadores']]
+ const secondary=[[29,'Jugadores'],[32,'Objetivos y comparador'],[34,'Liberados'],[31,'Estadísticas']]
+ return '<div class="clubTabs29" role="navigation" aria-label="Secciones del club"><div class="clubPrimary29">'+primary.map(([n,label])=>link(n,label)).join('')+'</div><div class="clubSecondary29">'+secondary.map(([n,label])=>link(n,label)).join('')+'</div></div>'
+}
+function marketNotice29(){
+ const open=windowOpen(),last=open&&(special()?pro().j>=pro().grace22-1:marketDay()>=4)
+ const description=open?(special()?(pro().v24?'Inicial hasta J4':'Ajuste inicial hasta J'+pro().grace22):'Jornada de mercado '+marketDay()+' de 4'):(nextWindow()?'Próxima apertura J'+nextWindow():'Sin más ventanas esta temporada')
+ return '<div class="marketNotice29"><button type="button" class="'+(open?(last?'last29':'open29'):'closed29')+'" onclick="go(27)"><strong>'+(open?'Mercado abierto':'Mercado cerrado')+'</strong><span> · '+description+(last?' · Última jornada':'')+' →</span></button></div>'
+}
 function proView(){
  const i=focus20
- const bar='<div class="bar pro20">'+crest(i)+'<select data-club-picker="id" aria-label="Club seleccionado" onchange="focus20=+this.value;page20=leadersPage20=ledgerPage=0;render()">'+[...new Set([...state.fav,...seedOrder])].map(k=>op20(k,(fav(k)?'★ ':'')+nameOf(k),i===k)).join('')+'</select>'+
- tag20('← Ficha del club','openClub('+i+')','clubReturn20')+
- (pro().v24?[26,30,28,29,32,33,34,31]:[26,27,33,34,28,29,30,31,32]).map(n=>tag20(pages[n],'go('+n+')',n===view?'on':'')).join('')+'</div>'
+ const bar='<div class="pro20 clubHeader29"><div class="clubIdentity29">'+crest(i)+'<div><h2>'+place20(i)+'</h2><small>División '+div(i)+' · Global '+ovr(stats[i].o)+'</small></div></div><select data-club-picker="id" aria-label="Club seleccionado" onchange="focus20=+this.value;page20=leadersPage20=ledgerPage=0;render()">'+[...new Set([...state.fav,...seedOrder])].map(k=>op20(k,(fav(k)?'★ ':'')+nameOf(k),i===k)).join('')+'</select>'+
+ clubTabs29(i,view)+'</div>'
  if(pro().v24&&view===27)return central25()
  if(pro().v24&&view===30)return bar+gestion25(i)
  if(view===33)return bar+panelStaff22(i)

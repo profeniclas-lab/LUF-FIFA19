@@ -224,13 +224,8 @@ function exchangeCandidates27(to,q,role,mode='either'){
 }
 function tradeOverview284(i){
  const balance=C(i).cash
- const list=Object.entries(coverageNatural25(i)).map(([r,{n,count,delta,k}])=>{
-  const status=k===0?'Falta titular':k===1?'Falta relevo':delta>0?'Excedente':'Cubierto'
-  const tone=k===0?'lack':k===1?'backup':delta>0?'extra':'enough'
-  return '<div class="tradeRole284 '+tone+'" data-role="'+r+'"><b>'+r+'</b><strong>'+ (delta>0?'+':'')+delta+'</strong><small>'+status+' · '+n+'/'+(2*count)+'</small></div>'
- }).join('')
  return '<div class="tradeTop284"><button class="clubReturn20" onclick="go(30)">← Volver a Dirección del club</button><div class="tradeBalance284"><small>'+place20(i)+' · Saldo disponible</small><strong class="'+(balance<0?'loss':balance>0?'profit20':'')+'">'+cash20(balance)+'</strong></div></div>'+
- '<article class="tradeCoverage284"><h2>Cobertura natural de posiciones</h2><div class="tradeRoles284">'+list+'</div><p>Objetivo: titulares y un relevo natural por plaza. Los números indican jugadores faltantes (−) o sobrantes (+) respecto de ese objetivo. Igual que en Dirección, un jugador con posiciones secundarias puede cubrir más de un puesto; los excedentes no garantizan que sea transferible.</p></article>'
+ '<article class="tradeCoverage284"><h2>Cobertura natural de posiciones</h2>'+coverageStrip29(i)+'<p>Objetivo: titulares y un relevo natural por plaza. Los números indican jugadores faltantes (−) o sobrantes (+) respecto de ese objetivo. Igual que en Dirección, un jugador con posiciones secundarias puede cubrir más de un puesto; los excedentes no garantizan que sea transferible.</p></article>'
 }
 function tradeTable284(j,rows){
  const head='Jugador|Global|Valor|Contrato vigente|Diferencia de valores|Club rival / tu club|Jugador recibido / ofrecido|Acciones'

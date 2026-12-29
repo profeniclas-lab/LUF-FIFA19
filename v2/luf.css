@@ -255,3 +255,130 @@ button:disabled{opacity:.65;cursor:default}
  .tradeGrid284{--trade-name:clamp(98px,31vw,140px);--trade-ovr:58px;font-size:12px}
  .tradeGrid284 :is(td,th){padding-inline:6px}
 }
+
+/* 2.9.0 · Interface only. Match tables, score cells and reservation controls
+   retain their existing layout. Crests are displayed in their original aspect ratio. */
+.badge,.badge img,.pais24 img,.zoom .badge,.preview .badge{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.badge::before{display:none}
+.badge:not(:has(img)){color:#b5c5d7}
+.badge img{object-fit:contain}
+.zoom,.zoom:hover{background:transparent;box-shadow:none}
+.marketNotice29{display:flex;justify-content:center;align-items:center;text-align:center;margin:6px 0 14px}
+.marketNotice29 button,.marketNotice29 button:hover{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 10px;line-height:1.5;color:#ffd17f;white-space:normal}
+.marketNotice29 button:hover{text-decoration:underline}
+.marketNotice29 button strong{color:inherit;font-size:16px}
+.marketNotice29 button.last29{color:#ffad73}
+.marketNotice29 button.closed29{color:#a6b8cf;font-size:12px;padding:3px 8px}
+.marketNotice29 button.closed29 strong{font-size:12px}
+button.plain29,.plain29:hover{background:transparent;border:0;box-shadow:none;padding:6px 8px;color:#a9dcd8;text-align:left}
+button.plain29:hover{text-decoration:underline;color:#fff}
+button:focus-visible,summary:focus-visible{outline:2px solid #83ead9;outline-offset:2px}
+#nav .navToggle29{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 9px;margin:12px 0 3px;border:0;border-radius:0;background:transparent;color:#91b4c6;text-align:left;letter-spacing:.07em;font-size:10px;line-height:1.4}
+#nav .navToggle29 span{padding:0;color:inherit;background:none}
+#nav .collapsed29 .navToggle29 span{transform:rotate(-90deg)}
+#nav .collapsed29 .navItems29{display:none}
+#sidebar [data-page]{min-height:30px;padding-block:6px}
+#sidebar [data-page].active{background:#253b53;color:#ffda8b}
+.clubHeader29.pro20{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.75fr);gap:12px 20px;padding:8px 0;margin:4px 0 15px;background:transparent;border:0;box-shadow:none}
+.clubIdentity29{display:flex;align-items:center;gap:12px;min-width:0}
+.clubIdentity29 .badge{width:56px;height:56px}
+.clubIdentity29 h2{font-size:clamp(18px,2vw,24px);margin:0 0 3px;overflow-wrap:anywhere}
+.clubTabs29{grid-column:1/-1;display:grid;gap:0;min-width:0;margin:0 0 12px}
+.clubPrimary29,.clubSecondary29,.directionTabs29{display:flex;gap:5px;align-items:stretch;min-width:0;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid #30475d}
+.clubTab29,.directionTabs29 button{flex:none;white-space:nowrap;border:0;border-radius:0;border-bottom:2px solid transparent;color:#bbcce0;background:transparent;padding:10px 12px;font-weight:600}
+.clubTab29:hover,.directionTabs29 button:hover{color:#fff;background:#ffffff07}
+.clubTab29.selected29,.directionTabs29 button[aria-current=page]{color:#ffcf79;border-bottom-color:#ffcf79;background:transparent}
+.clubSecondary29{border-bottom:0}
+.clubSecondary29 .clubTab29{padding-block:7px;font-size:12px;font-weight:500}
+[data-view="11"] .hero h2{display:flex;align-items:center;gap:8px}
+[data-view="11"] .hero h2>.badge{width:56px;height:56px;margin:0}
+.directionTabs29{margin-bottom:12px}
+.directionSummary29{display:grid;grid-template-columns:1fr .65fr 1.6fr .75fr;gap:10px;padding:12px 0 16px;border-bottom:1px solid #30475d}
+.directionSummary29 div{display:grid;align-content:start;gap:4px;min-width:0}
+.directionSummary29 small{font-size:11px}
+.directionSummary29 strong{font-size:clamp(14px,1.5vw,20px);overflow-wrap:anywhere}
+.directionSummary29 div:nth-child(3) strong{font-size:14px;line-height:1.4}
+.directionCover29,.tradeCoverage284{padding:14px 0;border-bottom:1px solid #30475d;background:transparent}
+.directionCover29 h2,.tradeCoverage284 h2{margin:0 0 12px}
+.tradeRoles284{display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain;max-width:100%;padding:0 0 6px}
+.tradeRole284,.tradeRole284:hover{flex:1 0 85px;min-width:85px;display:grid;align-content:start;text-align:center;background:transparent;border:0;border-radius:0;box-shadow:none;padding:5px 3px;gap:3px;color:inherit}
+.tradeRole284+.tradeRole284{border-left:1px solid #30475d}
+.tradeRole284 b{font-size:12px}
+.tradeRole284 strong{font-size:20px}
+.tradeRole284 small{white-space:nowrap;font-size:10px}
+.tradeRole284.lack{color:#ffadad;border-color:#30475d}
+.tradeRole284.backup{color:#ffcf79;border-color:#30475d}
+.tradeRole284.extra{color:#72e5be;border-color:#30475d}
+.tradeRole284.enough{color:#c6d6e5}
+button.tradeRole284:hover{background:#ffffff09}
+.coverageHint29{font-size:12px;margin:7px 0;color:#b4c5d5}
+#coverageDetail29{padding:7px 0;background:none;border:0}
+#coverageDetail29 tr:focus{outline:2px solid #ffcf79;outline-offset:-2px}
+.directionActions29{margin:10px 0}
+.tradeTop284{border:0;border-bottom:1px solid #38536c;border-radius:0;box-shadow:none;background:#101e30;padding:10px 0}
+.tradeBalance284{text-align:right}
+.homeDates29{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:5px 12px}
+.homeDates29 .plain29{background:#14263b;border-radius:6px;padding:10px}
+.homeAlerts29{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+.homeAlerts29 article{padding:10px 12px;border:0;border-left:2px solid #36566c;background:#132339;min-width:0}
+.homeAlerts29 h3{margin:0 0 4px}
+.homeAlerts29 p{margin:3px 0}
+.homeAlerts29 button{max-width:100%;white-space:normal;text-align:left}
+.alertCritical29,.alertCritical29:hover{background:transparent;border:0;color:#ffadad;padding:5px 8px}
+.homeResults29 article{padding:9px 13px}
+.homeResults29 h2{margin:5px 0;font-size:15px}
+[data-view="18"] .pitch{padding:18px 20px;margin-top:6px}
+[data-view="18"] .pitch h2{font-size:24px}
+.mineToolbar29 h2{margin:5px 0 10px}
+.mineSort29{justify-content:space-between;margin:12px 0}
+.mineModes29{display:flex;gap:5px}
+.mineModes29 button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0}
+.mineModes29 button[aria-pressed=true]{color:#ffcf79;border-bottom-color:#ffcf79}
+.mineGrid29{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:12px;align-items:start}
+.mineCard29{min-width:0;padding:13px 12px;background:#132339;border:1px solid #2b4056;border-radius:8px}
+.mineCard29 h2{margin:0 0 6px}
+.mineCard29 h2 .badge{width:34px;height:34px}
+.mineCard29 p{margin:5px 0;font-size:12px}
+.mineCard29 article,.mineTable29 article{padding:0;border:0}
+.mineCard29 article h3,.mineTable29 article h3{font-size:12px;font-weight:500;margin:8px 0 3px}
+.mineActions29{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid #30475d;margin-top:8px}
+.mineDetails29{padding:5px 0;margin:5px 0;border:0;background:transparent;text-align:left;white-space:normal}
+.mineDetails29>summary{font-size:12px}
+.mineDetails29 details{max-width:100%;overflow:auto}
+.mineTable29 td{vertical-align:top;white-space:normal}
+.mineTable29 td:first-child{min-width:150px;text-align:left}
+.mineTable29 td:nth-child(4){min-width:240px}
+.mineTable29 td:nth-child(5){min-width:180px}
+.mineTable29 p{margin:3px 0}
+.matchTeams29{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.matchTeams29 b{margin:0;white-space:nowrap}
+.mineCard29 .matchTeams29{justify-content:space-between;flex-wrap:nowrap}
+.mineCard29 .matchTeams29 .club{font-size:12px;min-width:0;max-width:44%;overflow-wrap:anywhere;white-space:normal;gap:4px}
+.mineCard29 .matchTeams29 .club:last-child{justify-content:flex-end;text-align:right}
+.mineCard29 .matchTeams29 .badge{width:19px;height:23px}
+@media(max-width:800px){
+ #sidebar:not(.expanded) .navGroup:first-child{display:block}
+ #sidebar:not(.expanded) .navGroup:first-child .navItems29{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #sidebar:not(.expanded) .navGroup:first-child .navItems29 button:nth-of-type(n+5){display:none}
+ #sidebar:not(.expanded) .navToggle29{display:none}
+ #sidebar.expanded .navToggle29{display:flex}
+ .clubHeader29.pro20{grid-template-columns:1fr}
+ .clubHeader29 .clubPicker251{width:100%}
+ .clubIdentity29 .badge{width:44px;height:44px}
+ .clubTab29,.directionTabs29 button{padding:9px 10px;font-size:13px}
+ .directionSummary29{grid-template-columns:1fr 1fr}
+ .directionSummary29 div:nth-child(3){grid-column:1/-1;grid-row:2}
+ .tradeBalance284{text-align:left}
+ .mineGrid29{grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr))}
+ .mineSort29 select{max-width:100%}
+}
+@media(max-width:800px){#sidebar:not(.expanded) #nav .navToggle29{display:none}}
+/* Pending matches have no numerical score: place the status below both opponents. */
+.clubHeader29.pro20{margin-bottom:5px;padding-bottom:0}
+.clubHeader29 .clubTabs29{margin-bottom:0}
+.mineCard29 .matchTeams29,.mineTable29 .matchTeams29{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+.mineCard29 .matchTeams29 .club,.mineTable29 .matchTeams29 .club{width:100%;max-width:none;min-width:0;overflow-wrap:break-word;white-space:normal;gap:4px}
+.mineCard29 .matchTeams29.pending29,.mineTable29 .matchTeams29.pending29{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mineCard29 .matchTeams29.pending29 b,.mineTable29 .matchTeams29.pending29 b{grid-row:2;grid-column:1/-1;text-align:center;font-size:12px;font-weight:600;white-space:normal}
+.mineCard29 .matchTeams29.pending29 .club:last-child,.mineTable29 .matchTeams29.pending29 .club:last-child{grid-row:1;grid-column:2}
+.mineTable29 .matchTeams29 .club:last-child{justify-content:flex-end;text-align:right}

@@ -1,4 +1,4 @@
-# LUF 2.8.4 · Liga Universal de Fútbol
+# LUF 2.9.0 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -298,3 +298,7 @@ Consulta el desglose de las probabilidades al cotizar un jugador o intercambio. 
 ### 2.8.4 · Mejoras de intercambios
 
 La pantalla muestra el saldo de tu club y un resumen de cobertura natural de cada puesto (titulares y relevos), con déficit o excedente frente al mismo objetivo de Dirección. Las posiciones secundarias pueden aparecer en varias coberturas; un excedente no implica que una salida sea reglamentariamente posible. El botón de regreso conserva el club seleccionado. Cada tabla de candidatos fija Jugador y Global durante el desplazamiento horizontal. No se modifica el motor de ofertas ni la partida.
+
+### 2.9.0 · Fase 1 de interfaz
+
+El aviso del mercado enlaza con su central y distingue mercado abierto, última jornada y mercado cerrado. En cada ficha se puede navegar entre Plantel, Dirección, Finanzas, Entrenadores, Jugadores, Objetivos, Liberados y Estadísticas. Dirección separa Resumen, Negociaciones, Refuerzos, Administración e Historial. La cobertura muestra el número disponible respecto de titulares y relevos naturales; tocá un puesto para ver el detalle. Mis clubes mantiene el partido actual o el último resultado oficial, y ofrece tarjetas o tabla con seis órdenes de visualización. En Inicio se muestran hasta cinco avisos prioritarios y diez noticias de resultados, con acceso a las restantes. Los ajustes de vista son temporales y no forman parte de la partida.

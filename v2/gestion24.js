@@ -132,9 +132,29 @@ function estado24(i){
  const c=C(i),v=teamValue(i),risk=-c.cash/v
  return risk>=.30?'Recuperación económica':risk>=.15?'Gastos restringidos':risk>=.05?'Priorizar ventas':risk>0?'Saldo negativo':'Saldo positivo'
 }
+// Preferencias de visualización de esta sesión: no se guardan dentro de la partida.
+let mineMode29='cards',mineSort29='division'
+function pendingMine29(i){return [...pro().early,...pro().offers].filter(a=>a.status==='Pendiente'&&a.from===i&&!a.approved&&!a.stage23).length}
+function mineOrder29(mine){
+ const ranking=new Map(),alerts=new Map(),pending=new Map()
+ for(const i of mine){if(!ranking.has(div(i)))ranking.set(div(i),rank(div(i)));if(mineSort29==='attention')alerts.set(i,clubAlerts28(i));if(mineSort29==='pending')pending.set(i,pendingMine29(i))}
+ const pos=i=>ranking.get(div(i)).indexOf(i)+1
+ const orders={division:(a,b)=>div(a)-div(b)||pos(a)-pos(b),position:(a,b)=>pos(a)-pos(b)||div(a)-div(b),name:(a,b)=>nameOf(a).localeCompare(nameOf(b),'es'),balance:(a,b)=>C(b).cash-C(a).cash,pending:(a,b)=>pending.get(b)-pending.get(a),attention:(a,b)=>alerts.get(b).filter(v=>v.critical).length-alerts.get(a).filter(v=>v.critical).length||alerts.get(b).length-alerts.get(a).length}
+ return mine.slice().sort((a,b)=>orders[mineSort29](a,b)||nameOf(a).localeCompare(nameOf(b),'es'))
+}
+function mineActions29(i){
+ return '<div class="mineActions29">'+tag20('Dirección','focus20='+i+';go(30)','plain29')+tag20('Plantel · '+C(i).ids.length,'focus20='+i+';go(26)','plain29')+tag20('Finanzas','focus20='+i+';go(28)','plain29')+'</div>'
+}
+function mineDetails29(i){
+ return '<details class="mineDetails29"><summary>Detalles y administración</summary>'+fitnessReport28(i)+(pro().v283?peoplePanel283(i):'')+prioridades24(i)+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+'</details>'
+}
 function misClubes24(){
- const mine=pro().mis24
- return '<article><h2>Mis clubes · '+mine.length+'</h2><p>Elegí los que querés administrar. Las estrellas y las inscripciones se conservan por separado.</p><div class="bar"><select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i)).map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go')+'</div></article>'+mine.map(i=>'<article><h2>'+club(i)+'</h2>'+positionMine28(i)+proLink(i)+resumen25(i)+fitnessReport28(i)+(pro().v283?peoplePanel283(i):'')+tag20('Quitar de Mis clubes','miClub24('+i+',false)')+prioridades24(i)+'</article>').join('')
+ const mine=pro().mis24,order=mineOrder29(mine)
+ const available=[...new Set([...state.fav,...ids])].filter(i=>!mine.includes(i))
+ const controls='<div class="mineToolbar29" aria-label="Mis clubes"><div class="bar">'+(available.length?'<select data-club-picker="id" aria-label="Club para administrar" id="agregar24">'+available.map(i=>op20(i,(fav(i)?'★ ':'')+nameOf(i),false)).join('')+'</select>'+tag20('Agregar','miClub24(+document.getElementById(&quot;agregar24&quot;).value,true)','go'):'')+'</div><div class="bar mineSort29"><label>Ordenar por <select aria-label="Orden de Mis clubes" onchange="mineSort29=this.value;render()">'+Object.entries({division:'División',position:'Posición',name:'Nombre',balance:'Saldo',pending:'Propuestas por responder',attention:'Requieren atención'}).map(([v,label])=>op20(v,label,v===mineSort29)).join('')+'</select></label><div class="mineModes29">'+['cards','table'].map((v,n)=>'<button aria-pressed="'+(mineMode29===v)+'" onclick="mineMode29=&quot;'+v+'&quot;;render()">'+['Tarjetas','Tabla'][n]+'</button>').join('')+'</div></div></div>'
+ if(!mine.length)return controls+'<p>Agregá los clubes que querés administrar. Los favoritos se conservan por separado.</p>'
+ if(mineMode29==='table')return controls+'<section class="mineTable29"><table><thead><tr><th>Club</th><th>Clasificación</th><th>Saldo y estado</th><th>Partido / último resultado</th><th>Gestión</th></tr></thead><tbody>'+order.map(i=>'<tr data-mine="'+i+'"><td>'+club(i)+'</td><td>'+positionMine28(i)+'</td><td>'+resumen25(i,false)+'</td><td>'+dayClub26(i)+'</td><td>'+mineActions29(i)+mineDetails29(i)+'</td></tr>').join('')+'</tbody></table></section>'
+ return controls+'<div class="mineGrid29">'+order.map(i=>'<article class="mineCard29" data-mine="'+i+'"><h2>'+club(i)+'</h2>'+positionMine28(i)+resumen25(i)+mineActions29(i)+mineDetails29(i)+'</article>').join('')+'</div>'
 }
 function positionMine28(i){
  const d=div(i),table=rank(d),pos=table.indexOf(i)+1,z=zone(d,pos,table.length)
@@ -171,8 +191,15 @@ function clubAlerts28(i){
  return items
 }
 function mineAlerts28(){
- const rows=(pro().mis24||[]).map(i=>[i,clubAlerts28(i)]).filter(([,a])=>a.length)
- return '<h2>Avisos de Mis clubes</h2>'+((pro().mis24||[]).length&&!pro().sync28?'<p>'+tag20('Todavía no generaste el TSV de esta partida','go(42)')+'</p>':'')+(rows.length?rows.map(([i,a])=>'<article><h3>'+club(i)+'</h3>'+a.map(v=>'<p>'+tag20((v.critical?'⚠ ':'')+esc(v.label),'focus20='+i+';'+(v.page===1?'go(1);D='+div(i)+';render()':'go('+v.page+')'),v.critical?'held':'')+'</p>').join('')+'</article>').join(''):'<p>'+((pro().mis24||[]).length?'Sin avisos para tus clubes.':'Agregá clubes para recibir avisos.')+'</p>')+tag20('Ver Mis clubes','go(37)')
+ const all=(pro().mis24||[]).map(i=>[i,clubAlerts28(i)]).filter(([,a])=>a.length)
+ // Mostrar cinco avisos, críticos primero; el resto continúa disponible aquí.
+ const items=all.flatMap(([i,a])=>a.map(v=>({i,...v}))).sort((a,b)=>Number(b.critical)-Number(a.critical))
+ const group=rows=>{
+  const clubs=new Map()
+  for(const v of rows){if(!clubs.has(v.i))clubs.set(v.i,[]);clubs.get(v.i).push(v)}
+  return [...clubs].map(([i,a])=>'<article><h3>'+club(i)+'</h3>'+a.map(v=>'<p>'+tag20((v.critical?'⚠ ':'')+esc(v.label),'focus20='+i+';'+(v.page===1?'go(1);D='+div(i)+';render()':'go('+v.page+')'),v.critical?'alertCritical29':'plain29')+'</p>').join('')+'</article>').join('')
+ }
+ return '<h2>Avisos de Mis clubes</h2>'+((pro().mis24||[]).length&&!pro().sync28?'<p>'+tag20('Todavía no generaste el TSV de esta partida','go(42)','plain29')+'</p>':'')+(items.length?'<div class="homeAlerts29">'+group(items.slice(0,5))+'</div>'+(items.length>5?'<details><summary>Ver '+(items.length-5)+' avisos más</summary><div class="homeAlerts29">'+group(items.slice(5))+'</div></details>':''):'<p>'+((pro().mis24||[]).length?'Sin avisos para tus clubes.':'Agregá clubes para recibir avisos.')+'</p>')+tag20('Ver Mis clubes','go(37)','plain29')
 }
 function miClub24(i,add){
  const u=pro()
@@ -318,6 +345,29 @@ function mejora25(p){
  return row20(r,ovr(posicion24(p,r)),t?esc(playerName(t.k)):'—',delta(t),b?esc(playerName(b.k)):'—',delta(b))
  }).join(''))+'</article>'
 }
+const directionTabs29={summary:'Resumen',negotiations:'Negociaciones',reinforcements:'Refuerzos',admin:'Administración',history:'Historial'}
+function directionOpen29(tab){
+ directionTab29=tab;render()
+}
+function directionFor29(i,tab){
+ focus20=i;directionTab29=tab
+ if(view!==30)go(30,tab);else render()
+}
+function coverageStrip29(i,detail=false){
+ const list=Object.entries(coverageNatural25(i)).map(([r,{n,count,delta,k}])=>{
+  const status=k===0?'Falta titular':k===1?'Falta relevo':delta>0?'Excedente':'Cubierto'
+  const tone=k===0?'lack':k===1?'backup':delta>0?'extra':'enough'
+  const html='<b>'+r+'</b><strong>'+(delta>0?'+':'')+delta+'</strong><small>'+status+' · '+n+'/'+2*count+'</small>'
+  return detail?'<button type="button" class="tradeRole284 '+tone+'" data-role="'+r+'" onclick="coverageDetail29(&quot;'+r+'&quot;)" aria-label="'+r+' · '+status+' · '+n+'/'+2*count+'">'+html+'</button>':'<div class="tradeRole284 '+tone+'" data-role="'+r+'">'+html+'</div>'
+ }).join('')
+ return '<div class="tradeRoles284" aria-label="Cobertura natural de posiciones">'+list+'</div>'
+}
+function coverageDetail29(role){
+ const el=$('coverageDetail29');if(!el)return
+ el.open=true
+ const row=el.querySelector('[data-position="'+role+'"]')
+ if(row){row.scrollIntoView({block:'nearest',inline:'nearest'});row.focus({preventScroll:true})}
+}
 function gestion25(i){
  const c=C(i),a=caja25(i),u=pro(),refs=referencias25(i)
  const deals=u.deals.filter(d=>d[0]===season()&&(d[3]===i||d[4]===i)).reverse()
@@ -329,12 +379,19 @@ function gestion25(i){
   return [k,t?posicion24(t,r):0,r,first,second,n,count]
  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
  const jugador=(p,r)=>who(p.k)+' · '+ovr(posicion24(p,r))
- return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+quotaText28(i)+' · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores<div class="bar">'+(pro().v26?tag20('Buscar intercambios','go(41)','go'):'')+'</div></article>'+
- reglasPases25()+(pro().v283?prePanel283(i)+peoplePanel283(i):'')+prioridades24(i)+squadExtras23(i)+'<h2>Prioridades de contratación</h2><p>Primero titulares, relevos naturales, próximas salidas y lesiones prolongadas. Con cobertura suficiente, prioridad a jugadores por encima del global del club. Abrí la ficha de un candidato para ver la mejora.</p>'+
- table('Puesto|Cobertura natural|Titulares|Relevos naturales|Buscar',puestos.map(([k,v,r,first,second,n,count])=>row20(r,['Falta titular','Falta relevo','Cubierto'][k]+' · '+n+'/'+2*count,first.map(p=>jugador(p,r)).join('<br>')||'—',second.slice(0,count).map(p=>jugador(p,r)).join('<br>')||'—',tag20('Buscar '+r,"searchRole20('"+r+"')"))).join(''))+
- '<h3>Solicitan salir</h3>'+(squad(i).filter(p=>p.request).map(p=>who(p.k)).join(' ')||'Sin solicitudes')+
- '<details><summary>Informe técnico y desarrollo juvenil</summary>'+technical20(i,squad(i))+'</details><h2>Propuestas recibidas</h2>'+ofertas(true)+'<h2>Propuestas enviadas</h2>'+ofertas(false)+
- '<details><summary>Movimientos de la temporada</summary>'+movimientos(false)+'</details><details><summary>Liberados</summary>'+movimientos(true)+'</details><h2>Buscar refuerzos</h2>'+search20()+'<h2>Objetivos y comparación</h2>'+targetsPanel(i)
+ const priorities=()=>'<h2>Prioridades de contratación</h2><p>Primero titulares, relevos naturales, próximas salidas y lesiones prolongadas. Con cobertura suficiente, prioridad a jugadores por encima del global del club. Abrí la ficha de un candidato para ver la mejora.</p>'+
+ table('Puesto|Cobertura natural|Titulares|Relevos naturales|Buscar',puestos.map(([k,v,r,first,second,n,count])=>row20(r,['Falta titular','Falta relevo','Cubierto'][k]+' · '+n+'/'+2*count,first.map(p=>jugador(p,r)).join('<br>')||'—',second.slice(0,count).map(p=>jugador(p,r)).join('<br>')||'—',tag20('Buscar '+r,"searchRole20('"+r+"')")).replace('<tr>','<tr data-position="'+r+'" tabindex="-1">')).join(''))
+ const swaps=()=>pro().v26?tag20('Buscar intercambios','go(41)','go'):''
+ const tabs='<div class="directionTabs29" role="navigation" aria-label="Secciones de Dirección">'+Object.entries(directionTabs29).map(([v,label])=>'<button '+(v===directionTab29?'aria-current="page"':'')+' onclick="directionOpen29(&quot;'+v+'&quot;)">'+label+(v==='negotiations'&&pendingMine29(i)?' · '+pendingMine29(i):'')+'</button>').join('')+'</div>'
+ const summary='<div class="directionSummary29"><div><small>Saldo</small><strong class="'+(a[1]<0?'loss':'profit20')+'">'+cash20(a[1])+'</strong></div><div><small>Plantel</small><strong>'+c.ids.length+' / 35</strong></div><div><small>Incorporaciones</small><strong>'+quotaText28(i)+'</strong></div><div><small>Propuestas</small><strong>'+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+' / 15</strong></div></div>'
+ const panels={
+  summary:()=>'<article class="directionCover29"><h2>Cobertura de posiciones</h2>'+coverageStrip29(i,true)+'<p class="coverageHint29">Titulares y un relevo por plaza · − faltantes / + sobrantes.</p><details id="coverageDetail29"><summary>Ver titulares, relevos y prioridades</summary>'+priorities()+'</details></article><div class="bar directionActions29">'+tag20('Propuestas por responder · '+pendingMine29(i),"directionOpen29('negotiations')",pendingMine29(i)?'go':'')+swaps()+tag20('Buscar refuerzos','searchRole20(&quot;&quot;)')+'</div>',
+  negotiations:()=>'<h2>Propuestas recibidas</h2>'+ofertas(true)+'<h2>Propuestas enviadas</h2>'+ofertas(false)+(pro().v283?prePanel283(i):'')+reglasPases25(),
+  reinforcements:()=>'<div class="bar">'+swaps()+'</div>'+priorities()+'<h2>Buscar refuerzos</h2>'+search20()+'<h2>Objetivos y comparación</h2>'+targetsPanel(i),
+  admin:()=>'<article><p>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'</p><p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+estado24(i)+'</article>'+(pro().v283?peoplePanel283(i):'')+prioridades24(i)+squadExtras23(i)+'<h3>Solicitan salir</h3>'+(squad(i).filter(p=>p.request).map(p=>who(p.k)).join(' ')||'Sin solicitudes')+'<details><summary>Informe técnico y desarrollo juvenil</summary>'+technical20(i,squad(i))+'</details>',
+  history:()=>'<h2>Movimientos de la temporada</h2>'+movimientos(false)+'<h2>Liberados</h2>'+movimientos(true)
+ }
+ return tabs+summary+'<div class="directionPanel29">'+panels[directionTab29]()+'</div>'
 }
 function clasificacion25(){
  if(yr().day<=10)return
@@ -368,7 +425,7 @@ function rendimiento25(p,cup,d){
  if(cup==='*')for(const key of ['apps','min','g','a','marks','cs','r','y','ideal'])b[key]+=p[key]||0
  return b
 }
-function resumen25(i){
+function resumen25(i,showMatch=true){
  const s=squad(i),o=[...pro().early,...pro().offers].filter(a=>a.status==='Pendiente'&&a.from===i&&!a.approved&&!a.stage23)
- return (pro().v26?dayClub26(i):'')+'<p>'+signed20(C(i).cash)+' · '+s.filter(p=>p.hurt).length+' bajas · '+s.filter(p=>p.request).length+' solicitudes de salida · '+need(i)+' prioritario</p>'+tag20('Por responder · '+o.length,'focus20='+i+';go(30)',o.length?'go':'')
+ return (showMatch&&pro().v26?dayClub26(i):'')+'<p>'+signed20(C(i).cash)+' · '+s.filter(p=>p.hurt).length+' bajas · '+s.filter(p=>p.request).length+' solicitudes de salida · '+need(i)+' prioritario</p>'+tag20('Por responder · '+o.length,'directionFor29('+i+',&quot;negotiations&quot;)',o.length?'go':'')
 }

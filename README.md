@@ -1,8 +1,8 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.8.4](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.9.0](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.8.4. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.9.0. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
 ## Versión 2.5.1
 
@@ -242,3 +242,10 @@ Vestuario, cohesión, precontratos y evolución de entrenadores. Se incorpora la
 ## LUF 2.8.4 · Intercambios
 
 Acceso directo de Buscar intercambios a Dirección del mismo club, saldo visible, cobertura natural compartida con Dirección y columnas Jugador y Global fijas en las tablas de candidatos. No cambia las reglas ni el guardado.
+
+## LUF 2.9.0 · Fase 1 — Interfaz
+
+- Aviso de mercado centrado, sin marco, con contraste y señal de última jornada.
+- Navegación de club en pestañas y menú principal plegable.
+- Inicio resumido, Mis clubes en tarjetas o tabla ordenable, Dirección en cinco secciones y cobertura natural en una sola fila (desplazamiento horizontal en pantallas estrechas).
+- Escudos sin fondos ni marcos individuales. Las tablas de resultados y el motor deportivo mantienen su funcionamiento. No se modifica el formato ni la clave de almacenamiento de la partida.

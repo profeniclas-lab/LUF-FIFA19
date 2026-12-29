@@ -336,6 +336,7 @@ with sync_playwright() as pw:
  old.evaluate('go(27)')
  assert old.locator('.fija25 th').first.inner_text()=='Jugador'
  old.evaluate('focus20=1;go(30)')
+ old.get_by_role('button',name='Refuerzos',exact=True).click()
  assert old.locator('#find20').count()==1
  # Búsqueda combinada y navegación desde la ficha sin perder los filtros.
  old.evaluate('go(29)')

@@ -30,7 +30,7 @@ function test(){
  C(x).buy=4;assert.equal(possible(pro().offers[1]),false)
  for(const i of [0,1,2,3,4])assert.ok(lineup(i,'L').every(k=>k!=null))
  assert.ok(vistaN24().includes('España'));assert.ok(misClubes24().includes('Mis clubes'))
- assert.ok(central25().includes('Vendedor'));assert.ok(gestion25(x).includes('Propuestas recibidas'))
+ assert.ok(central25().includes('Vendedor'));assert.ok(gestion25(x).includes('Cobertura de posiciones'));directionTab29='negotiations';assert.ok(gestion25(x).includes('Propuestas recibidas'));directionTab29='summary'
  assert.ok(mejora25(P()[C(2).ids[0]]).includes('Suplente'))
  money(x,100000,'Venta',1,'pases');money(x,-50000,'Pase',1,'pases')
  const a=caja25(x);assert.equal(a[11],sum(C(x).ledger.map(m=>m[3])))

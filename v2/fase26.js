@@ -93,7 +93,7 @@ function matchLine26(i,e){
  const r=e.r,n=e.x===i?0:1,score=r?r[n]+' – '+r[1-n]:'Pendiente de simulación'
  const result=e.official?'Cerrado':r?r[2]?'Manual provisional':'Simulado provisional':'Programado'
  const b=e.key?pro().v26.climate[e.key]:null
- return '<div class="match26"><small>'+esc(e.label)+'</small><div>'+club(e.x===i?e.y:e.x)+' <b>'+score+'</b></div><small>'+result+(b?' · Localía climática +'+b:'')+'</small></div>'
+ return '<div class="match26"><small>'+esc(e.label)+'</small><div class="matchTeams29 '+(r?'':'pending29')+'">'+club(i)+' <b>'+score+'</b> '+club(e.x===i?e.y:e.x)+'</div><small>'+result+(b?' · Localía climática +'+b:'')+'</small></div>'
 }
 function dayClub26(i){
  if(!active26()||!yr())return ''
