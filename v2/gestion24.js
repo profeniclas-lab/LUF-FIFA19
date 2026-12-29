@@ -297,6 +297,15 @@ function referencias25(i){
  }
  return by
 }
+// Referencia compartida por Dirección y Buscar intercambios. Cuenta cobertura natural
+// por puesto, incluidos los puestos secundarios, sin modificar las reglas del mercado.
+function coverageNatural25(i){
+ const roster=squad(i)
+ return Object.fromEntries([...new Set(positions)].map(r=>{
+  const count=positions.filter(v=>v===r).length,n=roster.filter(p=>natural(p,r)).length
+  return [r,{count,n,delta:n-2*count,k:n<count?0:n<2*count?1:2}]
+ }))
+}
 function diferencia25(p,r,base){
  return base?dec(posicion24(p,r)-posicion24(base,r)):null
 }
@@ -314,9 +323,10 @@ function gestion25(i){
  const deals=u.deals.filter(d=>d[0]===season()&&(d[3]===i||d[4]===i)).reverse()
  const movimientos=libres=>table('J|Jugador|Pos.|Desde|Destino|Pase',deals.filter(d=>(d[4]<0)===libres).map(([,j,k,x,y,v])=>row20(j,who(k),P()[k].pos,place20(x),place20(y),cash20(v))).join(''))
  const ofertas=rec=>[false,true].map(e=>(e?u.early:u.offers).some(o=>(rec?o.from:o.to)===i)?(e?'<h3>Anticipadas</h3>':'')+offersTable21([i],rec,e):'').join('')||'<p>Sin propuestas.</p>'
- const puestos=Object.entries(refs).map(([r,{first,second,count,t}])=>{
-  const n=squad(i).filter(p=>natural(p,r)).length
-  return [n<count?0:n<count*2?1:2,t?posicion24(t,r):0,r,first,second,n,count]
+ const coverage=coverageNatural25(i)
+ const puestos=Object.entries(refs).map(([r,{first,second,t}])=>{
+  const {n,count,k}=coverage[r]
+  return [k,t?posicion24(t,r):0,r,first,second,n,count]
  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
  const jugador=(p,r)=>who(p.k)+' · '+ovr(posicion24(p,r))
  return '<article><small>'+place20(i)+' · '+estado24(i)+'</small><h2>Saldo '+cash20(a[1])+'</h2>Plantel '+cash20(teamValue(i))+' · DT '+cash20(coachValue22(c.dt.k))+'<p>Por partido '+cash20(a[3])+' · Plantel '+cash20(a[4])+' · DT '+cash20(a[5])+'</p>'+ (windowOpen()?'Mercado abierto':'Mercado cerrado')+' · '+quotaText28(i)+' · '+(windowOpen()?u.offers:u.early).filter(o=>o.to===i).length+'/15 propuestas · '+c.ids.length+'/35 jugadores<div class="bar">'+(pro().v26?tag20('Buscar intercambios','go(41)','go'):'')+'</div></article>'+

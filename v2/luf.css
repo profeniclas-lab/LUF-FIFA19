@@ -224,3 +224,34 @@ button:disabled{opacity:.65;cursor:default}
 .tradeClub27 td{vertical-align:middle}
 .tradeClub27 td small{display:block}
 .form21 [hidden]{display:none!important}
+
+/* LUF 2.8.4: gestión de intercambios, sin alterar las propuestas. */
+.tradeTop284{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;padding:9px 12px;margin:12px 0;background:#172b40;border:1px solid #38536c;border-radius:10px;box-shadow:0 3px 12px #09132166}
+.tradeTop284 button{max-width:100%;white-space:normal}
+.tradeBalance284{display:grid;gap:3px;min-width:0;text-align:right;overflow-wrap:anywhere}
+.tradeBalance284 strong{font-size:clamp(16px,2vw,22px);font-weight:700}
+.tradeCoverage284 h2{margin:0 0 10px}
+.tradeCoverage284 p{margin:9px 0 0;font-size:12px}
+.tradeRoles284{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:7px}
+.tradeRole284{display:grid;gap:3px;align-content:start;text-align:center;padding:8px 5px;border:1px solid #42536a;border-radius:7px;background:#13263b;min-width:0}
+.tradeRole284 b{color:inherit}
+.tradeRole284 strong{font-size:19px}
+.tradeRole284 small{font-size:11px;color:inherit;letter-spacing:0}
+.tradeRole284.lack{color:#ffadad;border-color:#a45a61}
+.tradeRole284.backup{color:#ffcf79;border-color:#a88c52}
+.tradeRole284.extra{color:#72e5be;border-color:#3a8978}
+.tradeRole284.enough{color:#c6d6e5}
+.tradeGrid284{--trade-name:clamp(112px,23vw,194px);--trade-ovr:68px;isolation:isolate;overflow:auto;max-width:100%;overscroll-behavior-x:contain;scroll-padding-left:calc(var(--trade-name) + var(--trade-ovr))}
+.tradeGrid284 table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.tradeGrid284 th{position:sticky;top:0;background:#203652;z-index:3}
+.tradeGrid284 tr>:nth-child(-n+2){position:sticky;white-space:normal;overflow-wrap:anywhere;background:#192e48;z-index:2}
+.tradeGrid284 tr>:first-child{left:0;width:var(--trade-name);min-width:var(--trade-name);max-width:var(--trade-name);text-align:left}
+.tradeGrid284 tr>:nth-child(2){left:var(--trade-name);width:var(--trade-ovr);min-width:var(--trade-ovr);max-width:var(--trade-ovr);box-shadow:3px 0 6px #07132266}
+.tradeGrid284 tr>th:nth-child(-n+2){background:#203652;z-index:4}
+.tradeGrid284 td:first-child .club{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.tradeGrid284 tbody tr:hover>td{background:#24425e}
+@media(max-width:650px){
+ .tradeBalance284{text-align:left}
+ .tradeGrid284{--trade-name:clamp(98px,31vw,140px);--trade-ovr:58px;font-size:12px}
+ .tradeGrid284 :is(td,th){padding-inline:6px}
+}

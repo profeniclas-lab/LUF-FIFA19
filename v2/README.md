@@ -1,4 +1,4 @@
-# LUF 2.8.3 · Liga Universal de Fútbol
+# LUF 2.8.4 · Liga Universal de Fútbol
 
 [Abrir la aplicación](https://profeniclas-lab.github.io/LUF-FIFA19/v2/) · [Acceder a LUF 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
@@ -294,3 +294,7 @@ Consulta el desglose de las probabilidades al cotizar un jugador o intercambio. 
 * Precontratos: desde J60, último año, hasta cuatro por club y temporada. Prima 20–40 % y contrato 5 % por año (1–3 años); sin pase, se cobra al incorporarse. La firma impide renovaciones y transferencias ordinarias, reserva plaza, cupo de primera ventana y, si vence más tarde, cupo de llegada. Si el contrato vence antes de cerrar la temporada, permanece hasta el inicio siguiente; si vence en una ventana posterior de la siguiente temporada, llega al vencimiento real. No se rescinde anticipadamente. En caso de incumplimiento de saldo, cupo o cobertura reglamentaria no se ejecuta. Los clubes automáticos pueden proponer ofertas; el jugador procesa su respuesta al avanzar una instancia. Se mantiene el límite independiente de 4 compras/libres y 4 intercambios.
 * DT: tablas de resultado por diferencia de global permanente visibles en el panel de entrenadores, 55–100, penales como empate; Favoritos 50 % sin rachas. Bonos y sanciones por rachas a los umbrales de 3/5 y premios deportivos por competición. Una derrota normal ante rival ≥20 superior no aumenta presión ni racha negativa. Desempleo: 30 días de gracia, luego −0,50 cada otros 30, máximo −5; al migrar se mantiene el valor vigente de los libres (mínimo 55). El valor económico sigue la fórmula existente. Se mantienen tarifas y umbrales de despido anteriores.
 * No se reinicia la partida ni se modifican resultados, finanzas o plantillas anteriores, salvo el mínimo de global de los entrenadores. El estado de los nuevos sistemas se valida al cargar.
+
+### 2.8.4 · Mejoras de intercambios
+
+La pantalla muestra el saldo de tu club y un resumen de cobertura natural de cada puesto (titulares y relevos), con déficit o excedente frente al mismo objetivo de Dirección. Las posiciones secundarias pueden aparecer en varias coberturas; un excedente no implica que una salida sea reglamentariamente posible. El botón de regreso conserva el club seleccionado. Cada tabla de candidatos fija Jugador y Global durante el desplazamiento horizontal. No se modifica el motor de ofertas ni la partida.

@@ -1,8 +1,8 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.8.3](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.8.4](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.8.3. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.8.4. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
 ## Versión 2.5.1
 
@@ -238,3 +238,7 @@ El mercado pondera el interés del jugador: titularidad 35 %, global relativo 25
 ## LUF 2.8 · Fase 2 (2.8.3)
 
 Vestuario, cohesión, precontratos y evolución de entrenadores. Se incorpora la satisfacción independiente del ánimo y se analiza la participación reciente según jerarquía. La cohesión modifica únicamente el global efectivo. Desde J60 se permiten precontratos (máximo cuatro por temporada), con plaza y cupo de compra/libres reservados, respetando el vencimiento original. Los entrenadores tienen global mínimo 55, evolución por resultados, rachas y títulos, y devaluación limitada durante el desempleo. Los datos de la partida anterior se migran sin reiniciarla ni reconstruir resultados históricos. [Reglas operativas](v2/README.md).
+
+## LUF 2.8.4 · Intercambios
+
+Acceso directo de Buscar intercambios a Dirección del mismo club, saldo visible, cobertura natural compartida con Dirección y columnas Jugador y Global fijas en las tablas de candidatos. No cambia las reglas ni el guardado.

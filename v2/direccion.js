@@ -222,6 +222,20 @@ function exchangeCandidates27(to,q,role,mode='either'){
  return matches.sort((a,b)=>Number(b.want&&b.excess)-Number(a.want&&a.excess)||Number(!!b.candidates.length)-Number(!!a.candidates.length)||b.over-a.over||
   (b.candidates[0]?.p.o||0)-(a.candidates[0]?.p.o||0)||a.i-b.i)
 }
+function tradeOverview284(i){
+ const balance=C(i).cash
+ const list=Object.entries(coverageNatural25(i)).map(([r,{n,count,delta,k}])=>{
+  const status=k===0?'Falta titular':k===1?'Falta relevo':delta>0?'Excedente':'Cubierto'
+  const tone=k===0?'lack':k===1?'backup':delta>0?'extra':'enough'
+  return '<div class="tradeRole284 '+tone+'" data-role="'+r+'"><b>'+r+'</b><strong>'+ (delta>0?'+':'')+delta+'</strong><small>'+status+' · '+n+'/'+(2*count)+'</small></div>'
+ }).join('')
+ return '<div class="tradeTop284"><button class="clubReturn20" onclick="go(30)">← Volver a Dirección del club</button><div class="tradeBalance284"><small>'+place20(i)+' · Saldo disponible</small><strong class="'+(balance<0?'loss':balance>0?'profit20':'')+'">'+cash20(balance)+'</strong></div></div>'+
+ '<article class="tradeCoverage284"><h2>Cobertura natural de posiciones</h2><div class="tradeRoles284">'+list+'</div><p>Objetivo: titulares y un relevo natural por plaza. Los números indican jugadores faltantes (−) o sobrantes (+) respecto de ese objetivo. Igual que en Dirección, un jugador con posiciones secundarias puede cubrir más de un puesto; los excedentes no garantizan que sea transferible.</p></article>'
+}
+function tradeTable284(j,rows){
+ const head='Jugador|Global|Valor|Contrato vigente|Diferencia de valores|Club rival / tu club|Jugador recibido / ofrecido|Acciones'
+ return '<section class="tradeGrid284" tabindex="0" aria-label="Jugadores candidatos de '+place20(j)+'"><table><thead><tr>'+head.split('|').map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></section>'
+}
 function tradeFinder27(i){
  const roster=squad(i).filter(p=>fifaCompatible28(p.k)&&!p.moved&&p.sale23!==-1).sort((a,b)=>b.o-a.o||a.k-b.k)
  if(!roster.some(p=>p.k===tradePlayer27))tradePlayer27=null
@@ -232,8 +246,9 @@ function tradeFinder27(i){
   roster.map(p=>op20(p.k,playerName(p.k)+' · '+p.pos+' · '+ovr(p.o)+' · '+cash20(p.v),p.k===tradePlayer27)).join('')+'</select></label>'+
   '<label>Puesto que busco<select aria-label="Puesto que busco" onchange="tradeRole27=this.value;tradePage27=0;render()">'+roles26.map(r=>op20(r,r,tradeRole27===r)).join('')+'</select></label>'+
   '<label>Coincidencia<select aria-label="Coincidencia de intercambio" onchange="tradeMode27=this.value;tradePage27=0;render()">'+Object.entries(tradeModes27).map(([v,n])=>op20(v,n,tradeMode27===v)).join('')+'</select></label></div>'
+ const overview=tradeOverview284(i)
  const info='<article><p>'+quotaText28(i)+'</p><p>Se comparan las necesidades deportivas del club y los excedentes respecto de la cobertura de titulares y relevos naturales. Primero aparecen las coincidencias dobles. Las opciones que afectan puestos protegidos se excluyen de los candidatos.</p><p>'+(canOffer?'Mercado abierto · La propuesta requiere aprobación del otro club y de ambos jugadores.':'Planificación · Podés guardar candidatos como objetivos. Para negociar, esperá una ventana y cupos disponibles.')+'</p></article>'
- if(!q)return choices+info+'<p>Elegí el jugador que querés ofrecer.</p>'
+ if(!q)return overview+choices+info+'<p>Elegí el jugador que querés ofrecer.</p>'
  const list=exchangeCandidates27(i,q,tradeRole27,tradeMode27),pages=Math.max(1,Math.ceil(list.length/20))
  tradePage27=clamp(tradePage27,0,pages-1)
  const nav='<div class="bar pager20"><span>'+list.length+' clubes · Página '+(tradePage27+1)+' de '+pages+'</span>'+
@@ -248,7 +263,7 @@ function tradeFinder27(i){
     tag20(selected?'✓ Objetivo':'Añadir objetivo','toggleTarget27('+p.k+')',selected?'on':'')+(now?tag20('Negociar','bid20('+p.k+','+q.k+')','go'):''))
   }).join('')
   return '<article class="tradeClub27"><h3>'+club(j)+' · Global '+ovr(stats[j].o)+'</h3><p>'+esc(reason)+'</p>'+
-   (rows?table('Jugador|Global|Valor|Contrato vigente|Diferencia de valores|Club rival / tu club|Jugador recibido / ofrecido|Acciones',rows):'<p>Sin candidato elegible para el intercambio ahora. La necesidad deportiva se conserva como referencia.</p>')+'</article>'
+   (rows?tradeTable284(j,rows):'<p>Sin candidato elegible para el intercambio ahora. La necesidad deportiva se conserva como referencia.</p>')+'</article>'
  }).join('')
- return choices+info+'<article><strong>Ofrecés '+who(q.k)+'</strong> · '+q.pos+' · '+ovr(q.o)+' · '+cash20(q.v)+'<p>Contrato: '+contractText27(contractTerms27(q))+'</p></article>'+nav+cards+(list.length?'':'<p>Sin coincidencias. Probá otro jugador, puesto o tipo de coincidencia.</p>')
+ return overview+choices+info+'<article><strong>Ofrecés '+who(q.k)+'</strong> · '+q.pos+' · '+ovr(q.o)+' · '+cash20(q.v)+'<p>Contrato: '+contractText27(contractTerms27(q))+'</p></article>'+nav+cards+(list.length?'':'<p>Sin coincidencias. Probá otro jugador, puesto o tipo de coincidencia.</p>')
 }
