@@ -108,6 +108,7 @@ function gateFor(x,y,kind,d,rankings){
  return {cap,price,percent,crowd,total,receipts:[local,total-local]}
 }
 function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
+ if(pro().v210&&kind==='L'&&n===0)recordCrowd210(i,gate.percent)
  if(kind==='L'&&n===0&&!C(i).work){
   const recent=C(i).homeCrowds??=[]
   recent.push(gate.percent)
@@ -205,7 +206,7 @@ function plan22(i,plan){
  return {...plan,cost:Math.round(plan.seats*price*25*size*expansion)}
 }
 function mayBuild(i,plan){
- return !!plan&&(!pro().v26||debtSeverity26(i)<.15)&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan22(i,plan).cost
+ return !!plan&&(!pro().v210||!infraBusy210(i))&&(!pro().v26||debtSeverity26(i)<.15)&&!C(i).work&&venue(i)+plan.seats<=maxVenue&&C(i).cash>=plan22(i,plan).cost
 }
 function beginWork(i,index){
  if(!mayBuild(i,constructionPlans[index]))return false

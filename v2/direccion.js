@@ -91,9 +91,9 @@ function contractText27(terms){
  return years+' año(s) · vence '+(window===0?'Inicio':'J'+window*30)+' / T'+(next+years-1)
 }
 function bid20(k,preferredSwap=null){
- const i=focus20,p=P()[k];if(!p||!fifaCompatible28(k))return
+ const i=focus20,p=P()[k];if(!p||!fifaCompatible28(k)||pro().v210&&locked210(p))return
  const free=p.i<0,plan=mayPlan(p),[lo,hi]=feeRange(p)
- const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>(!pro().v24||!P()[k].moved)&&P()[k].sale23!==-1),preferredSwap)+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
+ const swap=free||plan?'':'<label>Intercambiar por<select id="swap"><option value="">Sin intercambio</option>'+pick20(C(i).ids.filter(k=>(!pro().v24||!P()[k].moved)&&P()[k].sale23!==-1&&(!pro().v210||!locked210(P()[k]))),preferredSwap)+'</select></label><small>Para recibir una compensación en dinero indicá un importe negativo.</small>'
  box.innerHTML='<form class="form21" id="offer21"><small>'+(plan?'PROPUESTA ANTICIPADA · J'+nextWindow():'MERCADO ABIERTO')+'</small><h2>'+esc(playerName(k))+'</h2>'+
  '<p>'+place20(p.i)+' → '+place20(i)+'<br>Valor '+cash20(p.v)+' · Saldo '+cash20(C(i).cash)+'</p>'+(pro().v26&&!free?'<p>Rol del vendedor: '+nivel24[p.rol24??0]+' · Pase mínimo estimado '+cash20(Math.round(p.v*priceRatio26(i,p,null)))+' · Podés ofertar más. Una contraoferta del vendedor y una segunda propuesta final.</p>':'')+
  (plan?'<p>La oferta se evalúa al abrir el próximo mercado. En ese momento se comprueban saldo, cupos y autorizaciones. Los importes de tu oferta quedan fijos.</p>':'')+

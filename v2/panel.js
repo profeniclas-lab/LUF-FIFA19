@@ -36,8 +36,8 @@ const average20=p=>p.apps?(p.marks/p.apps).toFixed(2):'—'
 function profile20(k,release=false){
  const p=P()[k]
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+(p.i>=0?tag20(crest(p.i)+place20(p.i),'playerClub251('+k+')','club playerClub251'):'Libre')+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
- (pro().v283&&p.i>=0?'<article><b>Satisfacción '+ovr(satisfaction283(p))+' / 100</b> · '+satLabel283(satisfaction283(p))+' · '+nivel24[p.rol24??0]+'<p>Participación: '+(usage283(p)==null?'Sin muestra':Math.round(usage283(p)*100)+' %')+' · objetivo '+Math.round(expected283[p.rol24??0]*100)+' %</p></article>':'')+(pro().v283&&preLocked283(p)?'<p><b>Precontrato firmado con '+place20(preRecords283()[p.pre283].to)+'</b></p>':'')+(pro().v283&&!preReason283(focus20,p)?tag20('Proponer precontrato','bidPre283('+k+')','go'):'')+(pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p,release):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
- (fifaCompatible28(k)&&(!pro().v283||!preLocked283(p))&&(!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
+ (pro().v283&&p.i>=0?'<article><b>Satisfacción '+ovr(satisfaction283(p))+' / 100</b> · '+satLabel283(satisfaction283(p))+' · '+nivel24[p.rol24??0]+'<p>Participación: '+(usage283(p)==null?'Sin muestra':Math.round(usage283(p)*100)+' %')+' · objetivo '+Math.round(expected283[p.rol24??0]*100)+' %</p></article>':'')+(pro().v283&&preLocked283(p)?'<p><b>Precontrato firmado con '+place20(preRecords283()[p.pre283].to)+'</b></p>':'')+(pro().v283&&!preReason283(focus20,p)?tag20('Proponer precontrato','bidPre283('+k+')','go'):'')+(pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+(pro().v210&&locked210(p)?'<p><b>'+(bankHeld210(p)?'En custodia bancaria · disponible sólo en subasta':'Jugador en garantía · salida bloqueada')+'</b></p>':'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p,release):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
+ (fifaCompatible28(k)&&(!pro().v210||!locked210(p))&&(!pro().v283||!preLocked283(p))&&(!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
  '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price,terms])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(terms?'<br>Contrato heredado · '+contractText27(terms):'')+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
  if(!box.open)box.showModal()
@@ -49,8 +49,8 @@ function track20(k){
 const order20={squad:null,search:['Global',-1],leaders:['Goles',-1]}
 const collator20=new Intl.Collator('es',{sensitivity:'base',numeric:true})
 const positions20=p=>[p.pos,...p.extra].join(' / ')
-const status20=p=>p.hurt?'Lesión · '+p.hurt+(state.year23?' días':''):Object.values(p.ban).some(Boolean)?'Suspensión '+Object.keys(p.ban).filter(t=>p.ban[t]).join('/'):(p.request?'Pide salir':'Disponible')
-const currentClub20=p=>p.i<0?'Libre':nameOf(p.i)
+const status20=p=>pro().v210&&locked210(p)?bankHeld210(p)?'Subasta bancaria':'En garantía':p.hurt?'Lesión · '+p.hurt+(state.year23?' días':''):Object.values(p.ban).some(Boolean)?'Suspensión '+Object.keys(p.ban).filter(t=>p.ban[t]).join('/'):(p.request?'Pide salir':'Disponible')
+const currentClub20=p=>pro().v210&&bankHeld210(p)?'Custodia bancaria':p.i<0?'Libre':nameOf(p.i)
 const mark20=p=>p.apps?p.marks/p.apps:null
 const nameColumn20=['Jugador',p=>playerName(p.k),p=>who(p.k)+(pro().v24?(p.moved?'<small class="profit20">Nuevo · Sin segundo pase</small>':'')+'<small>'+nivel24[p.rol24??0]+'</small>':''),1]
 const numbers20=[
@@ -326,7 +326,7 @@ async function checkFifaLinks28(input){
  finally{input.value=''}
 }
 const number20=x=>x.toLocaleString('es-AR')
-const financeTypes={indemnizacion26:'Indemnizaciones',refiCapital26:'Financiación recibida',refiPago26:'Cuotas de refinanciación',multa24:'Multa por deuda',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
+const financeTypes={creditCapital210:'Crédito con garantía recibido',creditPay210:'Cuotas de crédito deportivo',creditAuction210:'Compra en subasta bancaria',creditSurplus210:'Excedente de garantía',indemnizacion26:'Indemnizaciones',refiCapital26:'Financiación recibida',refiPago26:'Cuotas de refinanciación',multa24:'Multa por deuda',ayuda24:'Ayuda por deuda',ganancias24:'Ganancias',tax23:'Impuesto mensual',grant23:'Patrocinador comercial',medical23:'Tratamientos',tecnicos:'Entrenadores',contrato:'Contratos',multa:'Multas',principal:'Patrocinador principal',entradas:'Entradas',premio:'Premios por partido',deportivo:'Patrocinador deportivo',plantel:'Mantenimiento',obra:'Obras de estadio',entreno:'Entrenamiento',pases:'Compras y ventas',primas:'Primas de contratación',otros:'Mercado y anteriores'}
 let ledgerYear=0,ledgerFilter='',ledgerPage=0
 function exportSeats(){
  const rows=seedOrder.map(i=>[teams[i][3],nameOf(i),venue(i)].join('\t'))
@@ -342,7 +342,7 @@ async function importSeats(input){
  try{
   const changes=parseCapacityTSV(await file.text())
   const modified=Object.keys(changes).filter(k=>changes[k]!==pro().stadiums[k])
-  if(modified.some(k=>C(fifaIndex.get(k)).work))throw Error('Esperá a que termine la obra del estadio que querés actualizar.')
+  if(modified.some(k=>C(fifaIndex.get(k)).work||pro().v210&&infraBusy210(fifaIndex.get(k))))throw Error('Esperá a que termine la obra del estadio que querés actualizar.')
   if(modified.some(k=>changes[k]>maxVenue))throw Error('El aforo máximo es de 120.000.')
   if(!modified.length)return alert('Las capacidades ya coinciden.')
   if(!confirm('¿Actualizar '+modified.length+' estadios para los próximos partidos? Los resultados y las recaudaciones anteriores se conservan.'))return
@@ -384,7 +384,7 @@ function finance20(i){
  (last?'<p>Último reparto · '+number20(last[6][0])+' asistentes · '+cash20(last[3])+'</p>':'')+'</article>'
  return '<div class="money20"><div class="cards financeCards292">'+[['Saldo disponible',cash20(c.cash)],['Valor del plantel',cash20(books.values[i])],['Plantel por partido',cash20(expense)],['DT por partido',cash20(Math.round(coachValue22(c.dt.k)*.005))]].map(([k,v])=>'<div class=card><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
  (pro().v24?finanzas24(i):'')+(state.year23?taxPanel23(i):'')+(c.cash<0?'<article class=loss>Saldo negativo. Podés vender, pero no asumir nuevos gastos de pases.</article>':'')+
- '<div class="pair20">'+primary+stadium+'</div>'+editClubLink(i)+expansionCard(i)+financeLedger(i)+
+ '<div class="pair20">'+primary+stadium+'</div>'+editClubLink(i)+(pro().v210?infrastructurePanel210(i):'')+expansionCard(i)+(pro().v210?creditPanel210(i):'')+financeLedger(i)+
  '<details><summary>Estadios · Exportar o actualizar capacidades</summary><p>Descargá la tabla y editá la columna capacidad. Se admite un TSV completo o parcial con id_club_fifa y capacidad entera. La corrección se aplica a los partidos futuros sin tocar el saldo.</p>'+
  tag20('Descargar TSV','exportSeats()')+' <label>Actualizar desde TSV <input type=file accept=".tsv,text/tab-separated-values" onchange="importSeats(this)"></label></details>'+
  '<details><summary>Cómo se liquidan los partidos</summary><p>La cuota parte del 40 % cada temporada. Cada punto de global permanente ganado o perdido suma o resta un punto porcentual. Se agrega el 7 % del gasto más alto de la división. En cada torneo se cobra y se paga mantenimiento al disputar un partido. Los descansos quedan fuera y los aplazados se liquidan al resolverse.</p>'+
@@ -824,14 +824,14 @@ function orderExpansion(i,index){
 }
 function expansionCard(i){
  const c=C(i),work=c.work,cap=venue(i),automatic=managedVenue(i),last=c.homeCrowds||[]
- const status=work?'Obra en curso':cap>=maxVenue?'Aforo máximo alcanzado':'Ampliar estadio'
+ const status=pro().v210&&infraBusy210(i)&&!work?'Ampliación patrocinada en curso':work?'Obra en curso':cap>=maxVenue?'Aforo máximo alcanzado':'Ampliar estadio'
  let h='<div class="investment20"><div class="bar"><h3>'+status+'</h3><label>Gestión de obras <select onchange="setVenueMode('+i+',this.value)">'+op20('manual','Manual',!automatic)+op20('auto','Automática',automatic)+'</select></label></div>'
  if(work){
   const plan=constructionPlans[work.index]
   h+='<p>'+number20(openSeats(i))+' localidades disponibles durante las obras · '+number20(cap+plan.seats)+' al finalizar</p>'+
    '<progress aria-label="Avance de la obra" value="'+(plan.days-work.left)+'" max="'+plan.days+'"></progress>'+
    '<p>Quedan '+work.left+' de '+plan.days+(pro().v24?' días':' jornadas de Liga Universal')+'. Ya se pagaron '+cash20(work.cost??plan.cost)+'.</p>'
- }else if(cap<maxVenue){
+ }else if(cap<maxVenue&&(!pro().v210||!infraBusy210(i))){
   h+='<p>'+(pro().v24?'El precio depende de la entrada de tu división, el aforo actual y la proporción de la ampliación.':'El precio depende de división, global y aforo actual.')+' Una obra por vez · Aforo temporal del 90 % · Máximo de 120.000</p><div class="plans20">'+constructionPlans.map((plan,index)=>{
    const disabled=!mayBuild(i,plan);plan=plan22(i,plan)
    return '<button '+(disabled?'disabled':'onclick="orderExpansion('+i+','+index+')"')+'><strong>+'+number20(plan.seats)+'</strong><small>'+plan.days+(pro().v24?' días':' jornadas')+'</small><b>'+cash20(plan.cost)+'</b><small>'+(cap+plan.seats>maxVenue?'Excede 120.000':disabled?'Falta saldo':'Iniciar obra')+'</small></button>'

@@ -198,7 +198,7 @@ function candidatePrice26(i,p){
 }
 function autoMarket26(early=false){
  const u=pro(),list=early?u.early:u.offers,byRole={}
- const pool=eligiblePlayers28().filter(p=>early?mayPlan(p):p.sale23!==-1&&!p.moved&&!preLocked283(p)&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
+ const pool=eligiblePlayers28().filter(p=>early?mayPlan(p):!locked210(p)&&p.sale23!==-1&&!p.moved&&!preLocked283(p)&&(p.i<0||p.sale23===1||p.request||p.min<u.j*28||Math.random()<1-.93**(1+visibility(p))))
  const distress={}
  for(const r of roles26){byRole[r]=pool.filter(p=>natural(p,r));distress[r]=byRole[r].filter(p=>p.i>=0&&p.sale23===1&&C(p.i).cash<0)}
  const offersBy=Array.from({length:651},()=>[])
@@ -721,6 +721,7 @@ function matchPeople283(i,available,minutes,xi){
  }
 }
 function rosterMove283(i,p,arriving){
+ if(active210()&&arriving)p.joinLeague210=clock210()
  if(!active283()||i<0)return
  const h=C(i).coh283;h.moves.push(time283());h.moves=h.moves.filter(t=>time283()-t<90)
  if(arriving){
@@ -811,6 +812,7 @@ function preQuota283(i,k=-1){
 const preMin283=p=>Math.round(p.v*.2),preMax283=p=>Math.round(p.v*.4)
 function preReason283(to,p,extra=false){
  if(!active283()||!yr()||pro().j<60)return 'Desde J60 de la Liga'
+ if(locked210(p)||costlyBlocked210(to))return 'Garantía deportiva o restricción por cuotas vencidas'
  if(!p||!fifaCompatible28(p.k)||p.i<0||p.i===to||p.years!==1||p.next22>season()+1)return 'Requiere último año de contrato en otro club'
  if(preLocked283(p))return 'Ya tiene un precontrato firmado'
  if(clubPre283(to).filter(o=>o.s===season()&&['Pendiente','Firmado','Concretado'].includes(o.status)).length>=4)return 'Límite de cuatro precontratos por temporada'
@@ -839,8 +841,8 @@ function tickPre283(){
  for(const [n,o] of preRecords283().entries()){
   if(o.status!=='Pendiente')continue
   const p=P()[o.k]
-  if(o.s!==season()||p.i!==o.from||p.years!==1||preLocked283(p)||p.renew===true){unlockPre283(o,'Rechazado','Contrato o jugador no disponible');continue}
-  if(C(o.to).cash<o.bonus+o.contract||!eligible(o.to,null,p,true,true)||C(o.to).ids.length+preReservations283(o.to).length>=35||
+  if(o.s!==season()||p.i!==o.from||p.years!==1||preLocked283(p)||locked210(p)||costlyBlocked210(o.to)||p.renew===true){unlockPre283(o,'Rechazado','Contrato o jugador no disponible');continue}
+  if(C(o.to).cash<o.bonus+o.contract||active210()&&openCredits210(o.from).length&&!eligible(o.from,p,null,true,true)||!eligible(o.to,null,p,true,true)||C(o.to).ids.length+preReservations283(o.to).length>=35||
    p.pos==='POR'&&squad(o.to).filter(a=>a.pos==='POR').length+preReservations283(o.to).filter(a=>P()[a.k].pos==='POR').length>=3){
    unlockPre283(o,'Rechazado','Saldo o plaza insuficiente');continue
   }
@@ -911,4 +913,328 @@ function bidPre283(k){
   $('preQuote283').innerHTML='<p>Al incorporarse: '+cash20(bonus+annualFee22(p.v,years))+' · Pase 0</p><p>Interés del jugador: '+esc(assessmentText282(playerAssessment282(i,p,{bonus,years,freeTerms:true}),playerWeights282))+'</p>'}
  form.oninput=quote;form.onsubmit=e=>{e.preventDefault();if(!offerPre283(i,k,+$('preBonus283').value,+$('preYears283').value))return alert('Revisá condiciones, saldo y cupos.');box.close();change20()}
  quote();if(!box.open)box.showModal()
+}
+
+// LUF 2.10 · Infraestructura y garantía deportiva. Registro prospectivo,
+// independiente del dinero de patrocinio, las multas y las refinanciaciones.
+const infraRules210=[null,[20000,5000],[17500,5000],[15000,2500],[15000,2500],[12500,2500],[12500,2500],[10000,2500],[10000,2500],[7500,2500],[7500,2500],[5000,2500],[5000,2500]]
+const creditRates210={10:3,20:5,30:8,50:12,75:18,100:25}
+const creditAge210=a=>a<=21?.75:a<=25?.80:a<=29?.70:a<=32?.55:a<=35?.40:0
+const clock210=()=> (season()-1)*102+pro().j
+const active210=()=>!!pro()?.v210
+const credits210=i=>(C(i).credit210||[]).map(n=>pro().v210.loans[n])
+const openCredits210=i=>credits210(i).filter(a=>a.status==='Activo')
+const pledged210=p=>!!(p&&active210()&&p.credit210!=null&&pro().v210.loans[p.credit210]?.status==='Activo')
+const bankHeld210=p=>!!(p&&active210()&&p.credit210!=null&&pro().v210.loans[p.credit210]?.status==='Subasta')
+const locked210=p=>pledged210(p)||bankHeld210(p)
+const costlyBlocked210=i=>active210()&&openCredits210(i).some(a=>a.missed>=3)
+const infraBusy210=i=>!!C(i).infra210?.work
+function freshMerit210(i){return {s:season(),expected:C(i).board26?.rank??rank(div(i)).indexOf(i)+1,upsets:0,run:0,unbeaten:false,cup:0,crowds:0,homes:0}}
+function ensure210(){
+ if(!active26())return
+ const u=pro()
+ if(u.v210)return
+ u.v210={since:[season(),yr()?.day||0,u.j],loans:[],lastLeague:clock210()}
+ for(const i of ids){C(i).infra210={merit:freshMerit210(i),history:[]};C(i).credit210=[]}
+}
+function startInfrastructure210(){
+ if(!active210())return
+ for(const i of ids){const h=C(i).infra210;if(h.merit.s!==season()||pro().j===0&&!h.merit.homes&&!h.merit.run&&!h.merit.upsets)h.merit=freshMerit210(i)}
+}
+function recordMerit210(e,type){
+ if(!active210()||rebuilding||!['league','cup','groups','playoff','champions','alt','altko'].includes(type))return
+ for(const [i,f,a,gap] of [[e.x,e.r[0],e.r[1],e.delta],[e.y,e.r[1],e.r[0],-e.delta]]){
+  const m=C(i).infra210.merit
+  if(f>a&&gap>=10)m.upsets+=gap>=20?20:10
+  m.run=f>=a?m.run+1:0;if(m.run>=10)m.unbeaten=true
+  if(type==='cup')m.cup=Math.max(m.cup,({6:50,7:75,8:100,9:100})[dates[e.t]?.c]||0)
+ }
+}
+function recordCrowd210(i,percent){
+ if(!active210()||rebuilding)return
+ const m=C(i).infra210.merit;m.crowds+=percent;m.homes++
+}
+function merit210(i,final=false){
+ const m=C(i).infra210.merit,d=div(i),r=final?rank(d):[],pos=final?r.indexOf(i)+1:999
+ const league=Math.max(pos===1?100:0,d>1&&pos<=20?70:0,pos<=5?80:0,m.expected-pos>=10?50:m.expected-pos>=5?25:0,d<13&&m.expected>r.length-20&&pos<=r.length-20?40:0)
+ const cash=C(i).cash,afterTax=cash-Math.round(Math.max(0,cash-(C(i).inicial24??cash))*.2)
+ const noDebt=afterTax>=0&&!(C(i).refi26?.left>0)&&!openCredits210(i).length
+ return {league:final?league:0,cup:m.cup,upsets:m.upsets,run:m.unbeaten?25:0,debt:final&&noDebt?20:0,crowd:m.homes&&m.crowds/m.homes>90?30:0}
+}
+function infrastructureQuote210(i){
+ const rule=infraRules210[div(i)-1],c=C(i),paid=c.work?constructionPlans[c.work.index].seats:0
+ const seats=rule?Math.max(0,Math.min(rule[1],rule[0]-venue(i)-paid)):0
+ return {seats,cap:rule?.[0]||0,duration:rule?.[1]===5000?30:15}
+}
+function closeInfrastructure210(){
+ if(!active210())return
+ for(const i of ids){
+  const h=C(i).infra210,points=merit210(i,true),total=sum(Object.values(points)),q=infrastructureQuote210(i)
+  if(h.history.some(v=>v.s===season()))continue
+  const record={s:season(),division:div(i),points,total,seats:0,status:'Sin premio'}
+  h.history.push(record)
+  if(total>=100&&q.seats>0&&!h.work){
+   record.seats=q.seats;record.status='Adjudicada'
+   h.work={s:season(),seats:q.seats,left:q.duration,duration:q.duration,cap:q.cap}
+   note20(nameOf(i)+' recibe una ampliación patrocinada de '+q.seats+' localidades.')
+   if(fav(i)||pro().mis24.includes(i))titular25(nameOf(i)+' obtiene una ampliación patrocinada de '+q.seats+' localidades')
+  }
+ }
+}
+function progressInfrastructure210(){
+ for(const i of ids){
+  const h=C(i).infra210,w=h.work
+  if(!w||C(i).work)continue
+  if(--w.left>0)continue
+  const seats=Math.max(0,Math.min(w.seats,w.cap-venue(i)))
+  pro().stadiums[teams[i][3]]+=seats
+  const record=h.history.find(a=>a.s===w.s);record.status='Terminada';record.seats=seats
+  delete h.work
+  note20(nameOf(i)+' inaugura '+seats+' localidades financiadas por su patrocinador.')
+  if(fav(i)||pro().mis24.includes(i))titular25(nameOf(i)+' inaugura su ampliación patrocinada')
+ }
+}
+
+function covered210(roster){
+ return roster.length>=18&&roster.filter(p=>p.pos==='POR').length>=2&&roles26.every(r=>roster.filter(p=>natural(p,r)).length>=(r==='DFC'||r==='MC'?2:1))
+}
+function protectedRoster210(i,roster){
+ return !active210()||!openCredits210(i).length||covered210(roster.filter(p=>!pledged210(p)&&!(pro().v283&&preLocked283(p))))
+}
+function creditRisk210(i){
+ const c=C(i),severity=debtSeverity26(i),ratio=c.cash/Math.max(1,teamValue(i))
+ return severity>=.30?['Crítica',.40]:severity>=.15?['Delicada',.60]:severity>0||ratio<.025?['Regular',.75]:ratio<.15?['Buena',.90]:['Excelente',1]
+}
+function creditExpiry210(p){return ((p.next22??season()+1)+p.years-2)*102+(p.window22||0)*30}
+function creditTenure210(p){
+ if(p.joinLeague210!=null)return clock210()-p.joinLeague210
+ const last=pro().deals.findLast(d=>d[2]===p.k&&d[4]===p.i)
+ return last?clock210()-((last[0]-1)*102+last[1]):clock210()
+}
+function principalLeft210(a){
+ return Math.ceil(a.principal*a.left/a.total)
+}
+function creditQuote210(i,p,term){
+ const c=C(i),loans=openCredits210(i),rate=creditRates210[term],risk=creditRisk210(i),value=teamValue(i)
+ const cap=Math.max(0,Math.floor(Math.min((p?.v||0)*creditAge210(p?.age??99)*risk[1],value*.25-sum(loans.map(principalLeft210)))))
+ let reason=''
+ if(!p||p.i!==i||!fifaCompatible28(p.k))reason='Jugador ajeno al plantel'
+ else if(!rate)reason='Plazo no disponible'
+ else if(!creditAge210(p.age))reason='Edad no admitida'
+ else if(locked210(p)||preLocked283(p))reason='Jugador comprometido'
+ else if(loans.length>=2)reason='Máximo de dos créditos'
+ else if(loans.some(a=>a.due>0))reason='Regularizá las cuotas vencidas primero'
+ else if(credits210(i).some(a=>a.executed!=null&&clock210()-a.executed<102))reason='Ejecución de garantía durante las últimas 102 jornadas'
+ else if(creditTenure210(p)<10)reason='Requiere diez jornadas en el club'
+ else if(!p.years||creditExpiry210(p)<=clock210()+Number(term))reason='Contrato vence antes o al finalizar el crédito'
+ else if(!covered210(squad(i).filter(q=>q!==p&&!pledged210(q)&&!(pro().v283&&preLocked283(q)))))reason='No conservaría 18 jugadores y cobertura indispensable'
+ else if((pro().v26.release||[]).some(a=>a[0]===p.k)||preRecords283().some(o=>o.k===p.k&&o.status==='Pendiente'))reason='Tiene una salida pendiente'
+ else if(cap<1)reason='Límite del 25 % del plantel'
+ return {cap,rate,risk:risk[0],reason}
+}
+function requestCredit210(i,k,principal,term){
+ if(!active210())return false
+ const p=P()[k],q=creditQuote210(i,p,term)
+ if(q.reason||!Number.isSafeInteger(principal)||principal<1||principal>q.cap)return false
+ const total=principal+Math.round(principal*q.rate/100)
+ const a={i,k,principal,value:p.v,term,rate:q.rate,total,left:total,due:0,scheduled:0,paid:0,missed:0,start:clock210(),status:'Activo',risk:q.risk}
+ const n=pro().v210.loans.push(a)-1;C(i).credit210.push(n);p.credit210=n
+ money(i,principal,'Crédito con garantía · '+playerName(k),pro().j,'creditCapital210')
+ note20(nameOf(i)+' recibe financiación con garantía de '+playerName(k)+'.')
+ return true
+}
+function payCredit210(a,amount){
+ if(a?.status!=='Activo'||!Number.isSafeInteger(amount)||amount<=0||amount>a.left||C(a.i).cash<amount)return false
+ money(a.i,-amount,'Cuota de crédito · '+playerName(a.k),pro().j,'creditPay210')
+ a.left-=amount;a.paid+=amount;a.due=Math.max(0,a.due-amount)
+ if(!a.due)a.missed=0
+ if(!a.left){a.status='Cancelado';a.ended=clock210();delete P()[a.k].credit210;note20(nameOf(a.i)+' cancela el crédito de '+playerName(a.k)+'.')}
+ return true
+}
+function executeCredit210(a){
+ const p=P()[a.k],old=teamStrength(a.i)
+ if(p.i!==a.i||!covered210(squad(a.i).filter(q=>q!==p&&!pledged210(q))))throw Error('Garantía deportiva sin cobertura')
+ a.status='Subasta';a.executed=clock210();a.windows=[];a.bids=[];a.recovery=0
+ // La ejecución transfiere el jugador a custodia, no a otro club.
+ discard(p,true,true);p.moved=false;p.credit210=pro().v210.loans.indexOf(a)
+ updateStrength(a.i,old);jerarquia24(a.i)
+ note20(nameOf(a.i)+' pierde a '+playerName(a.k)+' por ejecución de garantía.')
+ titular25(nameOf(a.i)+' pierde a '+playerName(a.k)+' por impago del crédito deportivo')
+}
+function loanTick210(a){
+ if(a.status!=='Activo'||clock210()<=a.start)return
+ const elapsed=Math.min(a.term,clock210()-a.start),target=Math.floor(a.total*elapsed/a.term)
+ a.due=Math.min(a.left,Math.max(0,target-a.paid));a.scheduled=target
+ if(a.due>0&&C(a.i).cash>0)payCredit210(a,Math.min(a.due,C(a.i).cash))
+ if(a.status!=='Activo')return
+ if(a.due>0){
+  a.missed++;if(a.missed>=5)executeCredit210(a)
+  else if(fav(a.i)||pro().mis24.includes(a.i))note20(nameOf(a.i)+' · Crédito: '+a.missed+' cuota(s) impagas'+(a.missed===4?' · último aviso':a.missed===3?' · incorporaciones onerosas bloqueadas':''))
+ }else a.missed=0
+}
+const bankWindow210=()=>season()*4+Math.floor(pro().j/30)
+const bankMinimum210=a=>Math.max(1,Math.ceil(P()[a.k].v*((a.windows.length>=2||a.windows.length===1&&windowOpen()&&!a.windows.includes(bankWindow210()))?.50:.70)))
+function bankEligible210(a,i,price,bonus,years){
+ const p=P()[a.k]
+ return a.status==='Subasta'&&bankHeld210(p)&&i!==a.i&&!costlyBlocked210(i)&&Number.isSafeInteger(price)&&price>=bankMinimum210(a)&&[1,2,3].includes(years)&&Number.isSafeInteger(bonus)&&bonus>=fee(p)&&bonus<=fee(p,40)&&C(i).cash>=price+bonus+annualFee22(p.v,years)&&eligible(i,null,p,false,false,true)
+}
+function bankBid210(n,i,price,bonus,years){
+ const a=pro().v210.loans[n]
+ if(!windowOpen()||!a||!bankEligible210(a,i,price,bonus,years)||a.bids.some(b=>b.i===i&&b.status==='Pendiente'))return false
+ a.bids.push({i,price,bonus,years,status:'Pendiente',window:bankWindow210()});return true
+}
+function bankSale210(a,b){
+ const p=P()[a.k],i=b.i,old=teamStrength(i),contract=annualFee22(p.v,b.years),recovery=Math.floor(b.price*.95),surplus=Math.max(0,recovery-a.left)
+ if(!bankEligible210(a,i,b.price,b.bonus,b.years))return false
+ if(!accepts282(playerAssessment282(i,p,{bonus:b.bonus,years:b.years}).chance))return false
+ const reward=signingReward27(i,p)
+ a.status='Vendido';a.ended=clock210();a.recovery=Math.min(a.left,recovery);a.commission=b.price-recovery;a.surplus=surplus;a.shortfall=Math.max(0,a.left-recovery);a.left=0;a.due=0;a.buyer=i;a.sale=b.price
+ delete p.credit210;llegada24(p,i,null);addFree22(p,i);p.years=b.years;p.window22=Math.floor(pro().j/30);p.moved=true;p.request=false;p.idleGames22=0;p.joinLeague210=clock210()
+ delete p.sale23;delete p.renew;delete p.review22;delete p.yearsWanted22
+ C(i).buy++;C(i).targets=C(i).targets.filter(k=>k!==p.k);rosterMove283(i,p,true)
+ money(i,-b.price,'Subasta bancaria · '+playerName(p.k),pro().j,'creditAuction210')
+ money(i,-b.bonus,'Prima · '+playerName(p.k),pro().j,'primas')
+ money(i,-contract,'Contrato · '+playerName(p.k),pro().j,'contrato')
+ if(surplus)money(a.i,surplus,'Excedente subasta · '+playerName(p.k),pro().j,'creditSurplus210')
+ pro().deals.push([season(),pro().j,p.k,-1,i,b.price,b.bonus,p.v])
+ updateStrength(i,old);jerarquia24(i);if(reward)sports22(i,reward,'Patrocinio · Incorporación destacada · '+playerName(p.k),pro().j)
+ headline26(p,'Mercado','se incorpora por subasta bancaria a '+nameOf(i),10,i)
+ b.status='Aceptada';for(const o of a.bids)if(o!==b&&o.status==='Pendiente')o.status='Rechazada'
+ return true
+}
+function bankTick210(wasOpen){
+ if(!wasOpen)return
+ const win=bankWindow210(),closing=[4,34,64,94].includes(pro().j)
+ for(const a of pro().v210.loans){
+  if(a.status!=='Subasta'||a.executed===clock210())continue
+  if(!a.windows.includes(win)){a.windows.push(win);if(a.windows.length>2)throw Error('Ventanas de subasta inválidas')}
+  const p=P()[a.k],price=bankMinimum210(a),bonus=fee(p),years=1
+  // Una ronda de ofertas IA por ventana, junto a las ofertas manuales.
+  if(a.aiWindow!==win){
+   a.aiWindow=win
+   const pool=ids.filter(i=>C(i).auto&&!pro().mis24.includes(i)&&bankEligible210(a,i,price,bonus,years)&&p.o>=stats[i].o-4).map(i=>[i,playerAssessment282(i,p,{bonus,years}).chance]).filter(x=>x[1]>=70).sort((x,y)=>y[1]-x[1])
+   for(const [i] of pool.slice(0,5))a.bids.push({i,price,bonus,years,status:'Pendiente',window:win})
+  }
+  for(const b of a.bids.filter(b=>b.status==='Pendiente').sort((x,y)=>y.price-x.price||y.bonus-x.bonus)){
+   if(bankSale210(a,b))break
+   b.status='Rechazada'
+  }
+  if(a.status==='Subasta'&&closing&&a.windows.length===2){
+   a.status='Liberado';a.ended=clock210();a.shortfall=a.left;a.left=0;a.due=0;delete p.credit210
+   note20(playerName(p.k)+' queda libre tras dos ventanas de subasta bancaria.')
+  }
+ }
+}
+function autoCredit210(){
+ if(pro().j%10!==0)return
+ for(const i of ids){
+  const c=C(i)
+  if(!c.auto||pro().mis24.includes(i)||c.cash>=0||openCredits210(i).length||debtSeverity26(i)>=.15)continue
+  const expenses=Math.round(teamValue(i)*.005),principal=Math.min(Math.ceil(-c.cash+expenses),expenses*5)
+  if(principal<=0)continue
+  // Sólo un crédito prudente para un déficit transitorio; nunca refinanciar en cadena.
+  if(credits210(i).some(a=>clock210()-a.start<102))continue
+  const candidates=squad(i).filter(p=>!locked210(p)&&p.age<=35&&p.v>=principal&&creditExpiry210(p)>clock210()+30).sort((a,b)=>(a.rol24??0)-(b.rol24??0)||a.v-b.v)
+  for(const p of candidates){
+   const q=creditQuote210(i,p,30)
+   if(!q.reason&&q.cap>=principal&&principal*1.08/30<=expenses*.15&&principal>-c.cash){requestCredit210(i,p.k,principal,30);break}
+  }
+ }
+}
+function leagueFinance210(){
+ if(!active210()||rebuilding||clock210()<=pro().v210.lastLeague)return false
+ pro().v210.lastLeague=clock210()
+ progressInfrastructure210()
+ for(const a of pro().v210.loans)loanTick210(a)
+ autoCredit210()
+ return true
+}
+function validate210(){
+ if(!active210())return
+ const u=pro().v210,seen=new Set()
+ if(!Array.isArray(u.loans)||!Array.isArray(u.since)||!Number.isSafeInteger(u.lastLeague)||u.lastLeague>clock210())throw Error('Registro 2.10 inválido')
+ for(const i of ids){
+  const c=C(i),h=c.infra210
+  if(!h?.merit||!Array.isArray(h.history)||!Array.isArray(c.credit210)||h.merit.s!==season()&&!(state.setup23&&h.merit.s===season()-1))throw Error('Infraestructura 2.10 inválida')
+  if(h.work&&(!Number.isInteger(h.work.left)||h.work.left<1||h.work.left>h.work.duration||h.work.seats<1||h.work.seats+venue(i)+(c.work?constructionPlans[c.work.index].seats:0)>h.work.cap))throw Error('Obra patrocinada inválida')
+  if(openCredits210(i).length>2||!protectedRoster210(i,squad(i)))throw Error('Cobertura de garantía inválida')
+  for(const n of c.credit210){if(seen.has(n)||u.loans[n]?.i!==i)throw Error('Crédito duplicado');seen.add(n)}
+ }
+ if(seen.size!==u.loans.length)throw Error('Crédito sin club')
+ for(const [n,a] of u.loans.entries()){
+  const p=P()[a.k]
+  if(!p||!creditRates210[a.term]||!['Activo','Cancelado','Subasta','Vendido','Liberado'].includes(a.status)||![a.principal,a.total,a.left,a.due,a.paid,a.missed].every(v=>Number.isSafeInteger(v)&&v>=0)||a.due>a.left||a.left>a.total)throw Error('Saldo de crédito inválido')
+  if(a.status==='Activo'&&(p.i!==a.i||p.credit210!==n||a.paid+a.left!==a.total||a.missed>4)||a.status==='Subasta'&&(p.i!==-1||p.credit210!==n||!Array.isArray(a.windows)||a.windows.length>2||!Array.isArray(a.bids)))throw Error('Custodia de garantía inválida')
+ }
+ for(const p of P())if(p.credit210!=null&&(!locked210(p)||u.loans[p.credit210].k!==p.k))throw Error('Garantía duplicada o huérfana')
+}
+function qBlocked210(o){return o.swap!=null&&costlyBlocked210(o.from)&&sellerNet(o)<0}
+function infrastructurePanel210(i){
+ if(!active210())return ''
+ const h=C(i).infra210,m=h.merit,q=infrastructureQuote210(i),points=merit210(i),total=sum(Object.values(points)),w=h.work
+ const extra=w?Math.round(w.seats*(m.homes?m.crowds/m.homes:70)/100)*ticketRates[div(i)-1]:0
+ return '<section class="investment20 development210"><h3>Ampliación patrocinada</h3>'+
+ (w?'<p><b>+'+number20(w.seats)+' localidades · '+(C(i).work?'En espera de la obra existente':'Obra financiada por el patrocinador')+'</b></p><progress value="'+(w.duration-w.left)+'" max="'+w.duration+'" aria-label="Avance de ampliación patrocinada"></progress><p>Restan '+w.left+' jornadas de Liga · Aforo actual '+number20(venue(i))+' · Recaudación local adicional estimada '+cash20(extra)+'</p>':q.seats?'<p>Objetivo: <b>'+total+' / 100 puntos</b> · Premio: '+number20(q.seats)+' localidades · Límite del programa: '+number20(q.cap)+'</p><progress value="'+Math.min(total,100)+'" max="100" aria-label="Mérito del patrocinador"></progress>':'<p>El estadio o la división no cumple las condiciones actuales del programa.</p>')+
+ '<p>Victorias ante superiores '+points.upsets+' · Copa '+points.cup+' · Invicto '+points.run+' · Ocupación '+points.crowd+'</p><p>Ocupación registrada: '+(m.homes?number20(dec(m.crowds/m.homes))+' % ('+m.homes+' localías)':'Sin partidos registrados')+' · Los méritos de clasificación y deuda se evalúan al cierre de temporada.</p>'+
+ '<details><summary>Objetivos e historial</summary><p>Campeón 100 · Top 5 80 · Ascenso 70 · Superar previsión por 10/5 puestos 50/25 · Evitar descenso previsto 40 (sólo el mayor). Copa: octavos 50, cuartos 75, semifinal 100. Vencer a un club de +10/+20 global: 10/20. Diez invicto: 25 una vez. Sin deuda: 20. Ocupación superior al 90 %: 30. Se entrega como máximo un premio por temporada, sin movimiento de dinero.</p>'+
+ table('Temporada|División|Puntos|Localidades|Estado',h.history.slice().reverse().map(a=>row20(a.s,a.division,a.total,number20(a.seats),esc(a.status))).join(''))+'</details></section>'
+}
+function creditPlayerOptions210(i,term){
+ return squad(i).slice().sort((a,b)=>b.v-a.v).map(p=>{
+  const q=creditQuote210(i,p,term)
+  return '<option value="'+p.k+'" '+(q.reason?'disabled':'')+'>'+esc(playerName(p.k))+' · '+p.age+' años · '+(q.reason?q.reason:cash20(q.cap))+'</option>'
+ }).join('')
+}
+let creditTermUI210=30,creditPlayerUI210=null
+function creditPanel210(i){
+ if(!active210())return ''
+ const c=C(i),risk=creditRisk210(i),loans=credits210(i),term=creditTermUI210
+ const candidate=P()[creditPlayerUI210],p=candidate?.i===i&&!creditQuote210(i,candidate,term).reason?candidate:squad(i).find(p=>!creditQuote210(i,p,term).reason)
+ const q=p?creditQuote210(i,p,term):null
+ return '<section class="investment20 development210"><h3>Crédito con garantía deportiva</h3><p>Riesgo: <b>'+risk[0]+'</b> · Cupos: '+openCredits210(i).length+'/2 · Capital pendiente estimado: '+cash20(sum(openCredits210(i).map(principalLeft210)))+' · Límite de cartera: '+cash20(Math.floor(teamValue(i)*.25))+'</p>'+
+ (costlyBlocked210(i)?'<p class="loss">Incorporaciones onerosas y precontratos bloqueados por cuotas vencidas.</p>':'')+
+ '<div class="bar"><label>Plazo <select aria-label="Plazo del crédito" onchange="creditTermUI210=+this.value;render()">'+Object.entries(creditRates210).map(([t,r])=>op20(t,t+' jornadas · '+r+' %',+t===term)).join('')+'</select></label><label>Garantía <select aria-label="Jugador en garantía" onchange="creditPlayerUI210=+this.value;render()"><option value="">Elegir jugador</option>'+creditPlayerOptions210(i,term).replace('value="'+p?.k+'"','value="'+p?.k+'" selected')+'</select></label></div>'+
+ (q?'<p>Valor de referencia '+cash20(p.v)+' · Máximo disponible '+cash20(q.cap)+'</p><div class="bar"><label>Capital <input id="creditAmount210" type="number" min="1" max="'+q.cap+'" step="1" value="'+q.cap+'" oninput="creditPreview210('+term+')"></label><span id="creditPreview210">'+creditTotalText210(q.cap,term)+'</span>'+tag20('Solicitar crédito','confirmCredit210('+i+','+p.k+','+term+')','go')+'</div>':'<p>No hay un jugador que cumpla las condiciones para este plazo.</p>')+
+ '<p>El contrato y el jugador permanecen en el club. No se permiten pases ni rescisión mientras sea garantía. Interés simple, cobro al cierre de liga y ejecución al quinto impago consecutivo.</p>'+
+ (loans.length?'<div class="creditHistory210">'+loans.slice().reverse().map(a=>{
+  const n=pro().v210.loans.indexOf(a)
+  return '<article><b>'+who(a.k)+' · '+esc(a.status)+'</b><p>Capital '+cash20(a.principal)+' · '+a.term+' jornadas · '+a.rate+' % · Total '+cash20(a.total)+'</p><p>Pendiente '+cash20(a.left)+' · Vencido '+cash20(a.due)+' · Impagos '+a.missed+'/5'+(a.executed!=null?' · Garantía ejecutada':'')+'</p>'+
+  (a.status==='Activo'?tag20('Amortizar','manualPayCredit210('+n+')')+(a.due?tag20('Regularizar vencido','manualPayCredit210('+n+',true)'):''):a.status==='Vendido'||a.status==='Liberado'?'<p>Recuperado '+cash20(a.recovery||0)+' · Excedente '+cash20(a.surplus||0)+' · Pérdida asumida por el banco '+cash20(a.shortfall||0)+'</p>':'')+'</article>'
+ }).join('')+'</div>':'')+bankPanel210(i)+'</section>'
+}
+function creditTotalText210(amount,term){
+ if(!Number.isSafeInteger(amount)||amount<1)return 'Ingresá un capital válido'
+ const total=amount+Math.round(amount*creditRates210[term]/100)
+ return 'Total '+cash20(total)+' · Cuota aprox. '+cash20(Math.ceil(total/term))
+}
+function creditPreview210(term){$('creditPreview210').textContent=creditTotalText210(+$('creditAmount210').value,term)}
+function confirmCredit210(i,k,term){
+ const amount=+$('creditAmount210').value
+ if(!confirm('¿Solicitar '+cash20(amount)+' con garantía de '+playerName(k)+'? '+creditTotalText210(amount,term)))return
+ if(!requestCredit210(i,k,amount,term))return alert('El crédito no cumple las condiciones actuales.')
+ change20()
+}
+function manualPayCredit210(n,due=false){
+ const a=pro().v210.loans[n],max=Math.min(a.left,Math.max(0,C(a.i).cash))
+ if(max<1)return alert('No hay saldo disponible.')
+ const raw=due?String(a.due):prompt('Importe a amortizar (máximo '+max+')',String(max))
+ if(raw==null)return
+ if(!payCredit210(a,Number(raw)))return alert('Importe inválido o saldo insuficiente.')
+ change20()
+}
+function bankPanel210(i){
+ if(!active210())return ''
+ const auctions=pro().v210.loans.map((a,n)=>[a,n]).filter(([a])=>a.status==='Subasta')
+ return '<details class="auction210" '+(auctions.length?'open':'')+'><summary>Subastas bancarias · '+auctions.length+' jugadores</summary><p>Precio mínimo: 70 % del valor actual en la primera ventana, 50 % en la segunda. Se aplican cupos, contrato, prima y aceptación del jugador. Las ofertas se resuelven al cierre de Liga; en caso de no venta en dos ventanas, el jugador queda libre.</p>'+
+ '<p>Club comprador: '+club(i)+' · Saldo '+cash20(C(i).cash)+'</p>'+
+ (!auctions.length?'<p>No hay garantías en subasta.</p>':table('Jugador|Global|Pos.|Mínimo|Estado',auctions.map(([a,n])=>{
+  const p=P()[a.k],minimum=bankMinimum210(a),pending=a.bids.some(b=>b.i===i&&b.status==='Pendiente')
+  return row20(who(p.k),ovr(p.o),esc(p.pos),cash20(minimum),pending?'Oferta pendiente':windowOpen()&&bankEligible210(a,i,minimum,fee(p),1)?tag20('Ofertar','manualBankBid210('+n+','+i+')'):'No disponible')
+ }).join('')))+'</details>'
+}
+function manualBankBid210(n,i){
+ const a=pro().v210.loans[n],p=P()[a.k],min=bankMinimum210(a),raw=prompt('Oferta por '+playerName(p.k)+' · mínimo '+min+' · prima '+cash20(fee(p))+' · contrato '+cash20(annualFee22(p.v)),String(min))
+ if(raw==null)return
+ if(!bankBid210(n,i,Number(raw),fee(p),1))return alert('La oferta no cumple las condiciones.')
+ change20()
 }

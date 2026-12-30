@@ -1,8 +1,8 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.9.0](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.10.0](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.9.0. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.10.0. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
 ## Versión 2.5.1
 
@@ -261,3 +261,13 @@ Acceso directo de Buscar intercambios a Dirección del mismo club, saldo visible
 ## Integración LUF-FIFA19-SYNC · Exportar para FIFA 19
 
 Desde Backup general se pueden descargar los TSV de jugadores y clubes, y los titulares fijados si existen, individualmente o en un ZIP. Exportación de solo lectura con IDs FIFA y globales permanentes sin redondear. [Contrato técnico de los archivos](LUF-FIFA19-SYNC.md).
+
+## LUF 2.10.0 · Infraestructura y financiación deportiva
+
+- **Finanzas → Ampliación patrocinada:** méritos prospectivos, evaluación al concluir la temporada y ampliación sin ingreso o gasto de caja. El límite depende de la división; una obra normal preexistente termina primero. Las obras patrocinadas duran 15/30 jornadas de Liga Universal y conservan el aforo anterior hasta su inauguración.
+- **Finanzas → Crédito con garantía deportiva:** préstamos de interés simple de 10–100 jornadas, sujetos a edad, valor, riesgo, vigencia contractual, antigüedad y cobertura del plantel. Hasta dos créditos, capital pendiente máximo del 25 % del valor del plantel. Las cuotas jamás generan saldo negativo por sí solas; cinco impagos consecutivos ejecutan la garantía.
+- **Finanzas / Central de mercado → Subastas bancarias:** venta mediante oferta, cupos, solvencia y aceptación del jugador. Reserva del 70/50 % del valor en dos ventanas de mercado, comisión del 5 %, excedentes al club de origen y pérdida residual asumida por el banco; luego queda libre si no se vende.
+- **Mis clubes:** alertas de cuotas impagas y obras; jugadores en garantía identificados y protegidos ante operaciones normales. La IA utiliza las mismas restricciones con una política conservadora de déficit transitorio.
+- Guardados anteriores: migración idempotente. No se reescriben las temporadas, los jugadores, las transferencias, las preferencias ni los registros financieros. Los méritos por partidos y ocupación se registran desde la activación; los objetivos de clasificación se liquidan al cierre con la clasificación real. Un jugador en custodia bancaria conserva su ID FIFA y aparece como libre (111592) en la exportación compatible porque el banco no tiene ID FIFA.
+
+Consulta [reglas y pruebas de 2.10](v2/LUF-2.10.0.md).

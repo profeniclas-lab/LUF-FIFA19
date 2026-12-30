@@ -74,7 +74,8 @@ function updateStrength(i,old){
  ;(pro().adjust[journal.length+Number(!!lateKey)]??=[]).push([i,change])
  if(series[i].length>1)series[i][series[i].length-1]=[stats[i].o,stats[i].m]
 }
-function discard(p,expired=false){
+function discard(p,expired=false,execution=false){
+ if(!execution&&pro().v210&&(locked210(p)||!protectedRoster210(p.i,squad(p.i).filter(q=>q!==p))))return false
  if(pro().v283){if(preLocked283(p))unlockPre283(preRecords283()[p.pre283],'Incumplido','Salida reglamentaria anterior al acuerdo');rosterMove283(p.i,p,false)}
  if(pro().v26&&!expired&&p.i>=0&&p.years>0)money(p.i,-releaseFee26(p),'Indemnización · '+playerName(p.k),pro().j,'indemnizacion26')
  if(pro().v26)headline26(p,"Contratos","queda libre tras salir de "+nameOf(p.i))
@@ -176,7 +177,8 @@ function ensureMarket28(){
   if(!Number.isSafeInteger(c.buy)||c.buy<0||!Number.isSafeInteger(c.swaps28)||c.swaps28<0)throw Error('Cupos de mercado inválidos')
  }
 }
-function eligible(i,out,inc,projected=false,pre=false){
+function eligible(i,out,inc,projected=false,pre=false,bank=false){
+ if(pro().v210&&(locked210(out)||locked210(inc)&&!(bank&&bankHeld210(inc))))return false
  const c=C(i),reserved=pro().v283?preReservations283(i,inc?.k):[],n=c.ids.length+Number(!!inc)-Number(!!out)
  if(pro().v283&&(inc&&(!pre&&preLocked283(inc)||n+reserved.length>35)||out&&!pre&&preLocked283(out)))return false
  if(inc&&!fifaCompatible28(inc.k))return false
@@ -184,6 +186,7 @@ function eligible(i,out,inc,projected=false,pre=false){
  else if(n<18&&(!inc||n<=c.ids.length)||!projected&&(inc&&n>24||inc&&c.buy>=3&&!special()||out&&c.sell>=3&&!c.renewing&&!(special()&&excess22(i))))return false
  const a=squad(i).filter(p=>p!==out)
  if(inc)a.push(inc)
+ if(pro().v210&&out&&!protectedRoster210(i,a))return false
  const g=a.filter(p=>p.pos==='POR').length
  if(g<Math.min(2,squad(i).filter(a=>a.pos==='POR').length)||inc?.pos==='POR'&&g+reserved.filter(o=>P()[o.k].pos==='POR').length>(pro().v24?3:2))return false
  if(out)for(const r of new Set(positions)){
@@ -209,19 +212,19 @@ function swapPrices(first,other,cost){
  return [a,b]
 }
 const nextWindow=()=>[30,60,90].find(j=>j>pro().j)
-const mayPlan=p=>(!pro().v283||!preLocked283(p))&&(!pro().v24||!p.moved)&&!windowOpen()&&!!nextWindow()&&p.i>=0&&p.sale23!==-1&&(p.years===1||p.sale23===1)
+const mayPlan=p=>(!pro().v210||!locked210(p))&&(!pro().v283||!preLocked283(p))&&(!pro().v24||!p.moved)&&!windowOpen()&&!!nextWindow()&&p.i>=0&&p.sale23!==-1&&(p.years===1||p.sale23===1)
 const contractTerms27=p=>[p.years,p.window22,p.next22]
 const equalTerms27=(p,terms)=>Array.isArray(terms)&&contractTerms27(p).every((v,n)=>v===terms[n])
 const swapCarry27=o=>o.carry27===true
 function possible(o){
  const {to,from,k,swap,cost}=o,p=P()[k],q=P()[swap]
- return !!p&&fifaCompatible28(p.k)&&(!q||fifaCompatible28(q.k))&&windowOpen()&&p.sale23!==-1&&q?.sale23!==-1&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
+ return !!p&&(!pro().v210||!locked210(p)&&!locked210(q)&&(!costlyBlocked210(to)||totalOf(o)<=0)&&(!q||!costlyBlocked210(from)||sellerNet(o)>=0))&&fifaCompatible28(p.k)&&(!q||fifaCompatible28(q.k))&&windowOpen()&&p.sale23!==-1&&q?.sale23!==-1&&p.i===from&&from!==to&&!p.moved&&(!q||!q.moved&&q.i===to&&from>=0)&&
   (!swapCarry27(o)||q&&equalTerms27(p,o.terms27)&&equalTerms27(q,o.otherTerms27))&&
   (totalOf(o)<=0||C(to).cash>=totalOf(o))&&(sellerNet(o)>=0||from>=0&&C(from).cash>=-sellerNet(o))&&
   eligible(to,q,p)&&(from<0||eligible(from,p,q))
 }
 function offer(to,k,cost,swap=null,bonus=null,years=1){
- const p=P()[k];if(!p||!fifaCompatible28(k)||swap!=null&&!fifaCompatible28(swap)||pro().v283&&(preLocked283(p)||preLocked283(P()[swap])))return false
+ const p=P()[k];if(!p||pro().v210&&(locked210(p)||locked210(P()[swap]))||!fifaCompatible28(k)||swap!=null&&!fifaCompatible28(swap)||pro().v283&&(preLocked283(p)||preLocked283(P()[swap])))return false
  const from=p.i,early=!windowOpen(),carry=!!pro().v26&&swap!=null
  if(!carry&&![1,2,3].includes(years))return false
  if(from===to||early&&(!mayPlan(p)||swap!=null)||from<0&&swap!=null)return false
@@ -242,7 +245,7 @@ function offer(to,k,cost,swap=null,bonus=null,years=1){
  }
  const list=early?pro().early:pro().offers
  if(pro().v24&&(p.moved||list.filter(a=>a.to===to).length>=15))return false
- if(!Number.isSafeInteger(cost)||!Number.isSafeInteger(totalOf(o))||cost<0&&swap===null||
+ if(pro().v210&&(costlyBlocked210(to)&&totalOf(o)>0||qBlocked210(o))||!Number.isSafeInteger(cost)||!Number.isSafeInteger(totalOf(o))||cost<0&&swap===null||
     list.some(a=>a.k===k&&a.to===to&&a.status!=='Cancelada'))return false
  if(early){
   if(C(to).cash<totalOf(o))return false
@@ -378,6 +381,7 @@ function leagueEnd(j){
  const u=pro()
  const wasOpen=windowOpen(),openingPeriod=special()
  u.j=j
+ const financeAdvanced=u.v210&&leagueFinance210()
  if(wasOpen){
   u.closing22=true
   try{
@@ -406,6 +410,7 @@ function leagueEnd(j){
   for(const o of u.offers)if(o.status==='Pendiente')o.status='Vencida'
   note20('Cerró el mercado · '+u.offers.filter(o=>o.status==='Aceptada').length+' operaciones')
  }
+ if(financeAdvanced)bankTick210(wasOpen)
  if(u.v283)autoPre283()
 }
 function annual(){
@@ -447,6 +452,7 @@ function scoutingContext(to){
   const from=p.i
   const blocked=reason=>({chance:0,reason})
   if(!fifaCompatible28(p.k))return blocked('No compatible con FIFA 19')
+  if(pro().v210&&locked210(p))return blocked(bankHeld210(p)?'En custodia bancaria':'Jugador en garantía')
   if(p.sale23===-1)return blocked('Intransferible')
   if(pro().v283&&preLocked283(p))return blocked('Precontrato firmado')
   if(from===to)return {chance:null,reason:'En tu plantel'}

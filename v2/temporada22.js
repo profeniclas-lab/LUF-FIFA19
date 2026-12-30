@@ -258,6 +258,7 @@ function renewContract22(p,y){
  if(pro().v283&&preLocked283(p))return false
  const bill=annualFee22(p.v,y)
  if(C(p.i).cash<bill&&y>1){if(p.yearsWanted22)note20(playerName(p.k)+' · Renovación reducida a un año por falta de saldo');y=1}
+ if(pro().v210&&pledged210(p)&&((season()+y-1)*102+(p.window22||0)*30)<=pro().v210.loans[p.credit210].start+pro().v210.loans[p.credit210].term)return false
  money(p.i,-annualFee22(p.v,y),'Renovación · '+playerName(p.k)+' · '+y+' año(s)',pro().j,'contrato')
  if(pro().v26)headline26(p,"Contratos","renovó con "+nameOf(p.i)+" por "+y+" temporada(s)")
  p.years=y;p.next22=season()+1;delete p.yearsWanted22

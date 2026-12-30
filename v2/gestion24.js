@@ -186,6 +186,7 @@ function clubAlerts28(i){
  if(pro().sync28&&pro().sync28.rosters?.[i]!==rosterSync28(i))add('Cambios de plantel desde el último TSV generado',42)
  const pending=pro().offers.filter(o=>o.status==='Pendiente'&&(o.to===i||o.from===i)).length
  if(pending)add(pending+' propuesta(s) de mercado pendiente(s)',27)
+ if(pro().v210){for(const a of openCredits210(i))if(a.due)add('Crédito deportivo · '+a.missed+'/5 impagos · '+cash20(a.due),28,a.missed>=3);if(C(i).infra210.work)add('Ampliación patrocinada · '+C(i).infra210.work.left+' jornadas restantes',28)}
  const expiring=s.filter(p=>p.years===1&&(p.next22??season()+1)<=season()+1).length
  if(expiring)add(expiring+' contrato(s) en último año',26)
  return items
@@ -292,7 +293,7 @@ function central25(){
  return '<article><small>'+ (windowOpen()?'MERCADO ABIERTO':'MERCADO CERRADO')+'</small><div class="bar">'+
  ['Propuestas','Movimientos históricos'].map((s,k)=>tag20(s,'operaciones25='+!!k+';pagina25=0;render()',!!k===operaciones25?'on':'')).join('')+
  tag20('★ Solo favoritos','favoritos25=!favoritos25;pagina25=0;render()',favoritos25?'on':'')+(pro().v26&&!operaciones25?tag20('Solo concretadas','concretadas26=!concretadas26;pagina25=0;render()',concretadas26?'on':''):'')+tag20('Sincronización FIFA 19','go(42)')+'</div><p>Para responder o presentar una oferta entrá en Dirección del club.</p>'+
- tag20('Dirección · '+place20(focus20),'go(30)','go')+tag20('Mis clubes','go(37)')+delegar25()+'</article><div class="bar">'+rows.length+' registros · Página '+(pagina25+1)+' de '+(last+1)+(pagina25?tag20('←','pagina25--;render()'):'')+(pagina25<last?tag20('→','pagina25++;render()'):'')+'</div><div class="fija25 mercado26">'+table('Jugador|Vendedor|Comprador|Pos.|'+(operaciones25?'Temporada|Jornada|Pase|Prima|Valor al llegar':'Estado|Fecha|Intercambio|Pase|Prima|Contrato|Costo total'),list)+'</div>'
+ tag20('Dirección · '+place20(focus20),'go(30)','go')+tag20('Mis clubes','go(37)')+delegar25()+'</article>'+(pro().v210?bankPanel210(focus20):'')+'<div class="bar">'+rows.length+' registros · Página '+(pagina25+1)+' de '+(last+1)+(pagina25?tag20('←','pagina25--;render()'):'')+(pagina25<last?tag20('→','pagina25++;render()'):'')+'</div><div class="fija25 mercado26">'+table('Jugador|Vendedor|Comprador|Pos.|'+(operaciones25?'Temporada|Jornada|Pase|Prima|Valor al llegar':'Estado|Fecha|Intercambio|Pase|Prima|Contrato|Costo total'),list)+'</div>'
 }
 function caja25(i){
  const c=C(i),dt=Math.round(coachValue22(c.dt.k)*.005),plantel=Math.round(teamValue(i)*.005)
