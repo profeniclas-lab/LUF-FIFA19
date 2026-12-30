@@ -36,6 +36,7 @@ function test(){
  const starting=C(borrower).cash
  assert(requestCredit210(borrower,p.k,principal,10));const a=openCredits210(borrower)[0]
  assert.equal(a.total,principal+Math.round(principal*.03));assert.equal(C(borrower).cash,starting+principal)
+ p.hurt=3;assert(status20(p).includes('Lesión')&&status20(p).includes('En garantía'));p.hurt=0
  assert(pledged210(p));assert(!eligible(borrower,p,null,true));assert(!discard(p));assert(!offer(borrower,p.k,p.v));assert(!mayPlan(p));assert(!requestCredit210(borrower,p.k,principal,10))
  assert(creditPanel210(borrower).includes('Crédito con garantía'))
  const next=choice();assert(next);assert(requestCredit210(borrower,next.k,100,10));assert.equal(openCredits210(borrower).length,2)

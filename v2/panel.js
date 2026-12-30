@@ -49,7 +49,7 @@ function track20(k){
 const order20={squad:null,search:['Global',-1],leaders:['Goles',-1]}
 const collator20=new Intl.Collator('es',{sensitivity:'base',numeric:true})
 const positions20=p=>[p.pos,...p.extra].join(' / ')
-const status20=p=>pro().v210&&locked210(p)?bankHeld210(p)?'Subasta bancaria':'En garantía':p.hurt?'Lesión · '+p.hurt+(state.year23?' días':''):Object.values(p.ban).some(Boolean)?'Suspensión '+Object.keys(p.ban).filter(t=>p.ban[t]).join('/'):(p.request?'Pide salir':'Disponible')
+const status20=p=>(p.hurt?'Lesión · '+p.hurt+(state.year23?' días':''):Object.values(p.ban).some(Boolean)?'Suspensión '+Object.keys(p.ban).filter(t=>p.ban[t]).join('/'):(p.request?'Pide salir':'Disponible'))+(pro().v210&&locked210(p)?bankHeld210(p)?' · Subasta bancaria':' · En garantía':'')
 const currentClub20=p=>pro().v210&&bankHeld210(p)?'Custodia bancaria':p.i<0?'Libre':nameOf(p.i)
 const mark20=p=>p.apps?p.marks/p.apps:null
 const nameColumn20=['Jugador',p=>playerName(p.k),p=>who(p.k)+(pro().v24?(p.moved?'<small class="profit20">Nuevo · Sin segundo pase</small>':'')+'<small>'+nivel24[p.rol24??0]+'</small>':''),1]
