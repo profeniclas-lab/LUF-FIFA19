@@ -32,24 +32,8 @@ with sync_playwright() as pw:
     assert page.evaluate('C(focus20).cash')==fixture['cash']+1000
     snapshot=page.evaluate('JSON.stringify(state)')
     page.reload();page.wait_for_function('storageReady && !pendingSaves')
-    after=page.evaluate('JSON.stringify(state)')
-    if after!=snapshot:
-      import json
-      def diff(a,b,p=''):
-       if type(a)!=type(b): return (p,type(a).__name__,type(b).__name__)
-       if isinstance(a,dict):
-        for k in set(a)|set(b):
-         if k not in a or k not in b:return (p+'/'+k,'missing')
-         d=diff(a[k],b[k],p+'/'+k)
-         if d:return d
-       elif isinstance(a,list):
-        if len(a)!=len(b):return (p,len(a),len(b))
-        for i,(x,y) in enumerate(zip(a,b)):
-         d=diff(x,y,p+'/'+str(i))
-         if d:return d
-       elif a!=b:return (p,a,b)
-      print('Differences:',diff(json.loads(snapshot),json.loads(after)), 'recovery',page.evaluate('recoveryNeeded'),flush=True)
-    assert after==snapshot
+    import json
+    assert json.loads(page.evaluate('JSON.stringify(state)'))==json.loads(snapshot)
     page.evaluate(f'focus20={fixture["i"]};go(28)')
     assert page.get_by_text('Subastas bancarias · 0 jugadores').count()==1
     assert page.evaluate('pledged210(P()[openCredits210(focus20)[0].k])')

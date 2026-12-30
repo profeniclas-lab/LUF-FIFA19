@@ -15,7 +15,7 @@ function test(){
   assert.ok(before===JSON.stringify(stats),'global y ánimo en día '+yr().day)
   assert.ok(json===JSON.stringify(state),'guardado en día '+yr().day)
  }
- for(let t=1;t<=3;t++){
+ for(let t=1;t<=5;t++){
   enroll23(state.fav)
   assert.equal(lun24().pais.filter(i=>i>=0).length,24338)
   assert.equal(paisPool24.length,211)
@@ -72,6 +72,8 @@ function test(){
   assert.equal(universal.rows.reduce((n,r)=>n+r.g,0),universal.rows.reduce((n,r)=>n+r.p,0))
   for(const row of performance27(t,'league').rows)assert.equal(row.points,stats[row.i].p)
   startSeason();assert.equal(season(),t+1)
+  assert(ids.every(i=>C(i).infra210.history.filter(a=>a.s===t).length===1),'Un registro de infraestructura por club y temporada')
+  validate210()
   assert.deepEqual(performance27(t),universal)
   persist13();const after=JSON.stringify(state);restore(JSON.parse(after));assert.equal(JSON.stringify(state),after)
   assert.deepEqual(performance27(t),universal)

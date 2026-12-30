@@ -1056,7 +1056,7 @@ function executeCredit210(a){
  if(p.i!==a.i||!covered210(squad(a.i).filter(q=>q!==p&&!pledged210(q))))throw Error('Garantía deportiva sin cobertura')
  a.status='Subasta';a.executed=clock210();a.windows=[];a.bids=[];a.recovery=0
  // La ejecución transfiere el jugador a custodia, no a otro club.
- discard(p,true,true);p.moved=false;p.credit210=pro().v210.loans.indexOf(a)
+ discard(p,true,true);p.credit210=pro().v210.loans.indexOf(a)
  updateStrength(a.i,old);jerarquia24(a.i)
  note20(nameOf(a.i)+' pierde a '+playerName(a.k)+' por ejecución de garantía.')
  titular25(nameOf(a.i)+' pierde a '+playerName(a.k)+' por impago del crédito deportivo')
@@ -1076,7 +1076,7 @@ const bankWindow210=()=>season()*4+Math.floor(pro().j/30)
 const bankMinimum210=a=>Math.max(1,Math.ceil(P()[a.k].v*((a.windows.length>=2||a.windows.length===1&&windowOpen()&&!a.windows.includes(bankWindow210()))?.50:.70)))
 function bankEligible210(a,i,price,bonus,years){
  const p=P()[a.k]
- return a.status==='Subasta'&&bankHeld210(p)&&i!==a.i&&!costlyBlocked210(i)&&Number.isSafeInteger(price)&&price>=bankMinimum210(a)&&[1,2,3].includes(years)&&Number.isSafeInteger(bonus)&&bonus>=fee(p)&&bonus<=fee(p,40)&&C(i).cash>=price+bonus+annualFee22(p.v,years)&&eligible(i,null,p,false,false,true)
+ return a.status==='Subasta'&&bankHeld210(p)&&!p.moved&&i!==a.i&&!costlyBlocked210(i)&&Number.isSafeInteger(price)&&price>=bankMinimum210(a)&&[1,2,3].includes(years)&&Number.isSafeInteger(bonus)&&bonus>=fee(p)&&bonus<=fee(p,40)&&C(i).cash>=price+bonus+annualFee22(p.v,years)&&eligible(i,null,p,false,false,true)
 }
 function bankBid210(n,i,price,bonus,years){
  const a=pro().v210.loans[n]
@@ -1106,13 +1106,13 @@ function bankTick210(wasOpen){
  if(!wasOpen)return
  const win=bankWindow210(),closing=[4,34,64,94].includes(pro().j)
  for(const a of pro().v210.loans){
-  if(a.status!=='Subasta'||a.executed===clock210())continue
+  if(a.status!=='Subasta'||a.executed===clock210()||P()[a.k].moved)continue
   if(!a.windows.includes(win)){a.windows.push(win);if(a.windows.length>2)throw Error('Ventanas de subasta inválidas')}
   const p=P()[a.k],price=bankMinimum210(a),bonus=fee(p),years=1
   // Una ronda de ofertas IA por ventana, junto a las ofertas manuales.
   if(a.aiWindow!==win){
    a.aiWindow=win
-   const pool=ids.filter(i=>C(i).auto&&!pro().mis24.includes(i)&&bankEligible210(a,i,price,bonus,years)&&p.o>=stats[i].o-4).map(i=>[i,playerAssessment282(i,p,{bonus,years}).chance]).filter(x=>x[1]>=70).sort((x,y)=>y[1]-x[1])
+   const pool=ids.filter(i=>C(i).auto&&!pro().mis24.includes(i)&&bankEligible210(a,i,price,bonus,years)&&!a.bids.some(b=>b.i===i&&b.window===win)&&p.o>=stats[i].o-4).map(i=>[i,playerAssessment282(i,p,{bonus,years}).chance]).filter(x=>x[1]>=70).sort((x,y)=>y[1]-x[1])
    for(const [i] of pool.slice(0,5))a.bids.push({i,price,bonus,years,status:'Pendiente',window:win})
   }
   for(const b of a.bids.filter(b=>b.status==='Pendiente').sort((x,y)=>y.price-x.price||y.bonus-x.bonus)){
