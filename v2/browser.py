@@ -320,7 +320,11 @@ with sync_playwright() as pw:
  sections=old.locator('main').inner_text()
  assert sections.index('Noticias de competiciones')<sections.index('Noticias de jugadores')
  old.locator('.newsTabs292').get_by_role('button',name='Noticias de jugadores',exact=True).click()
- old.locator('select[aria-label="Noticias de jugadores"]').select_option('Contratos')
+ assert old.locator('select[aria-label="Noticias de jugadores"]').count()==0
+ assert old.locator('.newsFilters292').count()==0
+ assert old.locator('.playerNews211').count()==1
+ old.locator('.newsTabs292').get_by_role('button',name='Selecciones',exact=True).click()
+ assert old.get_by_role('heading',name='Rendimiento en la fecha de selecciones').count()==1
  old.locator('.newsTabs292').get_by_role('button',name='Configurar noticias',exact=True).click()
  old.locator('.notice23 summary').click()
  old.locator('.notice23').get_by_text('Ninguno',exact=True).click()
