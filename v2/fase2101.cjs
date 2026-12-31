@@ -74,6 +74,14 @@ function test(){
  lun24().history.push({season:1,players:{[key]:data}})
  const html=careerRows211(P()[key])
  assert.equal((html.match(/nationLabel211/g)||[]).length,2)
+ // Entre temporadas el objeto nacional todavía contiene el año cerrado.
+ // No presentarlo como estadísticas o convocatoria de la nueva temporada.
+ const yearCalendar=state.year23;delete state.year23
+ assert.equal(currentCalls211().length,0)
+ assert(mineCallups211().includes('Pendiente'))
+ assert.equal(rendimiento25(P()[key],'N',0),null)
+ assert.equal((careerRows211(P()[key]).match(/nationLabel211/g)||[]).length,1)
+ state.year23=yearCalendar
  state.history=originalHistory;pro().archives=arch;lun24().history.pop()
  console.log('OK · LUF 2.10.1: copia anterior idéntica, convocatoria, actas reales, suplentes, estadísticas, noticias, historia y restauración')
 }

@@ -239,7 +239,7 @@ function resolver24(rows,costs){
  return xi
 }
 function origen24(k){
- const l=lun24(),i=l.pais[k],s=l.players[k]
+ const l=lun24(),i=l.pais[k],s=yr()?l.players[k]:null
  const origin=fichas[k][6],name=nacional24(k)
  return esc(name)+(i>=0&&origin!==name?' · Origen '+esc(origin):'')+(i<0?' · Sin selección':s?' · Internacional '+s[0]+' PJ, '+s[2]+' G, '+s[3]+' A':'')
 }
@@ -419,7 +419,7 @@ function noticias25(){
 }
 function rendimiento25(p,cup,d){
  if(cup!=='N'&&cup!=='*')return splitLine20(p,cup,d)
- const a=lun24().players[p.k]
+ const a=yr()?lun24().players[p.k]:null
  if(!a)return cup==='*'&&p.apps?p:null
  const [apps,min,g,as,marks,cs,r,y]=a
  const b={...p,apps,min,g,a:as,marks:marks/100,cs,r,y,ideal:0}

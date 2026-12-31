@@ -868,7 +868,7 @@ function byTournament20(p){
 function careerRows211(p){
  const l=pro().v24?lun24():null,history=l?.history||[],first=season()-history.length
  const nationals=new Map(history.map((h,j)=>[h.season??first+j,h.players]))
- if(l) nationals.set(season(),l.players)
+ if(l&&yr()) nationals.set(season(),l.players)
  const nation=l?.pais[p.k]
  const clubRows=[...pro().archives.map(a=>a[p.k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]]
  return clubRows.map(([i,...a],j)=>{

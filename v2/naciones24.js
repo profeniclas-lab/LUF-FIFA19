@@ -282,7 +282,7 @@ function actaN24(d,k){
 // No se modifican las convocatorias, actas, atributos ni el generador aleatorio.
 function currentCalls211(clubs=pro()?.mis24||[]){
  const l=lun24(),last=l?.calls.at(-1)
- if(!last)return []
+ if(!yr()||!last)return []
  const mine=new Set(clubs),rows=[]
  last.forEach((keys,i)=>keys.forEach(k=>{
   const p=P()[k];if(mine.has(p.i))rows.push([k,p.i,i,p.pos,p.o])
@@ -344,19 +344,19 @@ function performanceTable211(entry){
 function clubCallups211(i){
  if(!lun24())return ''
  const rows=currentCalls211([i])
- return '<details class="clubCallups211"><summary>Convocados a selecciones · '+rows.length+'</summary>'+callupTable211(rows)+'</details>'
+ return '<details class="clubCallups211"><summary>Convocados a selecciones · '+(yr()?rows.length:'Pendiente')+'</summary>'+(yr()?callupTable211(rows):'<p>La convocatoria se realizará al iniciar el calendario de la temporada.</p>')+'</details>'
 }
 function mineCallups211(){
  if(!lun24())return ''
  const rows=currentCalls211(),n=lun24().calls.length
- return '<article class="mineCallups211"><h2>Convocados a selecciones · '+rows.length+'</h2><small>Convocatoria vigente · '+monthNames23[n-1]+' · Club actual</small>'+callupTable211(rows)+'</article>'
+ return '<article class="mineCallups211"><h2>Convocados a selecciones · '+(yr()?rows.length:'Pendiente')+'</h2>'+(yr()?'<small>Convocatoria vigente · '+monthNames23[n-1]+' · Club actual</small>'+callupTable211(rows):'<p>La convocatoria se realizará al iniciar el calendario de la temporada.</p>')+'</article>'
 }
 let nationNewsPage211={call:0,match:0}
 function newsNations211(){
  const news=lun24()?.news211||[]
  const section=(kind,title,draw)=>{
   const events=news.filter(n=>n.kind===kind)
-  if(!events.length)return '<h2>'+title+'</h2>'+(kind==='call'?'<p>Convocatoria vigente; clubes actuales (sin instantánea histórica previa a esta actualización).</p>'+callupTable211(currentCalls211()):'<p>Las próximas fechas internacionales cerradas registrarán aquí las actuaciones de Mis clubes.</p>')
+  if(!events.length)return '<h2>'+title+'</h2>'+(kind==='call'?(yr()?'<p>Convocatoria vigente; clubes actuales (sin instantánea histórica previa a esta actualización).</p>'+callupTable211(currentCalls211()):'<p>La convocatoria se realizará al iniciar el calendario.</p>'):'<p>Las próximas fechas internacionales cerradas registrarán aquí las actuaciones de Mis clubes.</p>')
   const p=nationNewsPage211[kind]=clamp(nationNewsPage211[kind],0,events.length-1),entry=events[p]
   const choose='<label>'+ (kind==='call'?'Convocatoria':'Jornada')+' <select aria-label="'+title+'" onchange="nationNewsPage211[&quot;'+kind+'&quot;]=+this.value;render()">'+events.map((e,j)=>op20(j,'T'+e.s+' · '+date22(e.day)+' · '+(kind==='call'?monthNames23[e.index]:'Jornada '+(e.index+1)),p===j)).join('')+'</select></label>'
   return '<h2>'+title+'</h2><div class="bar">'+choose+'</div><small>'+entry.rows.length+' jugadores · clubes registrados al producirse la noticia</small>'+draw(entry)
