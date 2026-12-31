@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     a,b=f['a'],f['b']
     page.wait_for_function('!pendingSaves')
     initial=page.evaluate('JSON.stringify(state)')
-    assert page.title().startswith('LUF 2.10.0')
+    assert page.title().startswith('LUF 2.10.1')
     market=page.locator('.marketNotice29 button')
     assert 'Mercado abierto' in market.inner_text()
     assert market.evaluate("e=>getComputedStyle(e).borderTopWidth==='0px'&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")

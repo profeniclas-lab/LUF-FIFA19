@@ -38,7 +38,7 @@ function profile20(k,release=false){
  box.innerHTML='<small>FIFA '+fichas[k][0]+' · '+(pro().v24?origen24(k):esc(fichas[k][6]))+' · '+p.age+' años</small><h2>'+esc(playerName(k))+'</h2><p>'+(p.i>=0?tag20(crest(p.i)+place20(p.i),'playerClub251('+k+')','club playerClub251'):'Libre')+' · '+[p.pos,...p.extra].join(' / ')+' · '+cash20(p.v)+'</p><article>Global '+p.o+' · Potencial '+p.cap+' · '+(p.peak?(season()*3+Math.floor(pro().j/30)-p.peak>6?'Declive':'Apogeo'):'Desarrollo')+'<p>Ánimo '+Math.round(p.m)+' · Energía '+p.energy+' · '+(p.i<0?'Libre':p.years+' temporada(s) de contrato')+'</p>Últimas notas · '+(p.last.join(' / ')||'Sin actuaciones')+'<p>'+p.giant+' actuaciones destacadas ante rivales superiores</p>'+Object.entries(p.learn).map(([r,l])=>esc(r)+' · '+l[0]+' min · '+(l[1]/l[0]).toFixed(2)).join('<br>')+'</article>'+
  (pro().v283&&p.i>=0?'<article><b>Satisfacción '+ovr(satisfaction283(p))+' / 100</b> · '+satLabel283(satisfaction283(p))+' · '+nivel24[p.rol24??0]+'<p>Participación: '+(usage283(p)==null?'Sin muestra':Math.round(usage283(p)*100)+' %')+' · objetivo '+Math.round(expected283[p.rol24??0]*100)+' %</p></article>':'')+(pro().v283&&preLocked283(p)?'<p><b>Precontrato firmado con '+place20(preRecords283()[p.pre283].to)+'</b></p>':'')+(pro().v283&&!preReason283(focus20,p)?tag20('Proponer precontrato','bidPre283('+k+')','go'):'')+(pro().v24?mejora25(p):'')+(state.year23?medicalCard23(p):'')+(pro().v210&&locked210(p)?'<p><b>'+(bankHeld210(p)?'En custodia bancaria · disponible sólo en subasta':'Jugador en garantía · salida bloqueada')+'</b></p>':'')+interest22(p,true)+targetActions(p)+accoladePanel(p)+trainingCard(p)+(pro().v26?releaseCard26(p,release):'')+(autoTrack27(p)?'<p><small>Seguimiento automático · Mis clubes</small></p>':'')+tag20(pro().tracked.includes(k)?'Quitar seguimiento manual':autoTrack27(p)?'★ Mantener seguimiento si sale del club':'★ Seguir jugador','track20('+k+')')+
  (fifaCompatible28(k)&&(!pro().v210||!locked210(p))&&(!pro().v283||!preLocked283(p))&&(!pro().v24||!p.moved)&&p.sale23!==-1&&(windowOpen()||mayPlan(p))&&p.i!==focus20?tag20((windowOpen()?'Ofertar desde ':'Proponer para J'+nextWindow()+' desde ')+place20(focus20),'bid20('+k+')','go'):'')+
- '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club|OVR|PJ|Min|G|A|Nota',[...pro().archives.map(a=>a[k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]].map(([i,...a],n)=>row20(n+1,place20(i),...a)).join(''))+
+ '<h3>Temporada '+season()+' · Rendimiento por torneo</h3>'+byTournament20(p)+'<h3>Trayectoria</h3>'+table('T|Club / Selección|OVR|PJ|Min|G|A|Nota',careerRows211(p))+
  '<h3>Movimientos</h3>'+pro().deals.filter(d=>d[2]===k).map(([s,j,k,i,h,v,bonus,price,terms])=>'<p>T'+s+' J'+j+' · '+place20(i)+' → '+place20(h)+' · '+cash20(v)+(terms?'<br>Contrato heredado · '+contractText27(terms):'')+(bonus!=null?'<br>Prima '+cash20(bonus)+' · Valor al llegar '+cash20(price):'')+'</p>').join('')+tag20('Cerrar','box.close()')
  if(!box.open)box.showModal()
 }
@@ -484,7 +484,7 @@ function search20(){
  '<p>El porcentaje indica el interés del jugador, condicionado a la aceptación del club vendedor. La estimación puede cambiar con el importe o un intercambio. Fuera de mercado se supone una vacante y los límites de operaciones renovados. En LUF 2.7, si falta cupo, el porcentaje con asterisco es una estimación condicional para buscar objetivos futuros. No autoriza fichajes ahora. La oferta real debe respetar todos los cupos.</p></details>'+
  (a.length?pager20(a.length)+list20(a,false,scout):'<article>Sin coincidencias. Probá otra situación o cambiá la posibilidad de fichaje.</article>')
 }
-let leadersPage20=0,leadersTournament20='',leadersDivision20=0,leadersClub20=false
+let leadersPage20=0,leadersTournament20='',leadersDivision20=0,leadersClub20=false,leadersMine211=false
 const tournamentNames20={'':'Todas las competiciones',L:'Liga Universal',K:'Copa Universal',F:'Campeonato de Favoritos',C:'Liga de Campeones',A:'Copa Alternativa Universal'}
 function splitLine20(p,competition,d){
  if(!competition)return p
@@ -501,7 +501,7 @@ function coverage20(){
 }
 function playerLeaders20(){
  const cup=leadersTournament20,d=leadersDivision20
- const filtered=P().filter(p=>(p.apps||pro().v24&&lun24().players[p.k])&&(!leadersClub20||p.i===focus20)).map(p=>pro().v24?rendimiento25(p,cup,d):splitLine20(p,cup,d)).filter(p=>p?.apps)
+ const filtered=P().filter(p=>(p.apps||pro().v24&&lun24().players[p.k])&&(!leadersClub20||p.i===focus20)&&(!leadersMine211||pro().mis24.includes(p.i))).map(p=>pro().v24?rendimiento25(p,cup,d):splitLine20(p,cup,d)).filter(p=>p?.apps)
  const [metric]=order20.leaders
  const useKeepers=metric==='Valla invicta'
  const cols=[['Pos.',p=>p.pos,null,1],['Jugador',p=>playerName(p.k),(p,n)=>'<small>'+(n+1)+'</small> '+who(p.k),1],...numbers20.filter(c=>c[0]===metric),...(pro().v24?[['Global',p=>P()[p.k].o],['País',p=>nacional24(p.k),null,1],['Goles / 90',p=>p.min?dec(90*p.g/p.min):0],['Asist. / 90',p=>p.min?dec(90*p.a/p.min):0]]:[]),['Club actual',currentClub20,null,1],...numbers20.filter(c=>c[0]!==metric)]
@@ -513,7 +513,7 @@ function playerLeaders20(){
  return '<div class="bar filters20"><label>Competición<select id="competition20" onchange="leadersTournament20=this.value;leadersPage20=0;render()">'+
  Object.entries(pro().v24?{...tournamentNames20,"":"Todos los clubes","*":"Clubes y selecciones",N:"Liga Universal de Naciones"}:tournamentNames20).map(([k,name])=>op20(k,name,cup===k)).join('')+'</select></label>'+
  (cup==='L'?'<label>División<select id="division20" onchange="leadersDivision20=+this.value;leadersPage20=0;render()">'+op20(0,'Todas las divisiones',!d)+Array.from({length:13},(_,k)=>op20(k+1,(k+1)+'ª división',d===k+1)).join('')+'</select></label>':'')+
- '<label class="onlyClub20"><input type="checkbox" '+(leadersClub20?'checked':'')+' onchange="leadersClub20=this.checked;leadersPage20=0;render()"> Plantel actual de '+place20(focus20)+'</label></div>'+
+ '<label class="onlyClub20"><input type="checkbox" '+(leadersClub20?'checked':'')+' onchange="leadersClub20=this.checked;if(this.checked)leadersMine211=false;leadersPage20=0;render()"> Plantel actual de '+place20(focus20)+'</label>'+(pro().v24?'<label><input type="checkbox" aria-label="Estadísticas de Mis clubes" '+(leadersMine211?'checked':'')+' onchange="leadersMine211=this.checked;if(this.checked)leadersClub20=false;leadersPage20=0;render()"> Mis clubes</label>':'')+'</div>'+
  '<p>Temporada '+season()+' · Partidos cerrados, incluidos los aplazados al resolverse. Cada jugador conserva sus números aunque cambie de club.</p>'+
  '<div class="bar leaderTabs20">'+tabs+'</div>'+coverage20()+
  (useKeepers?'<p>Una valla invicta por partido si el arquero juega 60 minutos o más y su equipo termina sin recibir goles. Los penales de desempate quedan fuera.</p>':'')+
@@ -576,7 +576,7 @@ function proView(){
   const k=xi[n]
   return '<span class="pitchPlayer292"><small>'+positions[n]+'</small>'+(k==null?'Vacante':who(k)+'<strong class="global20" title="Global general">'+number20(P()[k].o)+'</strong>')+'</span>'
  }).join('')+'</div>').join('')
- return bar+'<div class="squadOverview292"><div><h2>Once principal · 4-2-3-1</h2><div class="pitch20 squadPitch292" aria-label="Once principal">'+pitch+'</div>'+starters22(i,xi)+'</div><div class="squadStatus292"><h2>Estado del plantel</h2><div class="squadCount292"><div><small>Jugadores</small><strong>'+s.length+(pro().v24?' / 35':'')+'</strong></div><div><small>Lesionados</small><strong>'+s.filter(p=>p.hurt).length+'</strong></div></div>'+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+(pro().v26?fitnessReport28(i):'')+(pro().v283?peoplePanel283(i):'')+'</div></div>'+rosterView292(i,s)+matchSheets20(i)
+ return bar+'<div class="squadOverview292"><div><h2>Once principal · 4-2-3-1</h2><div class="pitch20 squadPitch292" aria-label="Once principal">'+pitch+'</div>'+starters22(i,xi)+'</div><div class="squadStatus292"><h2>Estado del plantel</h2><div class="squadCount292"><div><small>Jugadores</small><strong>'+s.length+(pro().v24?' / 35':'')+'</strong></div><div><small>Lesionados</small><strong>'+s.filter(p=>p.hurt).length+'</strong></div></div>'+(typeof squadExtras23==='function'?squadExtras23(i):'')+roster22(i)+(pro().v26?fitnessReport28(i):'')+(pro().v283?peoplePanel283(i):'')+(pro().v24?clubCallups211(i):'')+'</div></div>'+rosterView292(i,s)+matchSheets20(i)
 }
 // Cada jugador tiene un único intervalo en cancha. Ordenar el ingreso,
 // sus jugadas y la salida permite cargar los cambios al final del formulario.
@@ -859,7 +859,25 @@ function byTournament20(p){
   const r=splitLine20(p,t,0)
   return r?.apps?row20(name,r.apps,r.min,r.g,r.a,p.pos==='POR'?r.cs:'—',r.y,r.r,average20(r),r.ideal||0):''
  }).join('')
- return (rows?table('Competición|PJ|Min|Goles|Asist.|Valla invicta|TA|TR|Nota|Once ideal',rows)+coverage20():'<p>Sin partidos disputados.</p>')
+ const l=pro().v24?lun24():null,n=l?.pais[p.k],r=l?rendimiento25(p,'N',0):null
+ const national=n>=0?row20(nationLabel211(n)+' · Liga Universal de Naciones',r?.apps??0,r?.min??0,r?.g??0,r?.a??0,p.pos==='POR'?(r?.cs??0):'—',r?.y??0,r?.r??0,r?average20(r):'—','—'):''
+ return (rows||national?table('Competición|PJ|Min|Goles|Asist.|Valla invicta|TA|TR|Nota|Once ideal',rows+national)+coverage20():'<p>Sin partidos disputados.</p>')
+}
+// Los archivos de Naciones se enlazan por temporada; una copia antigua puede
+// empezar a tener Naciones después de haber disputado temporadas de clubes.
+function careerRows211(p){
+ const l=pro().v24?lun24():null,history=l?.history||[],first=season()-history.length
+ const nationals=new Map(history.map((h,j)=>[h.season??first+j,h.players]))
+ if(l) nationals.set(season(),l.players)
+ const nation=l?.pais[p.k]
+ const clubRows=[...pro().archives.map(a=>a[p.k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]]
+ return clubRows.map(([i,...a],j)=>{
+  const year=j+1,stats=nation>=0?nationals.get(year):null
+  const clubRow=row20(year,place20(i),...a)
+  if(!stats)return clubRow
+  const [apps,min,g,ass,marks]=stats[p.k]||[0,0,0,0,0]
+  return clubRow+row20(year,nationLabel211(nation),'—',apps,min,g,ass,apps?(marks/100/apps).toFixed(2):'—')
+ }).join('')
 }
 
 // Los selectores largos conservan su valor y su evento change originales.

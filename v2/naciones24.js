@@ -85,6 +85,7 @@ function validarLun24(){
  }
  if(!Array.isArray(l.actas)||l.actas.length!==n||l.actas.some((round,j)=>!Array.isArray(round)||round.length!==jornadaLun24[j].length||
   round.some((match,k)=>!Array.isArray(match)||match.length!==2||match.some((side,z)=>!validSide(side,jornadaLun24[j][k][z])))))throw Error('Acta de Naciones incompleta o inválida')
+ validateNationNews211(l)
 }
 function llamar24(i){
  const sorted=paisPool24[i].map(k=>P()[k]).sort((a,b)=>Number(!!(a.hurt||a.ban.N))-Number(!!(b.hurt||b.ban.N))||efectivo24(b,b.pos)-efectivo24(a,a.pos)||a.k-b.k)
@@ -96,6 +97,7 @@ function llamar24(i){
 function convocar24(){
  const l=lun24()
  l.calls.push(paises24.map((_,i)=>llamar24(i)))
+ if(yr())recordNationNews211("call",l.calls.length-1,currentCalls211())
 }
 function equipoN24(i){
  const c=lun24().calls.at(-1)[i],list=c.map(k=>P()[k])
@@ -181,6 +183,7 @@ function cerrarN24(d){
   results.push(r);actas.push([jugarN24(x,r[0],r[1],delta),jugarN24(y,r[1],r[0],-delta)])
  })
  l.rounds.push(results);l.actas.push(actas);l.scores={}
+ recordNationNews211("match",d,nationPerformances211(d))
 }
 function rankingN24(g){
  const l=lun24(),members=l.groups[g].slice()
@@ -192,7 +195,7 @@ function renovarN24(){
  const l=lun24()
  if(l.rounds.length!==55)throw Error('Quedan fechas de Naciones')
  const final=l.groups.map((_,g)=>rankingN24(g))
- l.history.push({final,table:l.table,players:l.players,rounds:l.rounds,seed:state.seed,groups:l.groups})
+ l.history.push({season:season(),final,table:l.table,players:l.players,rounds:l.rounds,seed:state.seed,groups:l.groups})
  l.groups=final.map((a,g)=>[...(g?final[g-1].slice(-15):[]),...a.slice(g?15:0,g<3?-15:undefined),...(g<3?final[g+1].slice(0,15):[])])
 }
 pages[36]='Liga Universal de Naciones';pages[37]='Mis clubes'
@@ -217,7 +220,9 @@ function nationMatches24(i){
  }
  return rows.length?'<p>'+rows.length+' partidos</p>'+rows.join(''):'<p>No hay partidos con este filtro.</p>'
 }
-const paisLink24=i=>'<button class="pais24" onclick="abrirPais24('+i+')"><img loading="lazy" width="23" height="18" alt="" src="https://api.fifa.com/api/v3/picture/flags-sq-2/'+paises24[i][2]+'"> '+esc(nNombre24(i))+(paises24[i][3]===2?' ★':'')+'</button>'
+const nationFlag24=i=>'<img loading="lazy" width="23" height="18" alt="" src="https://api.fifa.com/api/v3/picture/flags-sq-2/'+paises24[i][2]+'">'
+const nationLabel211=i=>'<span class="nationLabel211">'+nationFlag24(i)+esc(nNombre24(i))+'</span>'
+const paisLink24=i=>'<button class="pais24" onclick="abrirPais24('+i+')">'+nationFlag24(i)+' '+esc(nNombre24(i))+(paises24[i][3]===2?' ★':'')+'</button>'
 function abrirPais24(i){
  selPais24=i;selDiv24=lun24().groups.findIndex(a=>a.includes(i));go(36)
 }
@@ -269,6 +274,92 @@ function guardarN24(k){
 }
 function actaN24(d,k){
  const l=lun24(),r=l.rounds[d][k]
- box.innerHTML='<h2>Jornada '+(d+1)+' · '+(r[2]?'FIFA':'Simulado')+'</h2>'+jornadaLun24[d][k].map((i,n)=>'<h3>'+nNombre24(i)+' · '+r[n]+'</h3>'+table('Pos.|Jugador|Min|G|A|Nota|TA|TR|Intervenciones|Paradas',l.actas[d][k][n].map(([j,m,g,a,v,pos,y,red,duels,saves])=>row20(pos,esc(playerName(j)),m,g,a,v,y??'—',red??'—',duels??'—',saves??'—')).join(''))).join('')+tag20('Cerrar','box.close()')
+ box.innerHTML='<h2>Jornada '+(d+1)+' · '+(r[2]?'FIFA':'Simulado')+'</h2>'+jornadaLun24[d][k].map((i,n)=>'<h3>'+nationLabel211(i)+' · '+r[n]+'</h3>'+table('Pos.|Jugador|Min|G|A|Nota|TA|TR|Intervenciones|Paradas',l.actas[d][k][n].map(([j,m,g,a,v,pos,y,red,duels,saves])=>row20(pos,esc(playerName(j)),m,g,a,v,y??'—',red??'—',duels??'—',saves??'—')).join(''))).join('')+tag20('Cerrar','box.close()')
  box.showModal()
+}
+
+// LUF 2.10.1. Lectura de convocatorias oficiales y noticias con instantáneas.
+// No se modifican las convocatorias, actas, atributos ni el generador aleatorio.
+function currentCalls211(clubs=pro()?.mis24||[]){
+ const l=lun24(),last=l?.calls.at(-1)
+ if(!last)return []
+ const mine=new Set(clubs),rows=[]
+ last.forEach((keys,i)=>keys.forEach(k=>{
+  const p=P()[k];if(mine.has(p.i))rows.push([k,p.i,i,p.pos,p.o])
+ }))
+ return rows.sort((a,b)=>nameOf(a[1]).localeCompare(nameOf(b[1]),'es')||b[4]-a[4]||a[0]-b[0])
+}
+function nationPerformances211(d){
+ const l=lun24(),mine=new Set(pro().mis24),rows=new Map(),byNation=paises24.map(()=>[])
+ for(const row of currentCalls211()){const data=[...row,null,null,null,null,null,null,null,null,null,null];rows.set(row[0],data);byNation[row[2]].push(data)}
+ // Incluir sustitutos de emergencia aunque no estén en la lista mensual.
+ jornadaLun24[d].forEach(([x,y],m)=>{
+  const result=l.rounds[d][m]
+  ;[x,y].forEach((i,side)=>{
+   const rival=side?x:y
+   for(const row of byNation[i]){row[5]=rival;row[6]=result[side];row[7]=result[1-side];row[8]=0;row[13]=m}
+   for(const [k,min,g,a,mark,pos,ta,tr] of l.actas[d][m][side]){
+    const p=P()[k];if(!mine.has(p.i))continue
+    rows.set(k,[k,p.i,i,pos,p.o,rival,result[side],result[1-side],min,g,a,mark,ta??null,m,tr??null])
+   }
+  })
+ })
+ return [...rows.values()].sort((a,b)=>(b[11]??-1)-(a[11]??-1)||(b[8]??-1)-(a[8]??-1)||a[0]-b[0])
+}
+function recordNationNews211(kind,index,rows){
+ const l=lun24()
+ // No crear un registro retroactivo al cargar una copia anterior.
+ const news=l.news211??=[]
+ if(news.some(n=>n.s===season()&&n.kind===kind&&n.index===index))return
+ news.unshift({s:season(),day:yr().day,kind,index,rows})
+ // Mismo horizonte de 100 noticias que el resto de la aplicación.
+ if(news.length>100)news.length=100
+}
+function validateNationNews211(l){
+ if(l.news211===undefined)return
+ const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
+ const validRow=(r,kind)=>{
+  if(!Array.isArray(r)||!int(r[0],0,P().length-1)||!ids.includes(r[1])||!paises24[r[2]]||l.pais[r[0]]!==r[2]||!positions.includes(r[3])||!Number.isFinite(r[4])||r[4]<1||r[4]>99)return false
+  if(kind==='call')return r.length===5
+  if(r.length!==15)return false
+  const [, ,i,,,rival,f,a,min,g,ass,mark,ta,m,tr]=r
+  if(rival===null)return r.slice(5).every(v=>v===null)
+  if(!paises24[rival]||rival===i||!int(f,0,999)||!int(a,0,999)||!int(min,0,90)||!int(m,0,105))return false
+  if(min===0)return g===null&&ass===null&&mark===null&&ta===null&&tr==null
+  return int(g,0,999)&&int(ass,0,999)&&Number.isFinite(mark)&&mark>=1&&mark<=10&&(ta===null||int(ta,0,1))&&(tr==null||int(tr,0,1))
+ }
+ const news=l.news211
+ if(!Array.isArray(news)||news.length>100||news.some(n=>!n||!int(n.s,1,season())||!int(n.day,1,365)||!['call','match'].includes(n.kind)||!int(n.index,0,n.kind==='call'?11:54)||!Array.isArray(n.rows)||n.rows.length>P().length||n.rows.some(r=>!validRow(r,n.kind))||new Set(n.rows.map(r=>r[0])).size!==n.rows.length)||new Set(news.map(n=>[n.s,n.kind,n.index].join('/'))).size!==news.length)throw Error('Noticias de Naciones inválidas')
+}
+function callupTable211(rows){
+ return rows.length?'<div class="nationTable211">'+table('Jugador|Club|Selección|Pos.|Global',rows.map(([k,i,n,pos,o])=>row20(playerNewsLink211(k),club(i),paisLink24(n),pos,ovr(o))).join(''))+'</div>':'<p>No hay jugadores de estos clubes en la convocatoria.</p>'
+}
+function performanceTable211(entry){
+ const rows=entry.rows
+ return rows.length?'<div class="nationTable211">'+table('Jugador|Club|Selección|Rival|Resultado|Pos.|Min|G|A|TA|TR|Nota',rows.map(([k,i,n,pos,o,rival,f,a,min,g,ass,mark,ta,m,tr])=>{
+  const score=rival==null?'Descanso':f+' – '+a,active=entry.s===season()&&lun24().actas[entry.index]?.[m]
+  return row20(playerNewsLink211(k),club(i),paisLink24(n),rival==null?'—':paisLink24(rival),active?tag20(score,'actaN24('+entry.index+','+m+')','newsScore211'):score,pos,min??'—',g??'—',ass??'—',ta??'—',tr??'—',mark==null?(min===0?'No jugó':'—'):'<strong>'+mark.toFixed(2)+'</strong>')
+ }).join(''))+'</div>':'<p>No había jugadores de Mis clubes convocados o participantes en esta jornada.</p>'
+}
+function clubCallups211(i){
+ if(!lun24())return ''
+ const rows=currentCalls211([i])
+ return '<details class="clubCallups211"><summary>Convocados a selecciones · '+rows.length+'</summary>'+callupTable211(rows)+'</details>'
+}
+function mineCallups211(){
+ if(!lun24())return ''
+ const rows=currentCalls211(),n=lun24().calls.length
+ return '<article class="mineCallups211"><h2>Convocados a selecciones · '+rows.length+'</h2><small>Convocatoria vigente · '+monthNames23[n-1]+' · Club actual</small>'+callupTable211(rows)+'</article>'
+}
+let nationNewsPage211={call:0,match:0}
+function newsNations211(){
+ const news=lun24()?.news211||[]
+ const section=(kind,title,draw)=>{
+  const events=news.filter(n=>n.kind===kind)
+  if(!events.length)return '<h2>'+title+'</h2>'+(kind==='call'?'<p>Convocatoria vigente; clubes actuales (sin instantánea histórica previa a esta actualización).</p>'+callupTable211(currentCalls211()):'<p>Las próximas fechas internacionales cerradas registrarán aquí las actuaciones de Mis clubes.</p>')
+  const p=nationNewsPage211[kind]=clamp(nationNewsPage211[kind],0,events.length-1),entry=events[p]
+  const choose='<label>'+ (kind==='call'?'Convocatoria':'Jornada')+' <select aria-label="'+title+'" onchange="nationNewsPage211[&quot;'+kind+'&quot;]=+this.value;render()">'+events.map((e,j)=>op20(j,'T'+e.s+' · '+date22(e.day)+' · '+(kind==='call'?monthNames23[e.index]:'Jornada '+(e.index+1)),p===j)).join('')+'</select></label>'
+  return '<h2>'+title+'</h2><div class="bar">'+choose+'</div><small>'+entry.rows.length+' jugadores · clubes registrados al producirse la noticia</small>'+draw(entry)
+ }
+ return '<div class="nationNews211">'+section('call','Jugadores de Mis clubes convocados',e=>callupTable211(e.rows))+section('match','Rendimiento en la fecha de selecciones',performanceTable211)+'</div>'
 }

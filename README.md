@@ -1,8 +1,8 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.10.0](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.10.1](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.10.0. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.10.1. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
 ## Versión 2.5.1
 
@@ -271,3 +271,11 @@ Desde Backup general se pueden descargar los TSV de jugadores y clubes, y los ti
 - Guardados anteriores: migración idempotente. No se reescriben las temporadas, los jugadores, las transferencias, las preferencias ni los registros financieros. Los méritos por partidos y ocupación se registran desde la activación; los objetivos de clasificación se liquidan al cierre con la clasificación real. Un jugador en custodia bancaria conserva su ID FIFA y aparece como libre (111592) en la exportación compatible porque el banco no tiene ID FIFA.
 
 Consulta [reglas y pruebas de 2.10](v2/LUF-2.10.0.md).
+
+## LUF 2.10.1 · Selecciones, convocatorias y noticias
+
+- Estadísticas internacionales en las tablas de temporada y trayectoria del jugador, con los números oficiales de Naciones.
+- Convocatoria vigente de los clubes administrados; acceso en Mis clubes, ficha, plantel y Dirección. Las banderas son las imágenes que usa la Liga Universal de Naciones.
+- Noticias de Selecciones con convocatorias y actuaciones de la fecha, incluidos suplentes de emergencia y convocados sin minutos, conservando el club al producirse la noticia.
+- Noticias de jugadores mezcladas sin filtros, enlaces sin recuadro; clic en el marcador de resultados para consultar el acta real disponible.
+- Compatibilidad con la partida anterior sin reinicio. [Detalles y pruebas](v2/LUF-2.10.1.md).

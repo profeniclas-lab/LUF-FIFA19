@@ -218,7 +218,7 @@ function newsMatchDetails292(e,compact=false){
  const {sheets,rows}=newsMatchData292(e)
  if(!rows.length)return ''
  const represented=new Set(rows.map(p=>p.i)),sides=represented.size,rank=rows.slice().sort((a,b)=>b.mark-a.mark||b.min-a.min||a.k-b.k)
- const player=p=>who(p.k),best=rank.filter(p=>p.mark===rank[0].mark)
+ const player=p=>typeof playerNewsLink211==='function'?playerNewsLink211(p.k):who(p.k),best=rank.filter(p=>p.mark===rank[0].mark)
  const list=(players,metric,max=3)=>players.slice(0,max).map(p=>player(p)+' '+p[metric]).join(' · ')+(players.length>max?' · +'+(players.length-max)+' más':'')
  const sorted=key=>rows.filter(p=>p[key]>0).sort((a,b)=>b[key]-a[key]||b.mark-a.mark||a.k-b.k)
  const scorers=sorted('g'),assists=sorted('a'),saves=sorted('saves'),defenders=sorted('duels')
@@ -231,7 +231,22 @@ function newsMatchDetails292(e,compact=false){
 }
 function newsBulletin292(e,item){
  const match={...e,date:item.date,type:item.type}
- return '<div class="reportMatch292">'+bulletin(e)+newsMatchDetails292(match,true)+'</div>'
+ return '<div class="reportMatch292">'+bulletin(e,match)+newsMatchDetails292(match,true)+'</div>'
+}
+
+// El marcador conserva su presentación; la apertura usa el acta exacta ya guardada.
+function newsScore211(e,n=log13.findIndex(m=>m.date===e.date&&m.k===e.k&&m.type===e.type&&m.x===e.x&&m.y===e.y&&m.r.join()===e.r.join())){
+ const score=e.r[0]+' – '+e.r[1]
+ return n>=0?'<button type="button" class="newsScore211" aria-label="Ver acta: '+esc(nameOf(e.x))+' '+score+' '+esc(nameOf(e.y))+'" onclick="openNewsActa211('+n+')">'+score+'</button>':'<b>'+score+'</b>'
+}
+function openNewsActa211(n){
+ const e=log13[n];if(!e)return
+ const {sheets}=newsMatchData292(e)
+ const title='<h2 class="actaTitle211">'+crest(e.x)+esc(nameOf(e.x))+' <strong>'+e.r[0]+' – '+e.r[1]+'</strong> '+crest(e.y)+esc(nameOf(e.y))+'</h2>'
+ const available=sheets.filter(s=>s?.[9]).length
+ box.innerHTML='<small>'+esc(e.label||'Partido')+(e.r[2]?' · Manual':' · Simulado')+'</small>'+title+(e.r[3]!=null?'<p>Penales para '+place20(e.r[3])+'</p>':'')+
+ (available?sheets.map((s,side)=>s?.[9]?'<h3>'+crest(side?e.y:e.x)+place20(side?e.y:e.x)+'</h3>'+sheetDetails(side?e.y:e.x,s).replace('<details>','<details open>'):'<p>Acta individual no conservada: '+place20(side?e.y:e.x)+'.</p>').join(''):'<p>No se conserva el acta individual de este partido. El resultado oficial permanece archivado.</p>')+tag20('Cerrar','box.close()')
+ if(!box.open)box.showModal()
 }
 let sheetFilter21=0
 function sheetDetails(i,sheet){

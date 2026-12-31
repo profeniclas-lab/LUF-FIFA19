@@ -584,7 +584,7 @@ function awardsPanel26(){
  return head+'<details><summary>Criterios de elección</summary><p>Nota ponderada por minutos, más 0,01 por punto de diferencia a favor del rival (hasta ±30), 0,05 por unidad extra de importancia y 0,10 por victoria o 0,05 por empate. Se promedian los ajustes por minuto. Desempate por minutos e ID. El equipo corresponde al último del torneo con más minutos.</p><p>Mínimo de '+data.minimum+' minutos (25 % del máximo), salvo goles y asistencias. En esos dos premios y en evolución desempata el puntaje. Revelación exige mejora y global inicial inferior a la mediana. La evolución es la de toda la temporada. El once usa el puesto más jugado y no repite jugadores.</p></details><div class="premios26">'+data.prizes.map(card).join('')+'</div><h2>Once ideal</h2><div class="premios26">'+data.eleven.map(card).join('')+'</div>'
 }
 
-let section26='Grandes titulares',pageNews26=0,onlyNews26=false,followingNews27=false
+let pageNews26=0
 function headline26(p,type,text,extra=0,other=-1){
  const a=pro()?.v26
  if(!a||!yr())return
@@ -611,14 +611,37 @@ function headline26(p,type,text,extra=0,other=-1){
  if(limit>=0)top.splice(limit,1)
  if(top.length>100)top.pop()
 }
+// El nombre funciona como enlace, sin recuadro individual ni fondo.
+const playerNewsLink211=k=>tag20(esc(playerName(k)),'profile20('+k+')','playerNewsLink211')
+function playerNewsMix211(){
+ const feed=pro().v26.feed||{},unique=new Map()
+ for(const list of Object.values(feed))for(const n of list){
+  if(!P()[n.k])continue
+  const key=JSON.stringify([n.s,n.d,n.k,n.type,n.text])
+  if(!unique.has(key))unique.set(key,n)
+ }
+ // Variedad sin tocar Math.random del motor ni cambiar el orden al repintar.
+ // Mezclar por temporada y bloques de siete días: lo reciente sigue arriba.
+ const blocks=new Map()
+ for(const n of unique.values()){
+  const key=n.s*100+Math.floor((n.d-1)/7)
+  if(!blocks.has(key))blocks.set(key,[])
+  blocks.get(key).push(n)
+ }
+ return [...blocks.keys()].sort((a,b)=>b-a).flatMap(key=>shuffle(blocks.get(key),state.seed+key+(yr()?.day||0)))
+}
 function newsPlayers26(){
- const list=(pro().v26.feed?.[section26]||[]).filter(n=>(!onlyNews26||fav(n.i)||fav(n.other))&&(!followingNews27||n.following27||tracked27(P()[n.k],n.other)))
- const categories=['Grandes titulares','Seguimiento','Mercado','Rendimiento','Lesiones','Contratos','Selecciones']
+ const list=playerNewsMix211()
  pageNews26=clamp(pageNews26,0,Math.max(0,Math.ceil(list.length/10)-1))
  const start=10*pageNews26
- return '<h2>Noticias de jugadores</h2><div class="bar newsFilters292"><select aria-label="Noticias de jugadores" onchange="section26=this.value;pageNews26=0;render()">'+categories.map(k=>op20(k,k,section26)).join('')+'</select><label><input type="checkbox" '+(onlyNews26?'checked':'')+' onchange="onlyNews26=this.checked;pageNews26=0;render()"> Solo favoritos</label><label><input type="checkbox" '+(followingNews27?'checked':'')+' onchange="followingNews27=this.checked;pageNews26=0;render()"> Solo jugadores seguidos</label></div>'+
- (list.slice(start,start+10).map(n=>'<article><small>T'+n.s+' · '+date22(n.d)+' · '+esc(n.type)+'</small><p>'+tag20(esc(playerName(n.k)),'profile20('+Number(n.k)+')')+' '+esc(n.text)+'</p></article>').join('')||'<p>Sin novedades para este filtro desde la actualización.</p>')+
- (start?tag20('Más recientes','pageNews26--;render()'):'')+(start+10<list.length?tag20('Ver anteriores','pageNews26++;render()'):'')
+ const labels={Mercado:'Mercado',Rendimiento:'Rendimiento',Lesiones:'Lesión',Contratos:'Contrato',Selecciones:'Selecciones',Seguimiento:'Seguimiento'}
+ return '<h2>Noticias de jugadores</h2><div class="playerNews211">'+
+ (list.slice(start,start+10).map(n=>{
+  const i=n.i,other=n.other,nation=lun24()?.pais[n.k]
+  return '<article class="playerStory211"><small class="storyMeta211">'+esc(labels[n.type]||n.type)+' · T'+n.s+' · '+date22(n.d)+(n.following27?' · Seguido':'')+'</small><p>'+playerNewsLink211(n.k)+' '+esc(n.text)+'</p>'+
+  '<div class="storyTeams211">'+(ids.includes(i)?crest(i)+'<span>'+place20(i)+'</span>':'<span>Libre</span>')+(ids.includes(other)&&other!==i?' <span>→</span> '+crest(other)+'<span>'+place20(other)+'</span>':'')+(n.type==='Selecciones'&&nation>=0?nationLabel211(nation):'')+'</div></article>'
+ }).join('')||'<p>Todavía no hay novedades de jugadores.</p>')+'</div>'+
+ (start?tag20('Página anterior','pageNews26--;render()'):'')+(start+10<list.length?tag20('Más noticias','pageNews26++;render()'):'')
 }
 
 // No se añaden al diccionario histórico: setDerby conserva la fecha de activación.

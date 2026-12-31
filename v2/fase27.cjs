@@ -21,7 +21,7 @@ function test(){
  assert(!tracked27(player));miClub24(i,true);assert(tracked27(player));assert(!pro().tracked.includes(k))
  headline26(player,'Lesiones','Lesión comunicada');headline26(player,'Lesiones','Lesión comunicada')
  assert.equal(pro().v26.feed.Seguimiento.filter(n=>n.k===k&&n.text==='Lesión comunicada').length,1)
- section26='Seguimiento';assert(newsPlayers26().includes('Lesión comunicada'))
+ assert(newsPlayers26().includes('Lesión comunicada'))
  // Probar incorporación/salida sin cambiar los índices ni la partida real.
  const prior=player.i;player.i=j;assert(!tracked27(player));assert(tracked27(player,i));player.i=i;assert(tracked27(player));player.i=prior
  pro().tracked.push(k);miClub24(i,false);assert(tracked27(player));pro().tracked=[];assert(!tracked27(player))

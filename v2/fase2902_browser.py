@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     page.wait_for_function('!pendingSaves')
     initial=page.evaluate('JSON.stringify(state)')
     assert page.locator('.newsTabs292 button').all_inner_texts()==[
-        'Noticias de competiciones','Resultados seguidos','Noticias de jugadores','Mercado y movimientos','Configurar noticias']
+        'Noticias de competiciones','Resultados seguidos','Noticias de jugadores','Selecciones','Mercado y movimientos','Configurar noticias']
     assert page.locator('.newsTabs292 [aria-current=page]').inner_text()=='Noticias de competiciones'
     assert page.locator('#newsDay').count()==1
     data=page.evaluate("""()=>{
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     }""")
     assert all(missing.values()),missing
     tab('Noticias de jugadores')
-    assert page.locator('.newsFilters292').count()==1
+    assert page.locator('.newsFilters292').count()==0
     tab('Mercado y movimientos')
     assert page.get_by_role('button',name='Ir a la central de mercado').is_visible()
     tab('Configurar noticias')

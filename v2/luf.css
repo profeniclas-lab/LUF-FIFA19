@@ -503,3 +503,29 @@ button.tradeRole284:hover{background:#ffffff09}
 .creditHistory210{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.75rem;margin-block:.75rem}
 .creditHistory210 article{margin:0}
 .auction210{margin-block:1rem;overflow-x:auto}
+
+/* 2.10.1 · Noticias y selecciones. Las imágenes son las mismas de Naciones. */
+.nationLabel211{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:normal}
+.nationLabel211 img{display:inline-block;width:23px;height:18px;object-fit:contain;background:transparent;border:0;box-shadow:none;border-radius:0}
+button.playerNewsLink211,button.newsScore211{display:inline;vertical-align:baseline;background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;color:#a8eadc;font-size:inherit;font-weight:700;line-height:inherit;text-align:inherit;white-space:normal}
+button.playerNewsLink211:hover,button.newsScore211:hover{background:transparent;color:#fff;text-decoration:underline}
+button.newsScore211{color:inherit;white-space:nowrap}
+.playerNews211{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:8px}
+.playerNews211 .playerStory211{padding:13px 15px;min-width:0;border-radius:5px;box-shadow:none;border:0;border-bottom:1px solid #34465c}
+.playerStory211 p{margin:6px 0 9px;line-height:1.55;overflow-wrap:anywhere}
+.storyMeta211{color:#a9c2d7}
+.storyTeams211{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#b6c8da;font-size:12px}
+.storyTeams211 .badge{width:22px;height:24px;flex-shrink:0}
+.storyTeams211 .nationLabel211{margin-left:4px}
+.nationTable211,.mineCallups211,.clubCallups211,.nationNews211{min-width:0;max-width:100%}
+.nationTable211{overflow-x:auto;margin-top:6px}
+.nationTable211 section{margin:0}
+.nationTable211 table{min-width:max-content;width:100%}
+.nationTable211 td,.nationTable211 th{white-space:nowrap}
+.nationTable211 .pais24,.nationTable211 .club{white-space:nowrap}
+.mineCallups211{margin-bottom:12px}
+.mineCallups211 h2{margin:0 0 4px;font-size:18px}
+.clubCallups211{margin:8px 0}
+.actaTitle211{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.actaTitle211 .badge{width:27px;height:29px}
+@media(max-width:650px){.playerNews211{grid-template-columns:1fr}.playerNews211 .playerStory211{padding:10px 9px}.nationTable211 td,.nationTable211 th{padding:6px}.actaTitle211{font-size:17px}}
