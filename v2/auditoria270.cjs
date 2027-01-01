@@ -9,7 +9,7 @@ function test(){
  // Integridad referencial de la base y las plantillas (no recatalogar jugadores).
  assert.equal(ids.length,651);assert.equal(new Set(teams.map(t=>t[3])).size,651)
  assert.equal(catalogo.length,651);assert.equal(new Set(catalogo.map(t=>t[5])).size,651)
- assert.equal(P().length,24338);assert.equal(new Set(fichas.map(t=>t[0])).size,25508)
+ assert.equal(P().length,25334);assert.equal(new Set(fichas.map(t=>t[0])).size,26504)
  assert.equal(paises24.length,211);assert.equal(new Set(paises24.map(t=>t[2])).size,211)
  assert.equal(paises24.filter((_,i)=>availableFifa24(i)).length,46)
  const held=ids.flatMap(i=>C(i).ids)
@@ -19,7 +19,7 @@ function test(){
  assert.deepEqual(Array.from({length:13},(_,i)=>group(i+1).length),[51,...Array(12).fill(50)])
  assert.equal(jornadaLun24.flat().length,5490)
  assert.equal(new Set(jornadaLun24.flat().map(([x,y])=>[Math.min(x,y),Math.max(x,y)].join('-'))).size,5490)
- console.log('Base · 651 clubes, 24338 fichas activas,',held.length,'jugadores en planteles, 211 selecciones, 46 FIFA')
+ console.log('Base · 651 clubes, 25334 fichas activas,',held.length,'jugadores en planteles, 211 selecciones, 46 FIFA')
  const saveExact=()=>{persist13();return JSON.stringify(state)}
  // Restaurar marcador provisional de Naciones y detectar datos parciales.
  while(plan23[yr().day].kind!=='N')assert(step23())

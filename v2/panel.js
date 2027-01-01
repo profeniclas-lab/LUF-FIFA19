@@ -184,7 +184,7 @@ function fifaSnapshot29(){
  const warn=s=>{warningCount++;if(warnings.length<12)warnings.push(s)}
  const u=pro(),roster=u.players
  if(ids.length!==651||u.clubs.length!==651||new Set(ids).size!==651)error('La Liga Universal debe contener 651 clubes únicos.')
- if(!Array.isArray(roster)||![activeCount28,fichas.length].includes(roster.length))error('Cantidad de registros de jugadores incompatible con el catálogo de LUF.')
+ if(!Array.isArray(roster)||u.catalog212!==layout212||roster.length!==playerCount212(layout212))error('Cantidad de registros de jugadores incompatible con el catálogo de LUF.')
  for(const i of ids){
   const club=C(i),team=teams[i]?.[3],name=nameOf(i),rating=stats[i]?.o
   if(!syncId29(team)||team===freeTeam28||clubIds.has(team))error('ID FIFA de club inválido o duplicado: '+team+'.')
@@ -871,7 +871,9 @@ function careerRows211(p){
  if(l&&yr()) nationals.set(season(),l.players)
  const nation=l?.pais[p.k]
  const clubRows=[...pro().archives.map(a=>a[p.k]),[p.i,p.o,p.apps,p.min,p.g,p.a,average20(p)]]
- return clubRows.map(([i,...a],j)=>{
+ return clubRows.map((row,j)=>{
+  if(!row)return '' // Las altas no tienen temporadas anteriores ficticias.
+  const [i,...a]=row
   const year=j+1,stats=nation>=0?nationals.get(year):null
   const clubRow=row20(year,place20(i),...a)
   if(!stats)return clubRow

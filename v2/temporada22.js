@@ -101,7 +101,7 @@ function init22(fresh){
  // La corrección de Valoyes se aplica solo si todavía está libre.
  const v=P().find(p=>fichas[p.k][0]===226604),t=fifaIndex.get('112670')
  if(v&&v.i<0&&!u.deals.some(r=>r[2]===v.k)&&C(t).ids.length<33&&(u.grace22||C(t).ids.length<24))addFree22(v,t)
- const keep=eligiblePlayers28().filter(p=>p.i<0&&p.pos==='POR').sort((a,b)=>a.o-b.o||a.k-b.k)
+ const keep=eligiblePlayers28().filter(p=>!newFifa212(p.k)&&p.i<0&&p.pos==='POR').sort((a,b)=>a.o-b.o||a.k-b.k)
  const lone=ids.filter(i=>squad(i).filter(p=>p.pos==='POR').length===1)
  const fallback=[]
  for(const i of lone){

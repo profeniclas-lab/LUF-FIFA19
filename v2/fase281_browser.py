@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     assert backup['pro']['mis24'] == [0,650]
     p.wait_for_function('state.setup23 && !working23 && !pendingSaves')
     p.reload(); p.wait_for_function('storageReady && !pendingSaves')
-    assert p.evaluate('state.fav.length===16 && pro().mis24.join()=== "0,650" && P().length===24338')
+    assert p.evaluate('state.fav.length===16 && pro().mis24.join()=== "0,650" && P().length===25334')
     p.get_by_role('button', name='Sortear y comenzar', exact=True).click()
     p.wait_for_function('yr()?.day===1 && !pendingSaves')
     p.evaluate('go(37)')
@@ -48,12 +48,12 @@ with sync_playwright() as pw:
         p.get_by_role('button', name='Descargar teamplayerlinks.tsv', exact=True).click()
     tsv = d.value.path().read_text().splitlines()
     assert d.value.suggested_filename == 'teamplayerlinks.tsv'
-    assert tsv[0] == 'playerid\tteamid' and len(tsv)==24339
+    assert tsv[0] == 'playerid\tteamid' and len(tsv)==25335
     assert all(len(row.split('\t'))==2 for row in tsv)
-    assert len(set(row.split('\t')[0] for row in tsv[1:]))==24338
+    assert len(set(row.split('\t')[0] for row in tsv[1:]))==25334
     assert any(row.endswith('\t111592') for row in tsv[1:])
     p.locator('input[onchange="checkFifaLinks28(this)"]').set_input_files({'name':'teamplayerlinks.txt','mimeType':'text/plain','buffer':('\ufeff'+'\r\n'.join(tsv)).encode('utf-16le')})
-    p.get_by_text('24338 de 24338 IDs presentes', exact=False).wait_for()
+    p.get_by_text('25334 de 25334 IDs presentes', exact=False).wait_for()
     p.evaluate('go(16)')
     # Import only club selections, without changing the current day or result.
     p.locator('input[onchange="importFav23(this)"]').set_input_files({'name':'preferencias.json','mimeType':'application/json','buffer':json.dumps(prefs).encode()})

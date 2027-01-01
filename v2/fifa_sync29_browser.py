@@ -68,7 +68,7 @@ with sync_playwright() as pw:
       fixed:[String(teams[i][3]),String(fichas[k][0]),'DFC','4'],player:String(fichas[k][0]),free:String(fichas[f][0])}
     }""")
     assert players==expected['players'] and teams==expected['teams'] and lineups==[expected['fixed']]
-    assert len(players)==24338 and len(teams)==651 and len({r[0] for r in players})==24338
+    assert len(players)==25334 and len(teams)==651 and len({r[0] for r in players})==25334
     assert len({r[0] for r in teams})==651
     team_ids={r[0] for r in teams}
     assert all(r[1] in team_ids or r[1]=='111592' for r in players)

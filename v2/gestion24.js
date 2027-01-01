@@ -90,7 +90,7 @@ function inicio24(){
   for(const i of ids){
    const c=C(i)
    while(c.ids.length<18){
-    const p=P().filter(a=>a.i<0&&a.pos!=='POR'&&fichas[a.k][8]==='libre').sort((a,b)=>a.v-b.v)[0]
+    const p=P().filter(a=>!newFifa212(a.k)&&a.i<0&&a.pos!=='POR'&&fichas[a.k][8]==='libre').sort((a,b)=>a.v-b.v)[0]
     addFree22(p,i);p.window22=0
     money(i,-fee(p)-annualFee22(p.v),'Regularización · '+playerName(p.k),0,'contrato')
     u.deals.push([season(),0,p.k,-1,i,0]);p.moved=true

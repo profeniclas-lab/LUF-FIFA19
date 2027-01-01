@@ -17,7 +17,7 @@ function test(){
  }
  for(let t=1;t<=5;t++){
   enroll23(state.fav)
-  assert.equal(lun24().pais.filter(i=>i>=0).length,24338)
+  assert.equal(lun24().pais.filter(i=>i>=0).length,25334)
   assert.equal(paisPool24.length,211)
   assert.equal(jornadaLun24.flat().length,5490)
   assert.equal(new Set(jornadaLun24.flat().map(([x,y])=>[Math.min(x,y),Math.max(x,y)].join('-'))).size,5490)

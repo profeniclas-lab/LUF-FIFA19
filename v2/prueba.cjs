@@ -7,13 +7,13 @@ let seed=25421
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 state.seed=seed
 init();initializePro();save=()=>persist13();backup=()=>{}
-assert.equal(P().length,24338)
+assert.equal(P().length,25334)
 assert.equal(basePay(13),200000)
 assert.equal(basePay(1),708141)
 assert.equal(cupPay(9),2000000)
 assert.equal(group(1).length,51)
-assert.equal(new Set(fichas.map(a=>a[0])).size,25508)
-assert.equal(P().filter(p=>p.i===-1).length,5954)
+assert.equal(new Set(fichas.map(a=>a[0])).size,26504)
+assert.equal(P().filter(p=>p.i===-1).length,6950)
 assert.equal(ids.filter(i=>excess22(i)>0).length,492)
 migrate20({fav:ids.slice(0,117),days:[]})
 tfStart()

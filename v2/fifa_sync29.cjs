@@ -11,14 +11,14 @@ function test(){
  const initial=snap()
  let s=fifaSnapshot29()
  assert.equal(s.errorCount,0,JSON.stringify(s.errors));assert.equal(snap(),initial)
- assert.equal(s.counts.clubs,651);assert.equal(s.counts.players,24338)
- assert.equal(s.counts.assigned+s.counts.free,24338);assert.equal(s.counts.excluded,0)
+ assert.equal(s.counts.clubs,651);assert.equal(s.counts.players,25334)
+ assert.equal(s.counts.assigned+s.counts.free,25334);assert.equal(s.counts.excluded,0)
  assert(!s.files.lineups);assert.equal(s.counts.lineups,0)
  const players=parse(s.files.players),clubs=parse(s.files.teams)
  assert.deepEqual(players.shift(),['playerid','teamid','overallrating','position1','position2'])
  assert.deepEqual(clubs.shift(),['teamid','teamname','overallrating'])
- assert.equal(players.length,24338);assert.equal(clubs.length,651)
- assert.equal(new Set(players.map(r=>r[0])).size,24338);assert.equal(new Set(clubs.map(r=>r[0])).size,651)
+ assert.equal(players.length,25334);assert.equal(clubs.length,651)
+ assert.equal(new Set(players.map(r=>r[0])).size,25334);assert.equal(new Set(clubs.map(r=>r[0])).size,651)
  assert(players.every((r,k)=>r.length===5&&+r[0]===fichas[k][0]&&+r[1]===(P()[k].i===-1?111592:teams[P()[k].i][3])&&+r[2]===P()[k].o&&r[3]===P()[k].pos&&r[4]===''))
  assert(clubs.every((r,k)=>r.length===3&&+r[0]===teams[ids[k]][3]&&r[1]===nameOf(ids[k])&&+r[2]===stats[ids[k]].o))
  // A transferred player, an agent, injury, suspension, precision and multiple learned positions.
@@ -54,12 +54,12 @@ function test(){
  // Legacy catalog: only historically compatible active records; no deletion.
  initializePro(true)
  const legacy=snap(),oldData=fifaSnapshot29()
- assert.equal(oldData.counts.excluded,1170);assert.equal(oldData.counts.players,24338)
+ assert.equal(oldData.counts.excluded,1170);assert.equal(oldData.counts.players,25334)
  assert.equal(oldData.errorCount,0,JSON.stringify(oldData.errors));assert.equal(snap(),legacy)
  // Old LUF positional aliases map exactly to the nine positions without mutation.
  const alias=P().find(x=>x.pos==='MC');alias.pos='MCD';alias.extra=['MCD','EI','ED']
  const a=fifaSnapshot29();assert.equal(a.errorCount,0);assert.equal(parse(a.files.players)[alias.k+1][3],'MC');assert.equal(parse(a.files.players)[alias.k+1][4],'MI')
- console.log('OK · FIFA 19 SYNC: 651 clubes, 24338 jugadores, IDs, decimales, libres, lesiones, posiciones, titulares persistentes, validación y legacy')
+ console.log('OK · FIFA 19 SYNC: 651 clubes, 25334 jugadores, IDs, decimales, libres, lesiones, posiciones, titulares persistentes, validación y legacy')
  console.log('Base de prueba · '+JSON.stringify(oldData.counts))
 }
 new Function('assert','document','confirm','alert',code.join('\n')+'\nreturn ('+test.toString()+')()')(assert,doc,()=>true,s=>{throw Error(s)})

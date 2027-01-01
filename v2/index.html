@@ -87,7 +87,7 @@ nav button{overflow-wrap:anywhere}@media(min-width:801px){nav button{white-space
 @media(max-width:370px){#sidebar:not(.expanded) #nav button{font-size:11px;flex-wrap:wrap}}
 </style>
 <aside id="sidebar">
-<div class="brand14"><strong>LUF</strong><small>Liga Universal de Fútbol<br>FIFA 19 · v2.10.1</small><button id="menuButton" aria-expanded="false" aria-controls="nav saveMenu" onclick="expandMenu(this.getAttribute('aria-expanded')!=='true')">☰ Menú</button></div>
+<div class="brand14"><strong>LUF</strong><small>Liga Universal de Fútbol<br>FIFA 19 · v2.10.2</small><button id="menuButton" aria-expanded="false" aria-controls="nav saveMenu" onclick="expandMenu(this.getAttribute('aria-expanded')!=='true')">☰ Menú</button></div>
 <nav id="nav" aria-label="Menú principal"></nav>
 <div class="save14" id="saveMenu"><div id="backupLink"></div><div class="local14"><button onclick="backup()">↓ Exportar copia</button><button onclick="file.click()">↑ Importar copia</button></div><input hidden type=file id=file accept=".json"><small id="status" role="status"></small></div></aside>
 <main id="app"></main><dialog id="box"></dialog>
@@ -182,6 +182,7 @@ const pages=['Partidos','Clasificación','Clubes','Copa Universal','Noticias','H
 function restore(obj){
  if(typeof resetView23==='function')resetView23()
  if(!obj.pro)throw Error("Usá la migración para una partida 1.4")
+ migratePlayers212(obj.pro)
  validatePro(obj.pro)
  validateExtra(obj);if(!obj.scores||Array.isArray(obj.scores)||typeof obj.scores!=="object"||![1,2,3,4,5,7,10].includes(obj.version)||!Number.isInteger(obj.seed)||!Array.isArray(obj.days)||obj.days.length>112||!Array.isArray(obj.fav)||!obj.fav.every(i=>ids.includes(i)))throw Error()
  state=obj;rebuilding=true;replayAt22=state.pro.from22===0?0:-1;try{init()}finally{rebuilding=false}
@@ -757,8 +758,11 @@ async function boot(){
  try{
   const saved=typeof indexedDB==='undefined'?null:await readLarge()
   if(saved){
+   const migrate=!saved.pro?.catalog212
    restore(saved)
-   $('status').textContent='Guardado local · LUF'
+   // Confirmar una sola vez el anexo, con el mismo control de revisión
+   // atómico que protege las demás escrituras. El guardado previo queda intacto si falla.
+   if(!migrate||await save())$('status').textContent='Guardado local · LUF'
   }else{
    const prior=typeof indexedDB==='undefined'?null:await readLarge(key+'/temporada22')||await readLarge(previous22)
    const raw=localStorage.getItem(key)
@@ -1982,7 +1986,7 @@ function render(){
  if(view>=26&&view<=34)h+=proView()
  if(view===18)h+=proNews()
  if(view===16)h+=migrationPanel()
- document.title='LUF 2.10.1 · Temporada '+season()
+ document.title='LUF 2.10.2 · Temporada '+season()
  if(!state.year23&&!state.setup23&&view===18&&typeof prefs23==='function')h='<article>Temporada clásica · Para activar el calendario anual, reiniciá conservando tus favoritos o terminá la temporada. '+tag20('Backup y reinicio','go(16)')+'</article>'+h
  if(app.dataset)app.dataset.view=String(view)
  app.innerHTML=h
