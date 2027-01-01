@@ -93,7 +93,12 @@ function test(){
  assert(!counter26(o,price+1));assert(counterReply26(o,price));assert(!counterReply26(o,price))
  const initialOwner=p.i;p.request=true
  marketTick23(false);assert.equal(o.stage23,1)
- marketTick23(false);assert.equal(o.stage23,2);assert.equal(p.i,initialOwner)
+ // El universo ampliado cambia la secuencia de sorteos del mercado. Aislar
+ // la rama de aceptación para verificar las etapas, no un resultado aleatorio.
+ assert(playerBid282(o).chance>0)
+ const rng=Math.random;Math.random=()=>0
+ try{marketTick23(false)}finally{Math.random=rng}
+ assert.equal(o.stage23,2);assert.equal(p.i,initialOwner)
  marketTick23(true);assert.equal(o.status,'Aceptada');assert.equal(p.i,to)
  concretadas26=true;assert(central25().includes('Solo concretadas'));assert(central25().includes('Comprador|')===false)
  // Distintos futbolistas cubren cada puesto. Una contratación pendiente cuenta.

@@ -29,12 +29,14 @@ function test(){
  recordNationNews211('call',0,currentCalls211())
  assert.equal(lun24().news211.length,1)
  // Avanzar el calendario real hasta la primera fecha internacional.
- while(!lun24().rounds.length)assert(step23())
+ let ownershipAtClose
+ while(!lun24().rounds.length){ownershipAtClose=P().map(p=>p.i);assert(step23())}
  const news=lun24().news211,entry=news.find(e=>e.kind==='match')
  assert(entry&&entry.index===0)
  const actual=new Map()
  lun24().actas[0].forEach((m,j)=>m.forEach((rows,side)=>rows.forEach(r=>{
-  if(P()[r[0]].i===i)actual.set(r[0],{r,j,side})
+  // Las firmas posteriores al acta no cambian la instantánea publicada.
+  if(ownershipAtClose[r[0]]===i)actual.set(r[0],{r,j,side})
  })))
  assert(actual.size>0)
  for(const [key,{r,j,side}] of actual){

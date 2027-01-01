@@ -17,10 +17,11 @@ Las altas parten del overall, posición principal normalizada y potencial de la 
 ## Pruebas
 
 - `node v2/migration212.cjs`: catálogo, 283 reemplazos, 996 altas, versiones compacta y legacy, partida nueva, conservación integral, reimportación idempotente y exportación.
+- `python v2/verify_migration212.py FIFA19_FC26_Fase2.1.zip --expected expected212.json`: reproduce y verifica el delta, sin modificar ninguna tabla.
 - Con `LUF_MIGRATION_INPUTS` se prueba asimismo el respaldo real y los dos TSV originales; los archivos privados nunca se incorporan al repositorio.
 - `python v2/migration212_browser.py`: persistencia y migración automática real en Chromium; opcionalmente importación del respaldo privado.
 - LUF-FIFA19-SYNC 0.2.1: prueba real del motor con las tablas FIFA definitivas y ambos TSV migrados. Se conservan 26.000 filas de players, 27.000 de teamplayerlinks y 814 de teams; 25.334 jugadores y 651 clubes sincronizables; cero errores, cero excedentes, cero residuales de overall. La verificación es estructural y no equivale a probar un Squad binario dentro del FIFA.
 
 ## Uso
 
-Abrir LUF en el mismo navegador y origen de siempre. No iniciar otra partida. La actualización añade jugadores por primera vez al cargar la partida; volver a abrir o recuperar un respaldo no los duplica. Exportar los nuevos TSV en **Backup general → Exportar para FIFA 19**. Para el conversor utilizar la base FIFA definitiva de la Fase 2.1, no una base anterior que carezca de los nuevos IDs. Mantener el respaldo anterior como copia de seguridad.
+Abrir LUF en el mismo navegador y origen de siempre. No iniciar otra partida. La actualización añade jugadores por primera vez al cargar la partida; volver a abrir o recuperar un respaldo no los duplica. Exportar los nuevos TSV en **Backup general → Exportar para FIFA 19**. Para el conversor utilizar la base FIFA definitiva de la Fase 2.1, no una base anterior que carezca de los nuevos IDs. Al cambiar la base del conversor, guardar primero su respaldo y crear una referencia de atributos nueva a partir de la Fase 2.1: la referencia anterior no coincide por los IDs sustituidos e incorporados. Mantener el respaldo anterior como copia de seguridad.
