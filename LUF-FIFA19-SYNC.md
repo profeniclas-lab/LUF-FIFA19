@@ -1,6 +1,6 @@
 # Contrato de exportación LUF → LUF-FIFA19-SYNC
 
-Disponible en LUF 2.9.0, desde **Backup general → Exportar para FIFA 19** (también desde Sincronización FIFA 19). La exportación es de solo lectura: no escribe el guardado, no cambia la plantilla ni confirma una transferencia o partido.
+Disponible desde LUF 2.9.0, desde **Backup general → Exportar para FIFA 19** (también desde Sincronización FIFA 19). La exportación es de solo lectura: no escribe el guardado, no cambia la plantilla ni confirma una transferencia o partido.
 
 ## Formato común
 
@@ -21,7 +21,7 @@ Disponible en LUF 2.9.0, desde **Backup general → Exportar para FIFA 19** (tam
 | position1 | texto | Posición principal actual. |
 | position2 | texto o vacío | Primera posición secundaria distinta de la principal, según el orden guardado en `p.extra`; vacío si no existe. |
 
-Se exportan todos los jugadores compatibles activos —incluidos libres, lesionados y suspendidos—, 24.338 en el catálogo actual. En guardados antiguos podrían subsistir 1.170 registros incompatibles (1.112 jugadoras y 58 especiales); la política de compatibilidad aprobada en LUF 2.8 sigue vigente. Se informan como exclusiones históricas, no se borran de una partida ni se incorporan al archivo. Si una ficha incompatible aún pertenece a un club, se bloquea la exportación para no omitirla silenciosamente.
+Se exportan todos los jugadores compatibles activos —incluidos libres, lesionados y suspendidos—, 25.334 a partir de LUF 2.10.2 (24.338 anteriormente). En guardados antiguos podrían subsistir 1.170 registros incompatibles (1.112 jugadoras y 58 especiales); la política de compatibilidad aprobada en LUF 2.8 sigue vigente. Se informan como exclusiones históricas, no se borran de una partida ni se incorporan al archivo. Si una ficha incompatible aún pertenece a un club, se bloquea la exportación para no omitirla silenciosamente.
 
 Posiciones permitidas: POR, DFC, LI, LD, MC, MI, MD, MCO, DC. En un guardado clásico, las etiquetas MCD, EI y ED se traducen respectivamente a MC, MI y MD, como ya hace la normalización de LUF. Si hay varias posiciones aprendidas, se informa la cantidad de jugadores afectados y solo se exporta la primera distinta; el conversor conservará las posiciones complementarias originales de FIFA. Una posición secundaria vacía mantiene la quinta columna (tabulador final).
 
@@ -50,4 +50,4 @@ LUF conserva las selecciones explícitas de titulares (`C(i).pins22`). Los puest
 
 Antes de generar los archivos obligatorios se comprueban cantidad de registros, unicidad y validez de IDs, nombres TSV, rango y finitud de globales, posiciones y correspondencia bidireccional de pertenencia jugador/plantel. Se bloquean todas las nuevas descargas si hay inconsistencias de integridad de jugadores o clubes. Se muestran recuentos de clubes, jugadores con club, libres, total de jugadores, errores y avisos. No se exportan finanzas, contratos, edades, potencial, nacionalidad u otras variables administrativas.
 
-Los IDs se verifican contra el catálogo que utiliza LUF. La correspondencia con el archivo físico de FIFA 19 del usuario (particularmente jugadores añadidos a su base modificada) debe validarse en LUF-FIFA19-SYNC. La herramienta no lee ni modifica el archivo .db de FIFA. El antiguo `teamplayerlinks.tsv` de dos columnas y el backup JSON siguen disponibles sin cambios en sus formatos.
+Los IDs se verifican contra el catálogo que utiliza LUF. El catálogo de LUF 2.10.2 está homologado estructuralmente contra FIFA 19 Fase 2.1. Al actualizar desde una base FIFA anterior, cargá los TXT definitivos y configurá una referencia de atributos nueva en LUF-FIFA19-SYNC, porque los IDs han cambiado. La correspondencia con cualquier otra base física de FIFA debe validarse en el conversor. La herramienta no lee ni modifica el archivo .db de FIFA. El antiguo `teamplayerlinks.tsv` de dos columnas y el backup JSON siguen disponibles sin cambios en sus formatos.
