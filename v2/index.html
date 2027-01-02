@@ -87,7 +87,7 @@ nav button{overflow-wrap:anywhere}@media(min-width:801px){nav button{white-space
 @media(max-width:370px){#sidebar:not(.expanded) #nav button{font-size:11px;flex-wrap:wrap}}
 </style>
 <aside id="sidebar">
-<div class="brand14"><strong>LUF</strong><small>Liga Universal de Fútbol<br>FIFA 19 · v2.10.2</small><button id="menuButton" aria-expanded="false" aria-controls="nav saveMenu" onclick="expandMenu(this.getAttribute('aria-expanded')!=='true')">☰ Menú</button></div>
+<div class="brand14"><strong>LUF</strong><small>Liga Universal de Fútbol<br>FIFA 19 · v2.10.3</small><button id="menuButton" aria-expanded="false" aria-controls="nav saveMenu" onclick="expandMenu(this.getAttribute('aria-expanded')!=='true')">☰ Menú</button></div>
 <nav id="nav" aria-label="Menú principal"></nav>
 <div class="save14" id="saveMenu"><div id="backupLink"></div><div class="local14"><button onclick="backup()">↓ Exportar copia</button><button onclick="file.click()">↑ Importar copia</button></div><input hidden type=file id=file accept=".json"><small id="status" role="status"></small></div></aside>
 <main id="app"></main><dialog id="box"></dialog>
@@ -184,6 +184,7 @@ function restore(obj){
  if(!obj.pro)throw Error("Usá la migración para una partida 1.4")
  migratePlayers212(obj.pro)
  validatePro(obj.pro)
+ if(typeof validateRivals211==='function')validateRivals211(obj)
  validateExtra(obj);if(!obj.scores||Array.isArray(obj.scores)||typeof obj.scores!=="object"||![1,2,3,4,5,7,10].includes(obj.version)||!Number.isInteger(obj.seed)||!Array.isArray(obj.days)||obj.days.length>112||!Array.isArray(obj.fav)||!obj.fav.every(i=>ids.includes(i)))throw Error()
  state=obj;rebuilding=true;replayAt22=state.pro.from22===0?0:-1;try{init()}finally{rebuilding=false}
  function check(t,s,full){
@@ -228,6 +229,7 @@ function restore(obj){
  init22(false)
  if(state.year23)validateYear23()
  if(pro().v24&&typeof ensure26==='function'){ensure26();validate26();ensureMarket28();ensure283();validate283();ensure210();validate210()}
+ if(typeof ensureRivals211==='function')ensureRivals211()
 }
 function backup(){if(recoveryNeeded){alert('No hay una partida local recuperada para exportar. Importá una copia válida.');return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='LUF2-T'+season()+'-fecha-'+state.days.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 file.onchange=async()=>{
@@ -343,9 +345,9 @@ function startSeason(){
  let order=Array.from({length:13},(_,i)=>rank(i+1)).flat()
  let finals=stats.map(s=>[s.p,s.f,s.a,s.o,s.m])
  let history=[...(state.history||[]),{order,finals,champ,crownWinner:crown?champOrder()[0]:undefined,altWinner:state.year23?alt23.winner:undefined,tfWinner:cupFav?.winner,personal:personal(),games:archiveMatches(),performance27:archivePerformance27()}]
- let rivals={}
+ let rivals={},rivalRegistry211=typeof nextRivals211==='function'?nextRivals211():undefined
  for(let [k,v] of Object.entries(state.rivals||{}))rivals[k]=[[0,v.at(-1)[1]]]
- closeSportContracts();if(pro().v210)closeInfrastructure210();annual();stats.forEach((s,i)=>finals[i][3]=s.o);state={setup23:typeof enroll23==='function',pro:state.pro,version:7,colors:state.colors,badges:state.badges,history,rivals,fav:state.fav,watch:state.watch,seed:(state.seed+2654435761)>>>0,days:[],scores:{}}
+ closeSportContracts();if(pro().v210)closeInfrastructure210();annual();stats.forEach((s,i)=>finals[i][3]=s.o);state={setup23:typeof enroll23==='function',pro:state.pro,version:7,colors:state.colors,badges:state.badges,history,rivals,rivalRegistry211,fav:state.fav,watch:state.watch,seed:(state.seed+2654435761)>>>0,days:[],scores:{}}
  reset22();if(typeof resetView23==="function")resetView23();init();resetRecord();resetFavCup();archiveIndex=history.length-1;save();go(0)
 }
 function prepare(){
@@ -383,8 +385,9 @@ function validateExtra(obj){
  }
 }
 const derbyKey=(x,y)=>Math.min(x,y)+'-'+Math.max(x,y)
-function level(x,y,t){const k=derbyKey(x,y);return state.rivals?.[k]?.findLast(v=>v[0]<=t)?.[1]??(t>=state.newRules[0]&&classicNames[k]?2:0)}
+function level(x,y,t){const k=derbyKey(x,y),modern=typeof level211==='function'?level211(x,y,t):null;if(modern!==null)return modern;return state.rivals?.[k]?.findLast(v=>v[0]<=t)?.[1]??(t>=state.newRules[0]&&classicNames[k]?2:0)}
 function setDerby(x,y,l){
+ if(state.rivalRegistry211&&typeof setRival211==='function')return setRival211(x,y,l)
  if(x===y)return alert('Elegí dos clubes distintos.')
  state.version=state.tour?10:7;state.rivals??={}
  let v=state.rivals[derbyKey(x,y)]??=[]
@@ -532,7 +535,7 @@ function newsUI(limit=100){
  if(!watching(x)&&!watching(y))continue
  const w=winnerOf(e),knock=type==='cup'||type==='playoff'||type==='altko'
  const line=knock?(label.includes('Final')?'Campeón · ':'Avanza · ')+nameOf(w)+(p!=null?' por penales':''):a===b?'Dos puntos para cada club.':nameOf(w)+(Math.abs(a-b)>=4?' golea y suma cinco puntos.':' suma cuatro puntos.')
- news.push('<article><small>'+label+(late?' · RECUPERADO':'')+(level(x,y,t??events.length)?' · '+esc(classicNames[derbyKey(x,y)]||'CLÁSICO'):'')+(m?' · MANUAL':'')+'</small><h2>'+club(x)+' '+newsScore211(e,n)+' '+club(y)+'</h2>'+(upset(e)>=4?'Sorpresa ante un rival con '+ovr(Math.abs(delta))+' puntos más de global. ':'')+line+(type==='league'&&!late?headline(x,y,t,a,b):'' )+newsMatchDetails292(e,limit<100)+'</article>')
+ news.push('<article><small>'+label+(late?' · RECUPERADO':'')+((e.rivalLevel??level(x,y,t??events.length))?' · '+esc(e.rivalName||classicNames[derbyKey(x,y)]||'CLÁSICO'):'')+(m?' · MANUAL':'')+'</small><h2>'+club(x)+' '+newsScore211(e,n)+' '+club(y)+'</h2>'+(upset(e)>=4?'Sorpresa ante un rival con '+ovr(Math.abs(delta))+' puntos más de global. ':'')+line+(type==='league'&&!late?headline(x,y,t,a,b):'' )+newsMatchDetails292(e,limit<100)+'</article>')
  }
  if(limit<100)return '<section class="homeResults29">'+(news.join('')||'<article>Elegí clubes y cerrá una fecha para recibir noticias.</article>')+'</section>'+tag20('Ver todas las noticias de resultados','go(4,&quot;results&quot;)','plain29')
  return '<p>Últimos 100 resultados de la temporada. '+(state.watch?'Seguimiento independiente.':'Por ahora seguís a tus favoritos.')+' Personalizá la lista en Configurar noticias.</p><div class="bar"><button onclick="delete state.watch;save();render()">Usar mis favoritos</button></div><section class="resultNews292">'+(news.slice(0,100).join('')||'<article>Elegí clubes y cerrá una fecha para recibir noticias.</article>')+'</section>'
@@ -758,7 +761,7 @@ async function boot(){
  try{
   const saved=typeof indexedDB==='undefined'?null:await readLarge()
   if(saved){
-   const migrate=!saved.pro?.catalog212
+   const migrate=!saved.pro?.catalog212||typeof ensureRivals211==='function'&&!saved.rivalRegistry211
    restore(saved)
    // Confirmar una sola vez el anexo, con el mismo control de revisión
    // atómico que protege las demás escrituras. El guardado previo queda intacto si falla.
@@ -1538,7 +1541,7 @@ function saveReport(report){
    const s=series[i],v=s.at(-1),b=s.at(-2)||v
    return [v[0]-b[0],v[1]-b[1]]
   })
-  log13.push({...e,date:report.date,label,changes,type:report.type,late:!!lateKey});if(typeof recordMerit210==='function')recordMerit210(e,report.type)
+  log13.push({...e,date:report.date,label,changes,type:report.type,late:!!lateKey,rivalLevel:level(e.x,e.y,e.t??events.length),rivalName:typeof rivalName211==='function'?rivalName211(e.x,e.y,e.t??events.length):classicNames[derbyKey(e.x,e.y)]});if(typeof recordMerit210==='function')recordMerit210(e,report.type)
  })
  if(lateKey)report.label+=' · Recuperado después de '+(allReports.at(-1)?.label.split(' · Recuperado')[0]||'la fecha original')
  allReports.push(report)
@@ -1975,7 +1978,8 @@ function render(){
  if(view===17)h+=album()
  if(view===6)h+=(state.year23?rules23():rules22())+'<section><article><h2>Rachas</h2>Cada tres victorias consecutivas se suma 0,05 de global y cada tres derrotas se resta 0,05. '+(state.year23?'Liga, Copa y Campeones suman para la racha. Favoritos y Alternativa tienen global al 50 % y ánimo normal.':'Se combinan Liga, Copa, Favoritos y Campeones por orden de cierre.')+' Un empate corta la racha, incluso con penales. Los descansos no cuentan. La cuenta se reinicia al cambiar de temporada.</article></section>'
  if(view===6)h+='<section><article><h2>Liga Universal</h2><p>5 puntos por ganar por cuatro o más, 4 por otra victoria, 2 por empatar, 1 por perder por hasta tres y 0 por perder por cuatro o más. Suben y bajan 20 donde corresponda.</p><p>Desempate por puntos, victorias, goleadas a favor, diferencia, goles a favor, menos recibidos, puntos directos y sorteo.</p><p>Ánimo de 0 a 100 con recuperación del 20 % hacia 50 por partido. La localía agrega 1 al rendimiento salvo en la final. Las sorpresas se calculan con el global permanente.</p><h2>Reglamento · v2.2</h2><p>Al renovar, el campeón suma 1, el ascenso suma 1 y el descenso resta 1. El ánimo nuevo es el promedio entre 50 y el final. Los clásicos afectan el ánimo según su nivel. Exportá una copia antes de cambiar de dispositivo.</p></article></section>'
- if(view===7)h+='<p>102 clásicos del catálogo · Intensidad inicial importante (±4 de ánimo). Tus cambios tienen prioridad.</p>'+(pro().v26?rivalsPanel26():'')+derbyUI()+suggestions()
+ if(view===7&&state.rivalRegistry211&&typeof rivalsUI211==='function')h+=rivalsUI211()
+ else if(view===7)h+='<p>102 clásicos del catálogo · Intensidad inicial importante (±4 de ánimo). Tus cambios tienen prioridad.</p>'+(pro().v26?rivalsPanel26():'')+derbyUI()+suggestions()
  if(view===8)h+=(pro().v26?tag20('Premios individuales','go(39)'):'')+archiveUI()
  if(pro().v24&&view===6)h+=reglas24()
  if(pro().v26&&view===6)h+=ratingRules2722()
@@ -1986,7 +1990,7 @@ function render(){
  if(view>=26&&view<=34)h+=proView()
  if(view===18)h+=proNews()
  if(view===16)h+=migrationPanel()
- document.title='LUF 2.10.2 · Temporada '+season()
+ document.title='LUF 2.10.3 · Temporada '+season()
  if(!state.year23&&!state.setup23&&view===18&&typeof prefs23==='function')h='<article>Temporada clásica · Para activar el calendario anual, reiniciá conservando tus favoritos o terminá la temporada. '+tag20('Backup y reinicio','go(16)')+'</article>'+h
  if(app.dataset)app.dataset.view=String(view)
  app.innerHTML=h
@@ -1996,9 +2000,9 @@ function render(){
  if(view===20&&state.fav.length){filterCenter();if($('centerRows'))$('centerRows').scrollTop=favScroll;favScroll=0}
 }
 </script>
-<script src="sedes.js?v=21001"></script><script src="motor.js?v=21001"></script><script src="mercado.js?v=21001"></script><script src="economia.js?v=21001"></script><script src="panel.js?v=21001"></script>
-<script src="registro.js?v=21001"></script><script src="direccion.js?v=21001"></script>
+<script src="sedes.js?v=21001"></script><script src="motor.js?v=21001"></script><script src="mercado.js?v=21001"></script><script src="economia.js?v=21003"></script><script src="panel.js?v=21003"></script>
+<script src="registro.js?v=21003"></script><script src="direccion.js?v=21001"></script>
 <script src="banco22.js?v=21001"></script><script src="tecnicos22.js?v=21001"></script><script src="temporada22.js?v=21001"></script>
-<script src="calendario23.js?v=21001"></script><script src="gestion23.js?v=21001"></script><script src="agenda23.js?v=21001"></script>
-<script src="paises24.js?v=21001"></script><script src="gestion24.js?v=21001"></script><script src="naciones24.js?v=21001"></script><script src="fase26.js?v=21001"></script><script>init();boot()</script></html>
+<script src="calendario23.js?v=21001"></script><script src="gestion23.js?v=21001"></script><script src="agenda23.js?v=21003"></script>
+<script src="paises24.js?v=21001"></script><script src="gestion24.js?v=21001"></script><script src="naciones24.js?v=21001"></script><script src="fase26.js?v=21001"></script><script src="rivalidades211.js?v=21003"></script><script>init();boot()</script></html>
 

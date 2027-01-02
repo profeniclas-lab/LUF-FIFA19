@@ -312,3 +312,7 @@ Plantel reúne el once principal con la situación de la plantilla; la búsqueda
 ### Exportar para FIFA 19 (LUF-FIFA19-SYNC)
 
 Backup general → Exportar para FIFA 19. Conserva el exportador anterior de vínculos, pero añade los archivos deportivos del conversor. [Especificación de los TSV, ZIP, alineaciones opcionales y validación](../LUF-FIFA19-SYNC.md). Los datos se leen en el momento de la descarga sin modificar la partida.
+
+## 2.10.3 · Rivalidades
+
+El catálogo corregido sustituye las propuestas dinámicas de 2.6.0: 362 pares activos por defecto (101 históricos de LUF, 20 reales adicionales, 237 nacionales artificiales y 4 internacionales artificiales). Las bajas y las intensidades decididas por el usuario conservan prioridad. La migración se realiza después de reconstruir la partida, a partir del siguiente cierre del diario. La pantalla permite filtrar, editar, desactivar y reactivar. No se reinicia la partida. [Auditoría y compatibilidad](LUF-2.10.3.md).

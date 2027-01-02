@@ -85,6 +85,7 @@ function formAttendance(a){
  return streak*Math.sign(a.run)-5*Math.floor(a.dry/5)-(a.heavy?10:0)-(a.derby?10:0)
 }
 function matchInterest(i,j,rankings,cup,t,kind){
+ if(typeof rivalRegistryActive211==='function'&&rivalRegistryActive211(t)&&level(i,j,t))return 100
  if(pro().v26)return attendance26(i,j,rankings,cup,t,kind)
  const d=div(i),order=rankings[d-1],pos=order.indexOf(i)+1
  const live=stats[i].g>0,cut=order.length-20

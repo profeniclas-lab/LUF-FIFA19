@@ -1,8 +1,8 @@
 # Liga Universal de Fútbol · FIFA 19
 
-**[Entrar a LUF 2.10.2](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
+**[Entrar a LUF 2.10.3](https://profeniclas-lab.github.io/LUF-FIFA19/)** · [Guía y reglas](v2/README.md) · [Partidas de la versión 1.4](https://profeniclas-lab.github.io/LUF-FIFA19/v1/)
 
-La dirección principal abre la versión 2.10.2. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
+La dirección principal abre la versión 2.10.3. Se mantiene la partida del navegador. Si jugaste en la beta descargada, exportá tu copia JSON e importala en la web desde **Backup general**. El archivo local y GitHub Pages usan almacenamientos separados. Las partidas 1.4 se mantienen independientes y permiten importar preferencias a la nueva temporada.
 
 ## Versión 2.5.1
 
@@ -284,3 +284,7 @@ Consulta [reglas y pruebas de 2.10](v2/LUF-2.10.0.md).
 
 - 283 identidades actualizadas (251 IDs nuevos, 32 conservados); 996 altas libres. La partida anterior se migra automáticamente sin reiniciar.
 - 25.334 jugadores elegibles y 651 clubes. Se preservan los índices, nacionalidades de origen y deportivas, planteles, contratos e historiales de la partida. [Detalles y auditoría](v2/LUF-2.10.2.md).
+
+## LUF 2.10.3 · Rivalidades
+
+Catálogo permanente de 362 pares, cobertura inicial de los 651 clubes, activación automática desde el siguiente cierre y gestión por tipo, país, división, estado y búsqueda. Se preservan las decisiones manuales y los resultados cerrados. [Detalles y auditoría](v2/LUF-2.10.3.md).

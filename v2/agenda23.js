@@ -61,6 +61,7 @@ async function restart23(){
    const v=prev.pro.clubs[i][k];if(v!=null)C(i)[k]=v
   }
   for(const i of ids)if(C(i).coachName)bench22().alias[C(i).dt.k]=C(i).coachName
+  if(typeof ensureRivals211==='function'){state.rivalRegistry211=nextRivals211(prev.rivalRegistry211);ensureRivals211()}
   refreshRivals()
   if(state.fav.join()!==prev.fav.join()||pro().mis24.join()!==(prev.pro.mis24||[]).join()||!await save())throw Error()
   subscription23=null;agendaDay23=0;comparison21=[null,null];tradePlayer27=null;go(18)

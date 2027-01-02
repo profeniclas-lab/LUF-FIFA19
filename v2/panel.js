@@ -23,6 +23,7 @@ async function welcome(){
   committed={}
   if(confirm('Detectamos una partida LUF 1.4. ¿Copiar sus favoritos, escudos, colores y rivalidades a una nueva Temporada 1? Cancelar inicia sin preferencias. Tu partida anterior se conserva.'))migrate20(legacy)
  }
+ if(typeof ensureRivals211==='function')ensureRivals211()
  await save()
  return false
 }
