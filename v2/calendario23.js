@@ -51,7 +51,7 @@ function enroll23(list){
  delete state.setup23
  if(typeof inicio24==='function'&&(pro().v24||season()===1))inicio24()
  resetView23();resetFavCup();restoreYear23()
- if(typeof ensure26==='function'&&pro().v24){if(pro().v26)newYear26();else ensure26();ensure283();ensure210();startInfrastructure210()}
+ if(typeof ensure26==='function'&&pro().v24){if(pro().v26)newYear26();else ensure26();ensure283();ensure210();startInfrastructure210();ensureRivals213()}
  for(const i of ids){delete C(i).month23;C(i).monthly23=[]}
 }
 function restoreYear23(){

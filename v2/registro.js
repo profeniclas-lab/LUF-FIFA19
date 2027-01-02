@@ -2,7 +2,7 @@
 // reconstruyen con las selecciones guardadas, nunca simulando otra vez.
 function principalRival(i){
  if(Number.isInteger(C(i).principal))return C(i).principal
- const rivals=Object.keys({...classicNames,...state.rivals}).map(s=>s.split('-').map(Number))
+ const rivals=rivalKeys213().map(s=>s.split('-').map(Number))
   .filter(pair=>pair.includes(i)).map(pair=>pair.find(v=>v!==i))
  const score=j=>level(i,j,state.days.length)
  return rivals.filter(score).sort((x,y)=>score(y)-score(x)||series[y][0][0]-series[x][0][0]||catalogo[x][4]-catalogo[y][4])[0]??-1

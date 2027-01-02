@@ -19,6 +19,16 @@ function test(){
   after.pro.players.length=n
   if(after.pro.lun24)after.pro.lun24.pais.length=n
   delete after.pro.catalog212
+  // 2.10.3 activa rivalidades prospectivas también al importar respaldos.
+  // El único delta adicional permitido es el índice de rival principal vigente.
+  if(!before.rivals213&&after.rivals213){
+   delete after.rivals213
+   for(const [i,c] of after.pro.clubs.entries()){
+    const old=before.pro.clubs[i]
+    if(Object.hasOwn(old,'archRival'))c.archRival=old.archRival
+    else delete c.archRival
+   }
+  }
   // Every existing field, including contracts, ledger, bookings, results,
   // selections, match reports, offers, statistics and favorites must match.
   assert.deepEqual(after,before)

@@ -314,3 +314,4 @@ subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase210_br
 subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase2101_browser.py")], check=True)
 
 subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "migration212_browser.py")], check=True)
+subprocess.run([sys.executable, str(Path(__file__).with_name("v2") / "fase213_browser.py")], check=True)

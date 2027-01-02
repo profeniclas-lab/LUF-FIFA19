@@ -644,7 +644,7 @@ function newsPlayers26(){
  (start?tag20('Página anterior','pageNews26--;render()'):'')+(start+10<list.length?tag20('Más noticias','pageNews26++;render()'):'')
 }
 
-// No se añaden al diccionario histórico: setDerby conserva la fecha de activación.
+// El catálogo histórico es independiente de las nuevas rivalidades documentadas y propuestas.
 const researched26=[
  [470,620,'Derbi de Lincolnshire'],[41,421,'Derbi de la M1'],[147,270,'Derbi de Hamburgo'],
  [15,25,'Derbi del Rin'],[15,62,'Derbi del Rin'],[62,124,'Derbi del Rin'],[25,124,'Derbi del Rin'],
@@ -655,8 +655,8 @@ const researched26=[
 ]
 const neighbors26=['Argentina Brasil','Argentina Chile','Brasil Colombia','España Portugal','España Francia','Francia Bélgica','Francia Alemania','Francia Italia','Francia Suiza','Bélgica Países Bajos','Alemania Países Bajos','Alemania Austria','Alemania Suiza','Alemania Dinamarca','Alemania Chequia','Alemania Polonia','Austria Chequia','Suiza Austria','Suiza Italia','Italia Austria','Chequia Polonia','Dinamarca Suecia','Suecia Noruega','Finlandia Suecia','Noruega Finlandia','Inglaterra Escocia','Inglaterra Gales','Irlanda Irlanda del Norte','Estados Unidos Canadá','Estados Unidos México','Grecia Turquía','Polonia Ucrania','Rusia China','Finlandia Rusia']
 function proposals26(){
- const busy=new Set(),rows=[],known=(x,y)=>state.rivals?.[derbyKey(x,y)]||classicNames[derbyKey(x,y)]
- for(const k of Object.keys({...classicNames,...state.rivals}))if(level(...k.split('-').map(Number),state.days.length))k.split('-').forEach(i=>busy.add(+i))
+ const busy=new Set(),rows=[],known=(x,y)=>state.rivals213?.[derbyKey(x,y)]||state.rivals?.[derbyKey(x,y)]||classicNames[derbyKey(x,y)]
+ for(const k of rivalKeys213())if(level(...k.split('-').map(Number),state.days.length))k.split('-').forEach(i=>busy.add(+i))
  for(const [x,y,title] of researched26)if(!known(x,y)){rows.push([x,y,2,title]);busy.add(x);busy.add(y)}
  const order=ids.slice().sort((x,y)=>stats[y].o-stats[x].o||x-y)
  for(const max of [3,6,10,Infinity])for(const x of order){
@@ -672,7 +672,21 @@ function proposals26(){
  }
  return rows
 }
+function ensureRivals213(){
+ if(!pro()?.v26||state.rivals213)return
+ const at=journal.length
+ state.rivals213={}
+ const add=(x,y,l,name)=>{state.rivals213[derbyKey(x,y)]={name,levels:[[at,l]]}}
+ for(const [k,name] of Object.entries(classicNames))add(...k.split('-').map(Number),3,name)
+ for(const [x,y,l,name] of proposals26())add(x,y,l,name)
+ for(const {x,y} of derbyCandidates())if(!state.rivals?.[derbyKey(x,y)]&&!state.rivals213[derbyKey(x,y)])add(x,y,1,'Rivalidad deportiva')
+ refreshRivals()
+}
 function rivalsPanel26(){
+ if(state.rivals213){
+  const rows=Object.entries(state.rivals213).filter(([k,row])=>row.levels.at(-1)[1]>0)
+  return '<article><h2>Rivalidades activadas automáticamente</h2><p>'+rows.filter(([k])=>classicNames[k]).length+' históricas del catálogo · '+rows.filter(([k])=>!classicNames[k]).length+' nuevas o ajustadas. Las fechas ya cerradas conservan sus reglas originales.</p></article>'
+ }
  const rows=proposals26()
  return '<details><summary>Clásicos documentados y rivales propuestos · '+rows.length+'</summary><p>Para clubes sin clásico se busca en el mismo país con brechas de hasta 3, 6 y 10 puntos. Después se priorizan países cercanos y nivel similar. Solo se aplica desde la fecha abierta si aceptás.</p>'+rows.map(([x,y,n,label])=>'<article><small>'+label+' · ±'+(n*2)+' de ánimo</small><p>'+club(x)+' × '+club(y)+'</p>'+tag20('Activar','setDerby('+x+','+y+','+n+')')+'</article>').join('')+'</details>'
 }

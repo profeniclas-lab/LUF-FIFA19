@@ -70,8 +70,8 @@ let fanState=[]
 function resetFans(){
  fanState=ids.map(()=>({run:0,dry:0,heavy:false,derby:false}))
 }
-function recordFans({x,y,r,t}){
- const rival=!!level(x,y,t??events.length)
+function recordFans({x,y,r,t,rival213}){
+ const rival=!!(rival213??level(x,y,t??events.length))
  for(const [i,z] of [[x,r[0]-r[1]],[y,r[1]-r[0]]]){
   const a=fanState[i],sign=Math.sign(z)
   a.run=sign===0?0:Math.sign(a.run)===sign?a.run+sign:sign
@@ -95,17 +95,28 @@ function matchInterest(i,j,rankings,cup,t,kind){
    (live&&d>1&&pos<=20?10:0)+(inTitleRace?15:0)+(survival?15:0)+(cup>=7?20:0)
  return clamp(70+modifier,20,100)
 }
+// Alquiler prospectivo: capacidad registrada (no los asientos cerrados por obra).
+const rentRate213=cap=>cap<5000?.25:cap<10000?.20:cap<15000?.15:0
 function gateFor(x,y,kind,d,rankings){
  const cup=kind==='K'?dates[d].c:-1
  const neutral=cup===9||(kind==='A'&&d===alt23.length+3)||(kind==='F'&&d===cupFav.length+3)
  const host=neutral&&openSeats(y)>openSeats(x)?y:x
- const cap=openSeats(host),price=ticketRates[div(host)-1],t=kind==='L'||kind==='K'?d:events.length
+ const secondary=['K','F','A','C'].includes(kind),rate=secondary?rentRate213(venue(host)):0
+ const cap=rate?15000:openSeats(host),usual=ticketRates[div(host)-1],price=secondary?Math.max(25,usual):usual,t=kind==='L'||kind==='K'?d:events.length
  const home=matchInterest(x,y,rankings,cup,t,kind)
  const percent=neutral?Math.round((home+matchInterest(y,x,rankings,cup,t,kind))/2):home
  const crowd=Math.round(cap*percent/100),total=crowd*price
  const share=neutral?50:kind==='K'?60:kind==='L'?100:70
- const local=Math.round(total*share/100)
- return {cap,price,percent,crowd,total,receipts:[local,total-local]}
+ const rental=Math.round(total*rate),net=total-rental
+ const local=Math.round(net*share/100)
+ const gate={cap,price,percent,crowd,total,receipts:[local,net-local]}
+ if(rate){
+  const grossLocal=Math.round(total*share/100)
+  gate.rental=rental;gate.net=net;gate.rate=rate
+  gate.grossReceipts=[grossLocal,total-grossLocal]
+  gate.rentShares=gate.grossReceipts.map((v,n)=>v-gate.receipts[n])
+ }
+ return gate
 }
 function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
  if(pro().v210&&kind==='L'&&n===0)recordCrowd210(i,gate.percent)
@@ -119,7 +130,9 @@ function payMatch(i,n,j,kind,d,date,book,gate,charged=false){
  const event=(lateKey?'Aplazado · ':'')+name+' · '+nameOf(j)
  money(i,sponsor,'Patrocinio '+pct+' % + adicional · '+event,date,'principal')
  if(!charged)money(i,-expense,'Plantel · 0,5 % · '+event,date,'plantel')
- if(gate.receipts[n])money(i,gate.receipts[n],'Entradas · '+event,date,'entradas',[gate.crowd,gate.cap,gate.price,gate.percent])
+ const gross=gate.grossReceipts?.[n]??gate.receipts[n]
+ if(gross)money(i,gross,'Entradas · '+event,date,'entradas',[gate.crowd,gate.cap,gate.price,gate.percent])
+ if(gate.rentShares?.[n])money(i,-gate.rentShares[n],'Alquiler de estadio · '+event,date,'alquiler213')
 }
 // Todos los premios del patrocinador deportivo cuentan para el límite.
 const sportsLimit22=80000000
