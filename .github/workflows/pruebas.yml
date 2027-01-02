@@ -9,7 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: node pruebas.cjs
-      - run: node v2/rivalidades211.cjs
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -17,6 +16,13 @@ jobs:
       - uses: actions/checkout@v6
       - run: python -m pip install playwright==1.51.0
       - run: python navegador.py
+  rivalidades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: node v2/rivalidades211.cjs
+      - run: python -m pip install playwright==1.51.0
       - run: python v2/rivalidades211_browser.py
   pagina:
     runs-on: ubuntu-latest
